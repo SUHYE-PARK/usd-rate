@@ -31,17 +31,17 @@
 :root[data-theme=dark]{color-scheme:dark;--bg:#070f26;--panel:#0e1a3a;--ink:#eef1f8;--mute:#9aa4bd;--line:#22304f;--accent:#ff4f8b;
 --y0:#ff4f8b;--y1:#6f9bff;--up:#ff7a6b;--down:#6f9bff}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text","Noto Sans KR",system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 header{background:var(--band);color:#fff;padding:28px 0 32px}
-h1{font:700 clamp(30px,5vw,46px)/1.08 "Red Hat Display","Noto Sans KR",sans-serif;margin:0 0 6px}
+h1{font:700 34px/1.08 "Red Hat Display","Noto Sans KR",sans-serif;font:700 clamp(30px,5vw,46px)/1.08 "Red Hat Display","Noto Sans KR",sans-serif;margin:0 0 6px}
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:4px 16px}
 .by{font-size:14px;color:#b8c3e0;padding-top:6px;white-space:nowrap}
 .sub{color:#b8c3e0;margin:0 0 24px}
 .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);gap:16px}
 .today{background:#fff;color:#0b1630;border-radius:10px;padding:20px 22px}
 .today .k{font-size:14px;color:#5b6478;font-weight:500}
-.today .v{font:700 clamp(40px,6vw,56px)/1.05 "Red Hat Display",sans-serif;color:#d6105a;margin:6px 0}
+.today .v{font:700 46px/1.05 "Red Hat Display",sans-serif;font:700 clamp(40px,6vw,56px)/1.05 "Red Hat Display",sans-serif;color:#d6105a;margin:6px 0}
 .today .v small{font-size:20px;color:#0b1630;margin-left:4px}
 .today .meta{font-size:14px;color:#5b6478}
 .today dl{display:grid;grid-template-columns:auto auto;gap:2px 14px;margin:12px 0 0;font-size:15px;justify-content:start}
@@ -110,9 +110,18 @@ footer p{margin:4px 0}
 @media(max-width:360px){#tbl{font-size:12px}#tbl th,#tbl td{padding:8px 3px}}
 @media(prefers-reduced-motion:no-preference){.tip{transition:opacity .1s}}
 </style>
-<script src="data.js"></script>
-<script src="outlook.js"></script>
-<script src="live.js"></script>
+<script>
+/* load the newest data every time (skip phone/browser caches), and keep the page fresh while open */
+(function () {
+  var v = Math.floor(Date.now() / 3e5);
+  ['data.js', 'outlook.js', 'live.js'].forEach(function (f) { document.write('<script src="' + f + '?t=' + v + '"><\/script>'); });
+  var opened = Date.now();
+  function stale() { return Date.now() - opened > 10 * 60 * 1000; }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && stale()) location.reload(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted && stale()) location.reload(); });
+  setInterval(function () { if (!document.hidden && stale()) location.reload(); }, 15 * 60 * 1000);
+})();
+</script>
 </head>
 <body>
 <header>
@@ -179,7 +188,7 @@ const $ = id => document.getElementById(id);
 const fmt = v => v == null ? '–' : v.toLocaleString('ko-KR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const now = new Date();
   const ageDays = t => t ? (now - new Date(t.replace(' ', 'T') + ':00+09:00')) / 864e5 : Infinity;
-  const STALE = 3;          // 자동 확인이 3일 넘게 안 되면 경고
+  const STALE = 1.5;        // 자동 확인이 36시간 넘게 안 되면 경고 (평일 매시간·주말 하루 한 번 업데이트)
 const Y = now.getFullYear();
 const years = [Y, Y - 1, Y - 2];
 const cols = ['var(--y0)', 'var(--y1)', 'var(--y2)'];
@@ -358,7 +367,7 @@ if (!H) {
   });
 
   $('src').textContent = `출처: 하나은행 고시 환율 (데이터 제공: 다음 금융 finance.daum.net) · 마지막 업데이트 ${H.fetched}`;
-  const ro = new ResizeObserver(drawChart); ro.observe(svg);
+  if (window.ResizeObserver) new ResizeObserver(drawChart).observe(svg); else window.addEventListener('resize', drawChart);
   drawRates();
   render();
 }
