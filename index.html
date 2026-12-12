@@ -92,8 +92,15 @@ footer p{margin:4px 0}
 .rc .s{font-size:14px;color:var(--mute)}
 .rc .d{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:var(--accent)}
 .how{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:0 0 16px;font-size:15px}
-.how p{margin:4px 0}
-.how b{white-space:nowrap}
+.how p{margin:8px 0}
+.how h3{font:700 18px/1.3 "Red Hat Display","Noto Sans KR",sans-serif;margin:2px 0 8px}
+.steps{margin:0;padding-left:22px}
+.steps li{margin:0 0 10px;padding-left:2px}
+.steps li::marker{font-weight:700;color:var(--accent)}
+.steps span{display:block;color:var(--mute);font-size:14.5px;margin-top:2px}
+.steps span b{color:var(--ink);white-space:normal}
+.how .now,.how .buy{background:var(--panel);border-radius:8px;padding:10px 14px}
+.how b{white-space:normal}
 .rc{display:flex;flex-direction:column}
 .rc .d{align-self:flex-start}
 .news{list-style:none;margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--line);font-size:14px}
@@ -144,9 +151,23 @@ footer p{margin:4px 0}
     <div class="rates" id="rates"></div>
     <a class="more" id="more" target="_blank" rel="noopener">최신 환율·금리 기사 더 보기 ↗</a>
     <div class="how">
-      <p><b>미국 금리 ↑</b> → 달러 예금·채권 이자가 더 높아짐 → 원화를 팔고 달러를 사려는 사람 ↑ → <b>환율 ↑ (원화 약세)</b></p>
-      <p><b>환율 ↑</b> → 기름·원자재 같은 수입품 값 ↑ → <b>국내 물가 ↑</b> → 한국은행도 금리를 올려 따라가는 경우가 많음</p>
-      <p id="oGap"></p>
+      <h3>금리가 환율에 영향을 주는 이유, 쉽게 보기</h3>
+      <ol class="steps">
+        <li><b>금리는 '돈을 맡겼을 때 받는 이자'예요.</b>
+          <span>미국 연준이 금리를 올리면 미국 은행 예금이나 미국 국채에 돈을 넣었을 때 받는 이자가 늘어나요.</span></li>
+        <li><b>돈은 이자를 더 주는 곳으로 움직여요.</b>
+          <span>전 세계 투자자들이 "한국보다 미국에 넣어 두는 게 이득이네" 하고 한국 주식·채권을 팔고 그 돈을 미국으로 옮겨요.</span></li>
+        <li><b>미국으로 옮기려면 원화를 달러로 바꿔야 해요.</b>
+          <span>원화를 팔고 달러를 사려는 사람이 많아지면, 시장에서 달러가 귀해져 값이 올라요. 이게 <b>환율이 오른다</b>(원화 약세)는 뜻이에요. 예: 1달러 = 1,300원 → 1,350원</span></li>
+        <li><b>환율이 오르면 수입품이 비싸져요.</b>
+          <span>같은 1달러짜리 물건을 사는 데 원화가 더 들어요. 원유, 원자재, 원료의약품처럼 달러로 사 오는 물건값이 올라가고, 결국 국내 물가도 올라요.</span></li>
+        <li><b>그래서 한국은행도 따라 움직이는 경우가 많아요.</b>
+          <span>물가가 오르고 돈이 미국으로 빠져나가는 걸 막으려고, 한국은행도 기준금리를 올려 미국과의 차이를 줄이려 해요.</span></li>
+      </ol>
+      <p class="rev">반대로 미국이 금리를 <b>내리면</b> 위 흐름이 거꾸로 가서, 보통 환율이 내려가요(원화 강세).</p>
+      <p class="now" id="oGap"></p>
+      <p class="buy" id="oBuy"></p>
+      <p class="note">※ 환율은 금리 말고도 수출 실적, 경기, 국제 정세, 외환당국 개입 등 여러 이유로 움직여요. 또 시장이 이미 예상한 금리 결정이면, 발표 당일엔 환율이 거의 안 움직이기도 해요(이미 가격에 반영돼 있어서).</p>
     </div>
   </section>
   <section>
@@ -342,9 +363,15 @@ if (!H) {
       <div class="v">${gap === 0 ? '같음' : (gap > 0 ? '미국이 ' : '한국이 ') + Math.abs(gap).toFixed(2) + '%p ↑'}</div>
       <div class="s">미국은 범위 위쪽 기준 · 차이가 벌어질수록 달러로 돈이 몰려 환율이 오르기 쉬움</div>${news(fresh(N.gap), true)}</div>`;
     $('more').href = O.more;
-    $('oGap').innerHTML = gap > 0
-      ? `지금은 미국 금리가 <b>${Math.abs(gap).toFixed(2)}%p</b> 더 높아서 환율을 밀어 올리는 쪽이에요. 다만 시장이 미리 예상한 결정이면 발표 당일 환율은 크게 안 움직이기도 해요.`
-      : gap < 0 ? `지금은 한국 금리가 <b>${Math.abs(gap).toFixed(2)}%p</b> 더 높아서 환율을 끌어내리는 쪽이에요.` : '지금은 두 나라 금리가 같아요.';
+    $('oGap').innerHTML = '<b>지금 상황</b> · ' + (gap > 0
+      ? `미국 금리(${(+us.low).toFixed(2)}~${pct(us.rate)})가 한국(${pct(kr.rate)})보다 <b>${Math.abs(gap).toFixed(2)}%p</b> 높아요. 돈이 미국으로 가려는 힘이 있어서 환율이 <b>오르기 쉬운</b> 상태예요.`
+      : gap < 0 ? `한국 금리(${pct(kr.rate)})가 미국보다 <b>${Math.abs(gap).toFixed(2)}%p</b> 높아요. 돈이 한국으로 들어오려는 힘이 있어서 환율이 <b>내리기 쉬운</b> 상태예요.`
+      : `두 나라 금리가 같아서, 금리 차이 때문에 환율이 한쪽으로 쏠리는 힘은 작아요.`);
+    if (T) {
+      const usd = 100000, base = Math.round(usd * T.send), plus = Math.round(usd * (T.send + 50));
+      const man = v => { const m = Math.round(v / 1e4), e = Math.floor(m / 1e4), r = m % 1e4; return (e ? e + '억' + (r ? ' ' : '') : '') + (r ? r.toLocaleString('ko-KR') + '만' : '') + ' 원'; };
+      $('oBuy').innerHTML = `<b>구매 업무로 보면</b> · 원료 대금 <b>10만 달러</b>를 오늘 환율(송금 보낼 때 ${fmt(T.send)}원)로 보내면 약 <b>${man(base)}</b>이에요. 환율이 50원만 올라도 <b>${man(plus)}</b>으로, 같은 물건에 <b>${man(plus - base)}</b>을 더 내게 돼요.`;
+    }
   }
 
   function news(list, always) {
