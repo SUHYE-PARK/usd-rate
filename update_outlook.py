@@ -34,10 +34,15 @@ KEEP = 2          # articles per card
 MAX_AGE = 21      # days
 
 
-def get(url, timeout=30):
-    req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read().decode('utf-8', 'replace')
+def get(url, timeout=60, tries=3):
+    for n in range(tries):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read().decode('utf-8', 'replace')
+        except Exception:
+            if n == tries - 1:
+                raise
 
 
 def load_old():
@@ -88,8 +93,12 @@ def last_change(series):
     return cur, series[i][0], prev
 
 
-def merge_rate(old, cur, changed, prev, src):
+def merge_rate(old, cur, changed, prev, src, last_obs=None):
     """Keep the stored change date/previous value unless the rate actually moved."""
+    # a source that lags behind what we already know (e.g. BIS a few days late) must not undo it
+    if old and last_obs and old.get('changed') and last_obs < old['changed']:
+        print(f'  {src} data ends {last_obs}, older than stored change {old["changed"]}; keeping stored')
+        return old
     if old and abs(old.get('rate', -1) - cur) < 1e-9:
         new = dict(old)
         if prev is not None and changed:          # a full history beats what we stored
@@ -106,7 +115,7 @@ def update_us(old):
     try:
         lo, up = fred('DFEDTARL'), fred('DFEDTARU')
         c, ch, p = last_change(up)
-        new = merge_rate(old, c, ch, p, 'FRED')
+        new = merge_rate(old, c, ch, p, 'FRED', up[-1][0])
         new['low'] = lo[-1][1]
         if p is not None:
             new['prevLow'] = round(p - (up[-1][1] - lo[-1][1]), 2)
@@ -116,8 +125,9 @@ def update_us(old):
     try:
         s = bis('US')                     # BIS stores the midpoint of the target range
         mid, ch, pmid = last_change(s)
-        new = merge_rate(old, mid + 0.125, ch, None if pmid is None else pmid + 0.125, 'BIS')
-        new['low'] = mid - 0.125
+        new = merge_rate(old, mid + 0.125, ch, None if pmid is None else pmid + 0.125, 'BIS', s[-1][0])
+        if new is not old:
+            new['low'] = mid - 0.125
         return new
     except Exception as e:
         print('  BIS US failed:', e)
@@ -131,11 +141,12 @@ def update_kr(old):
         # inside a 2-week window a "change" at the first row is just the window edge
         if p is None:
             ch = None
-        return merge_rate(old, c, ch, p, 'ECOS')
+        return merge_rate(old, c, ch, p, 'ECOS', s[-1][0])
     except Exception as e:
         print('  ECOS failed:', e)
     try:
-        return merge_rate(old, *last_change(bis('KR')), 'BIS')
+        s = bis('KR')
+        return merge_rate(old, *last_change(s), 'BIS', s[-1][0])
     except Exception as e:
         print('  BIS KR failed:', e)
     return old
@@ -152,7 +163,8 @@ def clean_title(t, press):
     t = html.unescape(t or '').strip()
     if press and t.endswith(' - ' + press):
         t = t[: -len(press) - 3]
-    return re.sub(r'\s+', ' ', t).strip()
+    t = re.sub(r'\s+', ' ', t).strip()
+    return re.sub(r'\s*[|\-–]\s*$', '', t)
 
 
 def google_news(query):
