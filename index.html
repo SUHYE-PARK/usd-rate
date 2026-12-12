@@ -83,7 +83,7 @@ footer p{margin:4px 0}
 <header>
   <div class="wrap">
     <div class="top"><h1>달러 송금환율 3년 비교</h1><span class="by">Created by 박수혜 | Dec 2026</span></div>
-    <p class="sub">하나은행 고시 환율 · 미국 USD · 월평균 (최초 고시 기준)</p>
+    <p class="sub">출처: 하나은행 고시 환율 · 미국 USD · 월평균 (최종 고시 기준)</p>
     <div class="hero">
       <div class="today" id="today"></div>
       <div class="years" id="years"></div>
@@ -117,7 +117,7 @@ footer p{margin:4px 0}
 <footer>
   <div class="wrap">
     <p id="src"></p>
-    <p>환율은 평일 하루 세 번(09:30 · 12:30 · 17:00) 하나은행에서 자동으로 받아옵니다.</p>
+    <p>환율은 평일 하루 세 번(09:30 · 12:30 · 17:00 무렵) 자동으로 업데이트됩니다.</p>
     <p>표시되는 해는 오늘 날짜 기준으로 자동으로 정해집니다 (올해 · 작년 · 재작년). 올해는 지난 달까지 + 이번 달 진행분만 나옵니다.</p>
   </div>
 </footer>
@@ -149,7 +149,7 @@ if (!H) {
     $('today').innerHTML = `
       <div class="k">오늘 송금 보낼 때</div>
       <div class="v">${fmt(T.send)}<small>원</small></div>
-      <div class="meta">고시 ${T.noticed}${T.round ? ' (' + T.round + '회차, 최종)' : ''}</div>
+      <div class="meta">하나은행 ${T.noticed} 고시${T.round ? ' · ' + T.round + '회차' : ''}</div>
       <dl><dt>매매기준율</dt><dd>${fmt(T.base)}</dd><dt>송금 받을 때</dt><dd>${fmt(T.receive)}</dd>
       <dt>현찰 사실 때</dt><dd>${fmt(T.cashBuy)}</dd></dl>`;
   } else {
@@ -191,7 +191,7 @@ if (!H) {
     rows += stat('최고 (월평균)', vs => Math.max(...vs));
     rows += stat('최저 (월평균)', vs => Math.min(...vs));
     $('tbl').innerHTML = head + '<tbody>' + rows + '</tbody>';
-    $('tnote').textContent = `단위: 원 · ${kind === 'send' ? '송금 보낼 때' : '매매기준율'} 월평균 · 연평균은 하나은행 연평균 조회 값 · ▲ 작년 같은 달보다 비쌈, ▼ 쌈`;
+    $('tnote').textContent = `단위: 원 · ${kind === 'send' ? '송금 보낼 때' : '매매기준율'} 월평균 · 영업일별 하나은행 최종 고시 환율의 평균 · ▲ 작년 같은 달보다 비쌈, ▼ 쌈`;
   }
 
   function drawLegend() {
@@ -266,7 +266,7 @@ if (!H) {
     if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, old); else old();
   });
 
-  $('src').textContent = `출처: 하나은행 평균환율·현재환율 고시 (www.kebhana.com) · 마지막 업데이트 ${H.fetched}`;
+  $('src').textContent = `출처: 하나은행 고시 환율 (데이터 제공: 다음 금융 finance.daum.net) · 마지막 업데이트 ${H.fetched}`;
   const ro = new ResizeObserver(drawChart); ro.observe(svg);
   render();
 }
