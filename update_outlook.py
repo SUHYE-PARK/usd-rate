@@ -182,7 +182,7 @@ def trusted(item):
     host = urllib.parse.urlparse(src.get('url') or '').hostname or ''
     for dom, name in TRUSTED.items():
         if host == dom or host.endswith('.' + dom):
-            return (src.text or '').strip() or name, dom
+            return name, dom          # our own name for the outlet, not the feed's label
     return None
 
 
