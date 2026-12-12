@@ -1,0 +1,8 @@
+name: debug
+on: workflow_dispatch
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sS -m 30 -w "\nstatus=%{http_code}\n" -A "Mozilla/5.0" -e "https://finance.daum.net/exchanges/FRX.KRWUSD" "https://finance.daum.net/api/exchanges/FRX.KRWUSD/days?symbolCode=FRX.KRWUSD&terms=days&page=1&perPage=2" | head -c 400 || true
