@@ -154,9 +154,9 @@ footer p{margin:4px 0}
     <div class="rates" id="rates"></div>
     <a class="more" id="more" target="_blank" rel="noopener">최신 환율·금리 기사 더 보기 ↗</a>
     <div class="how">
-      <h3>지금 상황과 앞으로, 쉽게 풀어 보면</h3>
+      <h3>지금 상황, 쉽게 풀어 보면</h3>
       <div id="oStory"></div>
-      <p class="note">※ 환율은 금리 말고도 수출, 경기, 국제 정세, 외환당국 움직임 등 여러 이유로 함께 움직여요. 이 설명은 금리 쪽에서 본 흐름이고, 앞으로의 환율을 예측하는 건 아니에요.</p>
+      <p class="note">※ 환율은 금리 말고도 수출, 경기, 국제 정세, 외환당국 움직임 등 여러 이유로 함께 움직여요. 이 설명은 금리 쪽에서 본 흐름이고, 앞으로의 환율을 예측하는 건 아니에요. 숫자는 매시간 자동으로 최신으로 바뀌어요.</p>
     </div>
   </section>
   <section>
@@ -360,7 +360,6 @@ if (!H) {
     const man = v => { const m = Math.round(v / 1e4), e = Math.floor(m / 1e4), r = m % 1e4; return (e ? e + '억' + (r ? ' ' : '') : '') + (r ? r.toLocaleString('ko-KR') + '만' : '') + ' 원'; };
     const verb = r => r.prev == null ? '바꿨어요.' : r.rate > r.prev ? '올렸어요.' : r.rate < r.prev ? '내렸어요.' : '그대로 뒀어요.';
     const usR = `${(+us.low).toFixed(2)}~${pct(us.rate)}`;
-    const V = O.view;
     const P = [];
     const h = t => `<h4>${t}</h4>`;
 
@@ -379,33 +378,12 @@ if (!H) {
     }
     P.push(a);
 
-    // 전망이 오래됐거나 그 뒤 금리가 바뀌었으면 숨김
-    const newRate = V && (us.changed > V.asOf || kr.changed > V.asOf);
-    const unchecked = !V || ageDays(V.checked) > V.maxCheckAgeDays;
-    if (newRate || unchecked) {
-      P.push(`<span class="warn">⚠ ${newRate ? '새 금리 결정이 나와서 앞으로의 전망을 업데이트하는 중이에요.' : '앞으로의 전망을 최근에 확인하지 못해서 잠시 숨겼어요.'} 위 금리 숫자·환율·참고 기사는 최신이에요.</span>`);
-    } else {
-      // 2. 연준 계획
-      P.push(h('② 미국 연준은 앞으로') +
-        `연준 위원들이 12월에 내놓은 예상을 보면, 내년 말 금리를 <b>${V.fed.dot2027}%</b> 정도로 보고 있어요. 지금보다 <b>${V.fed.hikes} 더 올릴 생각</b>이라는 뜻이에요. `
-        + `이유는 미국 물가가 아직 높아서예요. 연준은 올해 물가 상승률을 ${V.fed.pce2026}%로 보고 있는데, 목표(2%)보다 한참 높아요. 금리를 더 올려 돈이 덜 풀리게 해서 내년엔 <b>${V.fed.pce2027}%</b>까지 낮추겠다는 계획이에요.`);
-      // 3. 우리나라 물가와 한국은행
-      P.push(h('③ 우리나라 물가와 한국은행은') +
-        `우리나라 소비자물가는 ${V.krCpi.month}에 <b>${V.krCpi.rate}%</b> 올라 ${V.krCpi.trend}이에요. 다만 기름값·농산물을 뺀 기본 물가(근원물가)는 ${V.krCpi.core}%로 오히려 조금 올랐어요. `
-        + `한국은행은 내년 물가를 <b>${V.bok.cpi2027}%</b> 정도로 예상해요. 금리를 정하는 위원들이 찍은 '6개월 뒤 금리' 예상은 ${V.bok.dots}로, 시장은 <b>${V.bok.likely}</b>가 될 가능성을 높게 봐요. 미국을 따라 <b>한국도 금리를 더 올릴 수 있다</b>는 뜻이에요. 경제성장률은 반도체 수출 덕분에 내년 ${V.bok.growth2027}%로 좋게 보고 있어요.`);
-      // 4. 그래서 환율은
-      P.push(h('④ 그래서 환율은') +
-        `미국이 금리를 더 올리면 달러가 강해져 환율이 <b>올라가는 힘</b>이 생겨요. 반대로 한국도 금리를 따라 올리고 수출로 달러가 많이 들어오면 환율이 <b>내려가는 힘</b>이 생겨요. 이 두 힘 중 어느 쪽이 더 셀지에 대해 <b>전망은 엇갈려요</b>. `
-        + `${V.fx.down}. ${V.fx.downWhy}. 반면 ${V.fx.up}. `
-        + `정리하면 <b>내려간다는 전망이 더 많지만, 오른다는 곳도 있어서 한쪽으로 단정하기는 어려워요</b>. 참고로 이 전망들은 은행끼리 거래하는 기준 환율이라, 송금 보낼 때 환율은 여기에 보통 10~15원 정도 더 붙어요.`);
-      // 5. 구매 업무로 보면
-      if (T) {
-        const usd = 100000;
-        P.push(h('⑤ 구매 업무로 보면') +
-          `원료 대금 <b>10만 달러</b>를 오늘 환율로 보내면 약 <b>${man(usd * T.send)}</b>이에요. 환율이 50원 오르면 <b>${man(usd * 50)}</b>을 더 내고, 50원 내리면 그만큼 아껴요. `
-          + `전망이 엇갈리고 미국 금리 결정이나 국제 정세에 따라 자주 바뀌니, 큰 금액은 한 번에 보내기보다 나눠서 보내는 것처럼 <b>위험을 나누는 방법</b>도 함께 고려해 보세요.`);
-      }
-      P.push(`<span class="src">내용 기준 ${V.asOf} · 새 발표 확인 ${V.checked} · 출처: ` + V.sources.map(x => `<a href="${x.url}" target="_blank" rel="noopener">${x.title}</a>`).join(' · ') + '</span>');
+    // 2. 구매 업무로 보면
+    if (T) {
+      const usd = 100000;
+      P.push(h('② 구매 업무로 보면') +
+        `원료 대금 <b>10만 달러</b>를 오늘 환율로 보내면 약 <b>${man(usd * T.send)}</b>이에요. 환율이 50원 오르면 <b>${man(usd * 50)}</b>을 더 내고, 50원 내리면 그만큼 아껴요. `
+        + `환율은 미국 금리 결정이나 국제 정세에 따라 자주 바뀌니, 위 카드의 최신 기사를 함께 확인해 보세요.`);
     }
     return P.map(t => `<p>${t}</p>`).join('');
   }
