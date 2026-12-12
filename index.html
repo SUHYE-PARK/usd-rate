@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>달러 송금환율 3년 비교</title>
+<meta name="description" content="하나은행 고시 기준 미국 달러 송금 보낼 때 월평균 환율을 올해·작년·재작년 3년치 표와 그래프로 비교하고, 오늘 환율도 함께 보여줍니다.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="달러 송금환율 3년 비교">
+<meta property="og:description" content="하나은행 고시 · 송금 보낼 때 월평균 · 오늘 환율 · 매일 자동 업데이트">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#070f26);--panel:light-dark(#f4f6fa,#0e1a3a);--ink:light-dark(#0b1630,#eef1f8);--mute:light-dark(#5b6478,#9aa4bd);
+--line:light-dark(#dfe3ec,#22304f);--band:#0b1f4b;--accent:light-dark(#d6105a,#ff4f8b);
+--y0:light-dark(#d6105a,#ff4f8b);--y1:light-dark(#1f4fc4,#6f9bff);--y2:light-dark(#8b919c,#8b919c);
+--up:light-dark(#c0392b,#ff7a6b);--down:light-dark(#1f4fc4,#6f9bff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--band);color:#fff;padding:28px 0 32px}
+h1{font:700 clamp(30px,5vw,46px)/1.08 "Red Hat Display","Noto Sans KR",sans-serif;margin:0 0 6px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:4px 16px}
+.by{font-size:14px;color:#b8c3e0;padding-top:6px;white-space:nowrap}
+.sub{color:#b8c3e0;margin:0 0 24px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);gap:16px}
+.today{background:#fff;color:#0b1630;border-radius:10px;padding:20px 22px}
+.today .k{font-size:14px;color:#5b6478;font-weight:500}
+.today .v{font:700 clamp(40px,6vw,56px)/1.05 "Red Hat Display",sans-serif;color:#d6105a;margin:6px 0}
+.today .v small{font-size:20px;color:#0b1630;margin-left:4px}
+.today .meta{font-size:14px;color:#5b6478}
+.today dl{display:grid;grid-template-columns:auto auto;gap:2px 14px;margin:12px 0 0;font-size:15px;justify-content:start}
+.today dt{color:#5b6478}.today dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.years{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.yr{border:1px solid #2a3d6e;border-radius:10px;padding:16px 18px}
+.yr .n{display:flex;align-items:center;gap:8px;font-weight:700}
+.yr .n i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.yr .a{font:700 30px/1.1 "Red Hat Display",sans-serif;margin:10px 0 2px;font-variant-numeric:tabular-nums}
+.yr .s{font-size:14px;color:#b8c3e0}
+main{padding:26px 0 40px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+h2{font:700 24px/1.2 "Red Hat Display","Noto Sans KR",sans-serif;margin:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button,.btn{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:0;background:var(--panel);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--band);color:#fff}
+.btn{border:1px solid var(--line);border-radius:8px}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute);margin:4px 0 6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:18px;height:3px;border-radius:2px;display:inline-block}
+.chartbox{position:relative}
+svg#chart{width:100%;height:340px;display:block}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:none;white-space:nowrap}
+.tip b{display:block;margin-bottom:2px}
+.tip div{display:flex;gap:8px;align-items:center;font-variant-numeric:tabular-nums}
+.tip i{width:10px;height:10px;border-radius:50%}
+section+section{margin-top:34px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:14px;color:var(--mute);font-weight:500;border-bottom:2px solid var(--ink)}
+thead th i{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px}
+tbody tr.sum td{font-weight:700;background:var(--panel)}
+tbody tr.sum:first-of-type td{border-top:2px solid var(--ink)}
+td.cur{font-weight:700}
+.up{color:var(--up)}.down{color:var(--down)}
+.note{font-size:13px;color:var(--mute)}
+.tag{font-size:12px;color:var(--accent);margin-left:4px}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;font-size:14px;color:var(--mute)}
+footer p{margin:4px 0}
+.empty{padding:40px 0;font-size:17px}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.years{grid-template-columns:minmax(0,1fr)}.yr .a{font-size:26px}th,td{padding:8px 6px}}
+@media(prefers-reduced-motion:no-preference){.tip{transition:opacity .1s}}
+</style>
+<script src="data.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top"><h1>달러 송금환율 3년 비교</h1><span class="by">Created by 박수혜 | Dec 2026</span></div>
+    <p class="sub">하나은행 고시 환율 · 미국 USD · 월평균 (최초 고시 기준)</p>
+    <div class="hero">
+      <div class="today" id="today"></div>
+      <div class="years" id="years"></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <section>
+    <div class="bar">
+      <h2 id="chartTitle">월평균 환율</h2>
+      <div class="seg" role="group" aria-label="환율 종류">
+        <button id="tSend" aria-pressed="true">송금 보낼 때</button>
+        <button id="tBase" aria-pressed="false">매매기준율</button>
+      </div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="chartbox"><svg id="chart" role="img" aria-label="3개년 월평균 환율 꺾은선 그래프"></svg><div class="tip" id="tip"></div></div>
+  </section>
+
+  <section>
+    <div class="bar">
+      <h2>월별 비교표</h2>
+      <button class="btn" id="copy">표 복사 (엑셀 붙여넣기용)</button>
+    </div>
+    <div class="scroll"><table id="tbl"></table></div>
+    <p class="note" id="tnote"></p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p id="src"></p>
+    <p>환율은 평일 하루 세 번(09:30 · 12:30 · 17:00) 하나은행에서 자동으로 받아옵니다.</p>
+    <p>표시되는 해는 오늘 날짜 기준으로 자동으로 정해집니다 (올해 · 작년 · 재작년). 올해는 지난 달까지 + 이번 달 진행분만 나옵니다.</p>
+  </div>
+</footer>
+
+<script>
+{
+const H = window.HANA;
+const $ = id => document.getElementById(id);
+const fmt = v => v == null ? '–' : v.toLocaleString('ko-KR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const now = new Date();
+const Y = now.getFullYear();
+const years = [Y, Y - 1, Y - 2];
+const cols = ['var(--y0)', 'var(--y1)', 'var(--y2)'];
+let kind = 'send';
+
+if (!H) {
+  $('main').innerHTML = '<p class="empty">환율 데이터를 불러오지 못했어요. 잠시 후 새로고침해 주세요.</p>';
+  $('today').textContent = '';
+} else {
+  const R = H.rates || {};
+  const key = (y, m) => y + '-' + String(m).padStart(2, '0');
+  const val = (y, m) => { const r = R[key(y, m)]; return r ? r[kind] : null; };
+  const isCur = (y, m) => y === Y && m === now.getMonth() + 1;
+  const lastMonth = y => y === Y ? now.getMonth() + 1 : 12;
+
+  // today
+  const T = H.today;
+  if (T) {
+    $('today').innerHTML = `
+      <div class="k">오늘 송금 보낼 때</div>
+      <div class="v">${fmt(T.send)}<small>원</small></div>
+      <div class="meta">고시 ${T.noticed}${T.round ? ' (' + T.round + '회차, 최종)' : ''}</div>
+      <dl><dt>매매기준율</dt><dd>${fmt(T.base)}</dd><dt>송금 받을 때</dt><dd>${fmt(T.receive)}</dd>
+      <dt>현찰 사실 때</dt><dd>${fmt(T.cashBuy)}</dd></dl>`;
+  } else {
+    $('today').innerHTML = '<div class="k">오늘 환율</div><div class="meta">받아오지 못했어요. 업데이트를 다시 실행해 주세요.</div>';
+  }
+
+  function drawYears() {
+    $('years').innerHTML = years.map((y, i) => {
+      const r = R[String(y)];
+      const lm = lastMonth(y);
+      const label = y === Y ? `1~${lm}월 평균 (진행 중)` : '연평균 (1~12월)';
+      return `<div class="yr"><div class="n"><i style="background:${cols[i]}"></i>${y}년</div>
+        <div class="a">${fmt(r ? r[kind] : null)}</div><div class="s">${label}</div></div>`;
+    }).join('');
+  }
+
+  function drawTable() {
+    const head = `<thead><tr><th>월</th>${years.map((y, i) => `<th><i style="background:${cols[i]}"></i>${y}년</th>`).join('')}<th>${Y} vs ${Y - 1}</th></tr></thead>`;
+    let rows = '';
+    for (let m = 1; m <= 12; m++) {
+      const cells = years.map(y => {
+        if (y === Y && m > lastMonth(y)) return '<td></td>';
+        const v = val(y, m);
+        return `<td class="${y === Y ? 'cur' : ''}">${fmt(v)}${isCur(y, m) && v != null ? '<span class="tag">진행 중</span>' : ''}</td>`;
+      }).join('');
+      const a = val(Y, m), b = val(Y - 1, m);
+      let diff = '';
+      if (a != null && b != null && m <= lastMonth(Y)) {
+        const d = a - b, p = d / b * 100;
+        diff = `<span class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'} ${fmt(Math.abs(d))} (${p > 0 ? '+' : ''}${p.toFixed(1)}%)</span>`;
+      }
+      rows += `<tr><td>${m}월</td>${cells}<td>${diff}</td></tr>`;
+    }
+    const stat = (label, f) => `<tr class="sum"><td>${label}</td>${years.map(y => {
+      const vs = []; for (let m = 1; m <= lastMonth(y); m++) { const v = val(y, m); if (v != null) vs.push(v); }
+      return `<td>${vs.length ? fmt(f(vs, y)) : '–'}</td>`;
+    }).join('')}<td></td></tr>`;
+    rows += stat('연평균', (vs, y) => R[String(y)] ? R[String(y)][kind] : vs.reduce((s, v) => s + v, 0) / vs.length);
+    rows += stat('최고 (월평균)', vs => Math.max(...vs));
+    rows += stat('최저 (월평균)', vs => Math.min(...vs));
+    $('tbl').innerHTML = head + '<tbody>' + rows + '</tbody>';
+    $('tnote').textContent = `단위: 원 · ${kind === 'send' ? '송금 보낼 때' : '매매기준율'} 월평균 · 연평균은 하나은행 연평균 조회 값 · ▲ 작년 같은 달보다 비쌈, ▼ 쌈`;
+  }
+
+  function drawLegend() {
+    $('legend').innerHTML = years.map((y, i) => `<span><i style="background:${cols[i]}"></i>${y}년</span>`).join('');
+    $('chartTitle').textContent = (kind === 'send' ? '송금 보낼 때' : '매매기준율') + ' 월평균';
+  }
+
+  const svg = $('chart'), tip = $('tip');
+  function drawChart() {
+    const W = svg.clientWidth, Ht = svg.clientHeight;
+    const pad = {l: 56, r: 56, t: 16, b: 30};
+    const all = [];
+    years.forEach(y => { for (let m = 1; m <= lastMonth(y); m++) { const v = val(y, m); if (v != null) all.push(v); } });
+    if (!all.length) { svg.innerHTML = ''; return; }
+    let lo = Math.min(...all), hi = Math.max(...all);
+    const step = (hi - lo) > 200 ? 50 : 20;
+    lo = Math.floor((lo - 5) / step) * step; hi = Math.ceil((hi + 5) / step) * step;
+    const x = m => pad.l + (m - 1) * (W - pad.l - pad.r) / 11;
+    const y = v => pad.t + (hi - v) * (Ht - pad.t - pad.b) / (hi - lo);
+    let s = '';
+    for (let v = lo; v <= hi; v += step) {
+      s += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>
+            <text x="${pad.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${v.toLocaleString('ko-KR')}</text>`;
+    }
+    const every = W < 480 ? 2 : 1;
+    for (let m = 1; m <= 12; m++) if ((m - 1) % every === 0)
+      s += `<text x="${x(m)}" y="${Ht - 8}" text-anchor="middle" font-size="12" fill="var(--mute)">${m}월</text>`;
+    s += `<line id="cross" y1="${pad.t}" y2="${Ht - pad.b}" stroke="var(--mute)" stroke-dasharray="3 3" visibility="hidden"/>`;
+    // draw oldest first so this year is on top
+    [...years].reverse().forEach(yr => {
+      const i = years.indexOf(yr);
+      const pts = [];
+      for (let m = 1; m <= lastMonth(yr); m++) { const v = val(yr, m); if (v != null) pts.push([x(m), y(v), m]); }
+      if (!pts.length) return;
+      s += `<polyline points="${pts.map(p => p[0] + ',' + p[1]).join(' ')}" fill="none" stroke="${cols[i]}" stroke-width="${i === 0 ? 3 : 2}" stroke-linejoin="round" stroke-linecap="round"/>`;
+      s += pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${i === 0 ? 4 : 3}" fill="${cols[i]}" stroke="var(--bg)" stroke-width="2"/>`).join('');
+      const e = pts[pts.length - 1];
+      s += `<text x="${e[0] + 8}" y="${e[1] + 4}" font-size="12" font-weight="700" fill="var(--ink)">${yr}</text>`;
+    });
+    s += `<rect id="hit" x="${pad.l - 20}" y="0" width="${W - pad.l - pad.r + 40}" height="${Ht}" fill="transparent"/>`;
+    svg.innerHTML = s;
+    const cross = svg.querySelector('#cross');
+    const move = ev => {
+      const r = svg.getBoundingClientRect();
+      const px = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
+      const m = Math.max(1, Math.min(12, Math.round((px - pad.l) / ((W - pad.l - pad.r) / 11)) + 1));
+      cross.setAttribute('x1', x(m)); cross.setAttribute('x2', x(m)); cross.setAttribute('visibility', 'visible');
+      tip.innerHTML = `<b>${m}월</b>` + years.map((yr, i) => {
+        const v = (yr === Y && m > lastMonth(yr)) ? null : val(yr, m);
+        return `<div><i style="background:${cols[i]}"></i>${yr}년 <span style="margin-left:auto">${fmt(v)}</span></div>`;
+      }).join('');
+      tip.style.display = 'block';
+      const tw = tip.offsetWidth;
+      tip.style.left = (x(m) + 14 + tw > W ? x(m) - 14 - tw : x(m) + 14) + 'px';
+      tip.style.top = pad.t + 'px';
+    };
+    const hit = svg.querySelector('#hit');
+    hit.addEventListener('mousemove', move);
+    hit.addEventListener('touchstart', move, {passive: true});
+    hit.addEventListener('mouseleave', () => { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); });
+  }
+
+  function render() { drawYears(); drawLegend(); drawTable(); drawChart(); }
+  const setKind = k => { kind = k; $('tSend').setAttribute('aria-pressed', k === 'send'); $('tBase').setAttribute('aria-pressed', k === 'base'); render(); };
+  $('tSend').addEventListener('click', () => setKind('send'));
+  $('tBase').addEventListener('click', () => setKind('base'));
+
+  $('copy').addEventListener('click', () => {
+    const txt = [...$('tbl').rows].map(r => [...r.cells].map(c => c.textContent.replace('진행 중', '').trim()).join('\t')).join('\n');
+    const done = () => { $('copy').textContent = '복사됨 ✓'; setTimeout(() => $('copy').textContent = '표 복사 (엑셀 붙여넣기용)', 1500); };
+    const old = () => { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); done(); };
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, old); else old();
+  });
+
+  $('src').textContent = `출처: 하나은행 평균환율·현재환율 고시 (www.kebhana.com) · 마지막 업데이트 ${H.fetched}`;
+  const ro = new ResizeObserver(drawChart); ro.observe(svg);
+  render();
+}
+}
+</script>
+</body>
+</html>
