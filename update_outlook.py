@@ -20,19 +20,22 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'live.js')
 UA = {'User-Agent': 'Mozilla/5.0 (usd-rate page updater)'}
 
-# Only these sites count: Yonhap (the national news agency), registered national dailies,
-# economic dailies, the main broadcasters, and official bodies. Checked against the
-# article's own web address, so blogs, cafes and personal sites are never picked.
+# Only neutral, fact-reporting sources count: official bodies, news agencies (wire services)
+# and economic/financial dailies that report market data. General political dailies and
+# broadcasters are left out on purpose, so no side of politics is favoured. Checked against
+# the article's own web address, so blogs, cafes, wikis and personal sites never get in.
 TRUSTED = {
-    'yna.co.kr': '연합뉴스', 'einfomax.co.kr': '연합인포맥스', 'yonhapnewstv.co.kr': '연합뉴스TV',
-    'hankyung.com': '한국경제', 'mk.co.kr': '매일경제', 'sedaily.com': '서울경제', 'mt.co.kr': '머니투데이',
-    'edaily.co.kr': '이데일리', 'heraldcorp.com': '헤럴드경제', 'asiae.co.kr': '아시아경제', 'fnnews.com': '파이낸셜뉴스',
-    'chosun.com': '조선일보', 'joongang.co.kr': '중앙일보', 'donga.com': '동아일보', 'hani.co.kr': '한겨레',
-    'khan.co.kr': '경향신문', 'seoul.co.kr': '서울신문', 'kmib.co.kr': '국민일보', 'hankookilbo.com': '한국일보',
-    'segye.com': '세계일보', 'news1.kr': '뉴스1', 'newsis.com': '뉴시스',
-    'kbs.co.kr': 'KBS', 'imbc.com': 'MBC', 'sbs.co.kr': 'SBS', 'ytn.co.kr': 'YTN', 'jtbc.co.kr': 'JTBC',
-    'bok.or.kr': '한국은행', 'moef.go.kr': '기획재정부', 'korea.kr': '대한민국 정책브리핑', 'federalreserve.gov': '미국 연준',
+    # official bodies
+    'bok.or.kr': '한국은행', 'moef.go.kr': '기획재정부', 'korea.kr': '대한민국 정책브리핑',
+    'kostat.go.kr': '국가데이터처', 'federalreserve.gov': '미국 연준',
+    # news agencies
+    'yna.co.kr': '연합뉴스', 'einfomax.co.kr': '연합인포맥스', 'news1.kr': '뉴스1', 'newsis.com': '뉴시스',
+    # economic / financial dailies
+    'hankyung.com': '한국경제', 'mk.co.kr': '매일경제', 'sedaily.com': '서울경제', 'edaily.co.kr': '이데일리',
+    'mt.co.kr': '머니투데이', 'fnnews.com': '파이낸셜뉴스', 'heraldcorp.com': '헤럴드경제', 'asiae.co.kr': '아시아경제',
 }
+# opinion pieces are not facts
+OPINION = re.compile(r'\[(사설|칼럼|기고|시론|논단|데스크|오피니언|기자수첩|기자의 눈|취재수첩|여의도 ?칼럼|視角|시각)[^\]]*\]|사설\s*[:|]|칼럼\s*[:|]')
 
 NEWS = {
     'us':  ['연준 기준금리', 'FOMC 금리'],
@@ -200,6 +203,10 @@ def google_news(query):
         if not t:
             continue
         press, site = t
+        title = it.findtext('title') or ''
+        link = it.findtext('link') or ''
+        if OPINION.search(title) or '/opinion' in link.lower():
+            continue
         try:
             dt = parsedate_to_datetime(it.findtext('pubDate')).astimezone(KST)
         except Exception:
