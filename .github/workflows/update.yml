@@ -29,6 +29,8 @@ jobs:
       TZ: Asia/Seoul
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       # if this step fails, the page keeps the last good data.js
       - name: Get rates (Hana Bank notices via Daum Finance)
@@ -49,7 +51,12 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data.js live.js
           git diff --cached --quiet || git commit -m "Update rates and articles $(date +'%Y-%m-%d %H:%M')"
-          git push
+          # someone else may have pushed meanwhile: take their changes, keep our fresh data, retry
+          for i in 1 2 3 4; do
+            git push && break
+            git pull --rebase -X theirs origin main || { git rebase --abort; git pull --no-rebase -X ours origin main; }
+            sleep $((i * 5))
+          done
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
