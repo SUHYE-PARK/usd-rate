@@ -1,5 +1,5 @@
 window.LIVE = {
- "fetched": "2026-12-12 19:16",
+ "fetched": "2026-12-12 19:18",
  "us": {
   "rate": 4.25,
   "changed": "2026-12-09",
@@ -14,7 +14,7 @@ window.LIVE = {
   "changed": "2026-11-26",
   "prev": 3.0,
   "source": "ECOS",
-  "checked": "2026-12-12 19:16"
+  "checked": "2026-12-12 19:18"
  },
  "news": {
   "us": [
