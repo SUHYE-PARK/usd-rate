@@ -105,7 +105,6 @@ footer p{margin:4px 0}
 @media(max-width:520px){.years{grid-template-columns:minmax(0,1fr)}.yr .a{font-size:26px}table{font-size:13px}th,td{padding:8px 4px}thead th{font-size:12px}thead th i{display:none}.abs,.tag{display:none}}
 @media(max-width:520px){#tbl td:first-child{white-space:normal;min-width:40px}}
 @media(max-width:360px){#tbl{font-size:12px}#tbl th,#tbl td{padding:8px 3px}}
-@media(max-width:400px){#otbl td:last-child{white-space:normal;min-width:64px}#otbl th:last-child{white-space:normal}}
 @media(prefers-reduced-motion:no-preference){.tip{transition:opacity .1s}}
 </style>
 <script src="data.js"></script>
@@ -136,9 +135,6 @@ footer p{margin:4px 0}
       <p><b>환율 ↑</b> → 기름·원자재 같은 수입품 값 ↑ → <b>국내 물가 ↑</b> → 한국은행도 금리를 올려 따라가는 경우가 많음</p>
       <p id="oGap"></p>
     </div>
-    <h2 style="font-size:19px;margin-bottom:4px" id="oTitle">환율 전망</h2>
-    <div class="scroll"><table id="otbl"></table></div>
-    <p class="note" id="onote"></p>
   </section>
   <section>
     <div class="bar">
@@ -167,7 +163,7 @@ footer p{margin:4px 0}
   <div class="wrap">
     <p id="src"></p>
     <p>환율은 평일 하루 세 번(09:30 · 12:30 · 17:00 무렵) 자동으로 업데이트됩니다.</p>
-    <p>금리·전망·기사 링크는 자동으로 바뀌지 않아요 (회의 결과가 나오면 outlook.js 를 고쳐 업데이트).</p>
+    <p>금리·기사 링크는 자동으로 바뀌지 않아요 (회의 결과가 나오면 outlook.js 를 고쳐 업데이트).</p>
     <p>표시되는 해는 오늘 날짜 기준으로 자동으로 정해집니다 (올해 · 작년 · 재작년). 올해는 지난 달까지 + 이번 달 진행분만 나옵니다.</p>
   </div>
 </footer>
@@ -306,24 +302,14 @@ if (!H) {
 
   // ---- 금리 · 전망 ----
   const O = window.OUTLOOK;
-  const won = v => Math.round(v).toLocaleString('ko-KR');
   const dayMs = 864e5;
   const today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const dday = d => { const [a, b, c] = d.split('-').map(Number); return Math.round((new Date(a, b - 1, c) - today0) / dayMs); };
   const mdKo = d => { const [, b, c] = d.split('-').map(Number); return `${b}월 ${c}일`; };
 
-  // 월별 변동성 (지난 3년 매매기준율 월평균의 로그 변화)
-  const sigma = (() => {
-    const ks = Object.keys(R).filter(k => k.length === 7).sort(), l = [];
-    for (let i = 1; i < ks.length; i++) l.push(Math.log(R[ks[i]].base / R[ks[i - 1]].base));
-    if (l.length < 6) return 0.02;
-    const m = l.reduce((a, b) => a + b, 0) / l.length;
-    return Math.sqrt(l.reduce((a, b) => a + (b - m) ** 2, 0) / (l.length - 1));
-  })();
-
   function drawRates() {
     if (!O) { $('outlook').style.display = 'none'; return; }
-    $('oAsOf').textContent = `금리·전망 기준일 ${O.asOf}`;
+    $('oAsOf').textContent = `금리 기준일 ${O.asOf}`;
     const card = (c) => {
       const n = dday(c.next);
       const d = n > 0 ? `다음 발표 ${c.nextLabel} · D-${n}` : n === 0 ? `오늘 ${c.nextLabel} 발표` : `${c.nextLabel} 끝남 · 결과 업데이트 필요`;
@@ -339,34 +325,13 @@ if (!H) {
     $('oGap').innerHTML = `지금은 미국 금리가 <b>${Math.abs(gap).toFixed(2)}%p</b> 더 높아서 환율을 밀어 올리는 쪽이지만, 이번 인상은 시장이 이미 예상했던 거라 환율은 크게 움직이지 않았어요. 기관들은 내년에 원화가 조금씩 강해지는(환율이 내려가는) 쪽을 더 많이 봅니다.`;
   }
 
-  function drawOutlook() {
-    if (!O || !T) return;
-    const F = O.forecast, label = kind === 'send' ? '송금 보낼 때' : '매매기준율';
-    const off = kind === 'send' ? T.send - T.base : 0;       // 송금 환율 = 기준율 + 오늘의 차이
-    const cur = kind === 'send' ? T.send : T.base;
-    const curIdx = now.getMonth();                            // 0 = 올해 1월
-    const qMid = q => (F.year - Y) * 12 + q * 3 + 1;          // 분기 가운데 달
-    const band = i => { const k = i - curIdx; return [cur * Math.exp(-sigma * Math.sqrt(k)), cur * Math.exp(sigma * Math.sqrt(k))]; };
-    $('oTitle').textContent = `${F.year}년 ${label} 전망`;
-    // 표
-    const rows = F.quarters.map((v, q) => {
-      const i = qMid(q); const [a, b] = band(i); const d = v + off - cur;
-      return `<tr><td>${String(F.year).slice(2)}년 ${q + 1}분기</td><td>${won(v + off)}</td>
-        <td><span class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'} ${won(Math.abs(d))}</span></td><td>${won(a)} ~ ${won(b)}</td></tr>`;
-    }).join('');
-    $('otbl').innerHTML = `<thead><tr><th>기간</th><th>기관 전망</th><th>오늘 대비</th><th>변동폭 범위 (약 68%)</th></tr></thead><tbody>${rows}
-      <tr class="sum"><td>${String(F.year).slice(2)}년 평균</td><td>${won(F.avg + off)}</td><td></td><td>${won(F.range[0] + off)} ~ ${won(F.range[1] + off)}</td></tr></tbody>`;
-    $('onote').innerHTML = `표의 맨 아래 줄 범위는 기관이 내놓은 ${F.year}년 전체 전망 범위예요.<br>전망: <a href="${F.url}" target="_blank" rel="noopener" style="color:inherit">${F.source}</a>${kind === 'send' ? ` 수치에 오늘 송금 보낼 때와 매매기준율의 차이(${fmt(off)}원)를 더함` : ''} · 다른 곳: ${F.others}<br>
-      범위: 오늘 환율에서 지난 3년 동안 한 달에 평균 ±${(sigma * 100).toFixed(1)}% 움직인 폭을 기간만큼 늘려 계산 (실제가 이 안에 들 확률 약 68%) · 예측이 아니라 참고용이에요.`;
-  }
-
   function news(list) {
     if (!list || !list.length) return '';
     return `<ul class="news"><li class="t">참고 기사</li>` + list.map(a =>
       `<li><a href="${a.url}" target="_blank" rel="noopener">${a.title} ↗</a><span>${a.press}${a.date ? ' · ' + a.date : ''}</span></li>`).join('') + '</ul>';
   }
 
-  function render() { drawYears(); drawLegend(); drawTable(); drawChart(); drawOutlook(); }
+  function render() { drawYears(); drawLegend(); drawTable(); drawChart(); }
   const setKind = k => { kind = k; $('tSend').setAttribute('aria-pressed', k === 'send'); $('tBase').setAttribute('aria-pressed', k === 'base'); render(); };
   $('tSend').addEventListener('click', () => setKind('send'));
   $('tBase').addEventListener('click', () => setKind('base'));

@@ -1,4 +1,4 @@
-// 금리 · 전망 · 기사 링크 (손으로 업데이트하는 파일)
+// 금리 · 기사 링크 (손으로 업데이트하는 파일)
 // data.js 와 달리 자동으로 바뀌지 않습니다. 회의 결과가 나오면 이 파일의 숫자만 고치면 됩니다.
 window.OUTLOOK = {
   asOf: '2026-12-12',
@@ -37,16 +37,6 @@ window.OUTLOOK = {
     ]
   },
 
-  // 기관 전망 (매매기준율에 해당하는 시장 환율, 분기 평균)
-  forecast: {
-    source: 'KB국민은행 KB Think 「2027년 연간 경제 및 금융시장 전망」 (2026.11.26)',
-    url: 'https://kbthink.com/investment/fx/monthly/261126-1.html',
-    year: 2027,
-    avg: 1320,
-    range: [1270, 1380],
-    quarters: [1350, 1340, 1310, 1280],
-    others: '골드만삭스 2027년 말 1,250원 아래 가능성 · OCBC 2027년 말 1,260원 방향'
-  },
 
   more: 'https://search.naver.com/search.naver?where=news&sort=1&query=%ED%99%98%EC%9C%A8+%EC%97%B0%EC%A4%80+%EA%B8%88%EB%A6%AC'
 };
