@@ -74,7 +74,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 30px;font-size:14px;color
 footer p{margin:4px 0}
 .empty{padding:40px 0;font-size:17px}
 @media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:520px){.years{grid-template-columns:minmax(0,1fr)}.yr .a{font-size:26px}th,td{padding:8px 6px}}
+@media(max-width:520px){.years{grid-template-columns:minmax(0,1fr)}.yr .a{font-size:26px}table{font-size:13px}th,td{padding:8px 4px}thead th{font-size:12px}thead th i{display:none}.abs,.tag{display:none}}
 @media(prefers-reduced-motion:no-preference){.tip{transition:opacity .1s}}
 </style>
 <script src="data.js"></script>
@@ -167,7 +167,7 @@ if (!H) {
   }
 
   function drawTable() {
-    const head = `<thead><tr><th>월</th>${years.map((y, i) => `<th><i style="background:${cols[i]}"></i>${y}년</th>`).join('')}<th>${Y} vs ${Y - 1}</th></tr></thead>`;
+    const head = `<thead><tr><th>월</th>${years.map((y, i) => `<th><i style="background:${cols[i]}"></i>${y}년</th>`).join('')}<th>전년 대비</th></tr></thead>`;
     let rows = '';
     for (let m = 1; m <= 12; m++) {
       const cells = years.map(y => {
@@ -179,7 +179,7 @@ if (!H) {
       let diff = '';
       if (a != null && b != null && m <= lastMonth(Y)) {
         const d = a - b, p = d / b * 100;
-        diff = `<span class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'} ${fmt(Math.abs(d))} (${p > 0 ? '+' : ''}${p.toFixed(1)}%)</span>`;
+        diff = `<span class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'} <span class="abs">${fmt(Math.abs(d))} </span>${p > 0 ? '+' : ''}${p.toFixed(1)}%</span>`;
       }
       rows += `<tr><td>${m}월</td>${cells}<td>${diff}</td></tr>`;
     }
@@ -260,7 +260,7 @@ if (!H) {
   $('tBase').addEventListener('click', () => setKind('base'));
 
   $('copy').addEventListener('click', () => {
-    const txt = [...$('tbl').rows].map(r => [...r.cells].map(c => c.textContent.replace('진행 중', '').trim()).join('\t')).join('\n');
+    const txt = [...$('tbl').rows].map(r => [...r.cells].map(c => c.textContent.replace('진행 중', '').replace(/\s+/g, ' ').trim()).join('\t')).join('\n');
     const done = () => { $('copy').textContent = '복사됨 ✓'; setTimeout(() => $('copy').textContent = '표 복사 (엑셀 붙여넣기용)', 1500); };
     const old = () => { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); done(); };
     if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, old); else old();
