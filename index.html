@@ -92,9 +92,6 @@ footer p{margin:4px 0}
 .how{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:0 0 16px;font-size:15px}
 .how p{margin:4px 0}
 .how b{white-space:nowrap}
-.dash{display:inline-block;width:18px;border-top:3px dashed var(--y0)}
-.band{display:inline-block;width:18px;height:10px;background:var(--y0);opacity:.18;border-radius:2px}
-svg#ochart{width:100%;height:320px;display:block}
 .rc{display:flex;flex-direction:column}
 .rc .d{align-self:flex-start}
 .news{list-style:none;margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--line);font-size:14px}
@@ -127,18 +124,6 @@ svg#ochart{width:100%;height:320px;display:block}
 </header>
 
 <main class="wrap" id="main">
-  <section>
-    <div class="bar">
-      <h2 id="chartTitle">월평균 환율</h2>
-      <div class="seg" role="group" aria-label="환율 종류">
-        <button id="tSend" aria-pressed="true">송금 보낼 때</button>
-        <button id="tBase" aria-pressed="false">매매기준율</button>
-      </div>
-    </div>
-    <div class="legend" id="legend"></div>
-    <div class="chartbox"><svg id="chart" role="img" aria-label="3개년 월평균 환율 꺾은선 그래프"></svg><div class="tip" id="tip"></div></div>
-  </section>
-
   <section id="outlook">
     <div class="bar">
       <h2>금리로 보는 앞으로의 환율</h2>
@@ -152,11 +137,21 @@ svg#ochart{width:100%;height:320px;display:block}
       <p id="oGap"></p>
     </div>
     <h2 style="font-size:19px;margin-bottom:4px" id="oTitle">환율 전망</h2>
-    <div class="legend" id="oLegend"></div>
-    <div class="chartbox"><svg id="ochart" role="img" aria-label="올해 실제 환율과 내년 기관 전망 그래프"></svg><div class="tip" id="otip"></div></div>
     <div class="scroll"><table id="otbl"></table></div>
     <p class="note" id="onote"></p>
   </section>
+  <section>
+    <div class="bar">
+      <h2 id="chartTitle">월평균 환율</h2>
+      <div class="seg" role="group" aria-label="환율 종류">
+        <button id="tSend" aria-pressed="true">송금 보낼 때</button>
+        <button id="tBase" aria-pressed="false">매매기준율</button>
+      </div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="chartbox"><svg id="chart" role="img" aria-label="3개년 월평균 환율 꺾은선 그래프"></svg><div class="tip" id="tip"></div></div>
+  </section>
+
 
   <section>
     <div class="bar">
@@ -344,85 +339,22 @@ if (!H) {
     $('oGap').innerHTML = `지금은 미국 금리가 <b>${Math.abs(gap).toFixed(2)}%p</b> 더 높아서 환율을 밀어 올리는 쪽이지만, 이번 인상은 시장이 이미 예상했던 거라 환율은 크게 움직이지 않았어요. 기관들은 내년에 원화가 조금씩 강해지는(환율이 내려가는) 쪽을 더 많이 봅니다.`;
   }
 
-  const osvg = $('ochart'), otip = $('otip');
   function drawOutlook() {
     if (!O || !T) return;
     const F = O.forecast, label = kind === 'send' ? '송금 보낼 때' : '매매기준율';
     const off = kind === 'send' ? T.send - T.base : 0;       // 송금 환율 = 기준율 + 오늘의 차이
     const cur = kind === 'send' ? T.send : T.base;
     const curIdx = now.getMonth();                            // 0 = 올해 1월
-    const N = (F.year - Y + 1) * 12;                          // 올해 1월 ~ 전망 해 12월
     const qMid = q => (F.year - Y) * 12 + q * 3 + 1;          // 분기 가운데 달
     const band = i => { const k = i - curIdx; return [cur * Math.exp(-sigma * Math.sqrt(k)), cur * Math.exp(sigma * Math.sqrt(k))]; };
-    const lab = i => `${Y + Math.floor(i / 12)}년 ${i % 12 + 1}월`;
-
-    $('oTitle').textContent = `${label} 전망 (${Y}년 실제 → ${F.year}년 기관 전망)`;
-    $('oLegend').innerHTML = `<span><i style="background:var(--y0)"></i>${Y}년 실제 월평균</span>
-      <span><span class="dash"></span>기관 전망 (분기 평균)</span><span><span class="band"></span>과거 변동폭으로 본 범위 (약 68%)</span>`;
-
-    const hist = []; for (let m = 1; m <= curIdx + 1; m++) { const v = val(Y, m); if (v != null) hist.push([m - 1, v]); }
-    const fc = [[curIdx, cur], ...F.quarters.map((v, q) => [qMid(q), v + off])].filter(p => p[0] >= curIdx);
-    const all = [...hist.map(p => p[1]), ...fc.map(p => p[1]), ...band(N - 1)];
-    const W = osvg.clientWidth, Ht = osvg.clientHeight, pad = {l: 56, r: 20, t: 16, b: 30};
-    let lo = Math.min(...all), hi = Math.max(...all);
-    const step = (hi - lo) > 200 ? 50 : 20;
-    lo = Math.floor((lo - 5) / step) * step; hi = Math.ceil((hi + 5) / step) * step;
-    const x = i => pad.l + i * (W - pad.l - pad.r) / (N - 1);
-    const y = v => pad.t + (hi - v) * (Ht - pad.t - pad.b) / (hi - lo);
-    let s = '';
-    for (let v = lo; v <= hi; v += step)
-      s += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>
-            <text x="${pad.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${v.toLocaleString('ko-KR')}</text>`;
-    const every = W < 520 ? 3 : 2;
-    for (let i = 0; i < N; i += every)
-      s += `<text x="${x(i)}" y="${Ht - 8}" text-anchor="middle" font-size="12" fill="var(--mute)">${i % 12 === 0 ? (Y + i / 12 + '').slice(2) + '.' : ''}${i % 12 + 1}월</text>`;
-    // 올해/내년 경계, 오늘 위치
-    s += `<line x1="${x(12) - (x(1) - x(0)) / 2}" x2="${x(12) - (x(1) - x(0)) / 2}" y1="${pad.t}" y2="${Ht - pad.b}" stroke="var(--line)" stroke-width="2"/>`;
-    // 범위 띠
-    const up = [], dn = [];
-    for (let i = curIdx; i < N; i++) { const [a, b] = band(i); up.push(x(i) + ',' + y(b)); dn.unshift(x(i) + ',' + y(a)); }
-    s += `<polygon points="${up.concat(dn).join(' ')}" fill="var(--y0)" opacity=".14"/>`;
-    // 실제
-    if (hist.length) {
-      s += `<polyline points="${hist.map(p => x(p[0]) + ',' + y(p[1])).join(' ')}" fill="none" stroke="var(--y0)" stroke-width="3" stroke-linejoin="round"/>`;
-      s += hist.map(p => `<circle cx="${x(p[0])}" cy="${y(p[1])}" r="3.5" fill="var(--y0)" stroke="var(--bg)" stroke-width="2"/>`).join('');
-    }
-    // 전망
-    s += `<polyline points="${fc.map(p => x(p[0]) + ',' + y(p[1])).join(' ')}" fill="none" stroke="var(--y0)" stroke-width="2.5" stroke-dasharray="6 5"/>`;
-    s += fc.slice(1).map(p => `<circle cx="${x(p[0])}" cy="${y(p[1])}" r="4" fill="var(--bg)" stroke="var(--y0)" stroke-width="2.5"/>`).join('');
-    s += `<circle cx="${x(curIdx)}" cy="${y(cur)}" r="5" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/>
-          <text x="${x(curIdx)}" y="${y(cur) - 10}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">오늘 ${won(cur)}</text>`;
-    s += `<line id="ocross" y1="${pad.t}" y2="${Ht - pad.b}" stroke="var(--mute)" stroke-dasharray="3 3" visibility="hidden"/>`;
-    s += `<rect id="ohit" x="${pad.l - 10}" y="0" width="${W - pad.l - pad.r + 20}" height="${Ht}" fill="transparent"/>`;
-    osvg.innerHTML = s;
-
-    const cross = osvg.querySelector('#ocross');
-    const move = ev => {
-      const r = osvg.getBoundingClientRect();
-      const px = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
-      const i = Math.max(0, Math.min(N - 1, Math.round((px - pad.l) / ((W - pad.l - pad.r) / (N - 1)))));
-      cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('visibility', 'visible');
-      let h = `<b>${lab(i)}</b>`;
-      const hv = hist.find(p => p[0] === i); if (hv) h += `<div>실제 월평균 <span style="margin-left:auto">${fmt(hv[1])}</span></div>`;
-      const fv = fc.slice(1).find(p => p[0] === i); if (fv) h += `<div>기관 전망 <span style="margin-left:auto">${won(fv[1])}</span></div>`;
-      if (i > curIdx) { const [a, b] = band(i); h += `<div>범위 <span style="margin-left:auto">${won(a)} ~ ${won(b)}</span></div>`; }
-      otip.innerHTML = h; otip.style.display = 'block';
-      const tw = otip.offsetWidth;
-      otip.style.left = (x(i) + 14 + tw > W ? x(i) - 14 - tw : x(i) + 14) + 'px';
-      otip.style.top = pad.t + 'px';
-    };
-    const hit = osvg.querySelector('#ohit');
-    hit.addEventListener('mousemove', move);
-    hit.addEventListener('touchstart', move, {passive: true});
-    hit.addEventListener('mouseleave', () => { otip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); });
-
+    $('oTitle').textContent = `${F.year}년 ${label} 전망`;
     // 표
     const rows = F.quarters.map((v, q) => {
       const i = qMid(q); const [a, b] = band(i); const d = v + off - cur;
       return `<tr><td>${String(F.year).slice(2)}년 ${q + 1}분기</td><td>${won(v + off)}</td>
         <td><span class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'} ${won(Math.abs(d))}</span></td><td>${won(a)} ~ ${won(b)}</td></tr>`;
     }).join('');
-    $('otbl').innerHTML = `<thead><tr><th>기간</th><th>기관 전망</th><th>오늘 대비</th><th>변동폭 범위</th></tr></thead><tbody>${rows}
+    $('otbl').innerHTML = `<thead><tr><th>기간</th><th>기관 전망</th><th>오늘 대비</th><th>변동폭 범위 (약 68%)</th></tr></thead><tbody>${rows}
       <tr class="sum"><td>${String(F.year).slice(2)}년 평균</td><td>${won(F.avg + off)}</td><td></td><td>${won(F.range[0] + off)} ~ ${won(F.range[1] + off)}</td></tr></tbody>`;
     $('onote').innerHTML = `표의 맨 아래 줄 범위는 기관이 내놓은 ${F.year}년 전체 전망 범위예요.<br>전망: <a href="${F.url}" target="_blank" rel="noopener" style="color:inherit">${F.source}</a>${kind === 'send' ? ` 수치에 오늘 송금 보낼 때와 매매기준율의 차이(${fmt(off)}원)를 더함` : ''} · 다른 곳: ${F.others}<br>
       범위: 오늘 환율에서 지난 3년 동안 한 달에 평균 ±${(sigma * 100).toFixed(1)}% 움직인 폭을 기간만큼 늘려 계산 (실제가 이 안에 들 확률 약 68%) · 예측이 아니라 참고용이에요.`;
@@ -448,7 +380,6 @@ if (!H) {
 
   $('src').textContent = `출처: 하나은행 고시 환율 (데이터 제공: 다음 금융 finance.daum.net) · 마지막 업데이트 ${H.fetched}`;
   const ro = new ResizeObserver(drawChart); ro.observe(svg);
-  new ResizeObserver(drawOutlook).observe(osvg);
   drawRates();
   render();
 }
