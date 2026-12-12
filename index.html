@@ -380,9 +380,10 @@ if (!H) {
     P.push(a);
 
     // 전망이 오래됐거나 그 뒤 금리가 바뀌었으면 숨김
-    const expired = !V || ageDays(V.asOf + ' 00:00') > V.validDays || us.changed > V.asOf || kr.changed > V.asOf;
-    if (expired) {
-      P.push(`<span class="warn">⚠ 앞으로의 전망(연준 계획·물가·환율 전망)은 ${V ? V.asOf + ' 기준이라 ' : ''}새 발표를 반영해야 해서 잠시 숨겼어요. 위 숫자와 참고 기사는 최신이에요.</span>`);
+    const newRate = V && (us.changed > V.asOf || kr.changed > V.asOf);
+    const unchecked = !V || ageDays(V.checked) > V.maxCheckAgeDays;
+    if (newRate || unchecked) {
+      P.push(`<span class="warn">⚠ ${newRate ? '새 금리 결정이 나와서 앞으로의 전망을 업데이트하는 중이에요.' : '앞으로의 전망을 최근에 확인하지 못해서 잠시 숨겼어요.'} 위 금리 숫자·환율·참고 기사는 최신이에요.</span>`);
     } else {
       // 2. 연준 계획
       P.push(h('② 미국 연준은 앞으로') +
@@ -404,7 +405,7 @@ if (!H) {
           `원료 대금 <b>10만 달러</b>를 오늘 환율로 보내면 약 <b>${man(usd * T.send)}</b>이에요. 환율이 50원 오르면 <b>${man(usd * 50)}</b>을 더 내고, 50원 내리면 그만큼 아껴요. `
           + `전망이 엇갈리고 미국 금리 결정이나 국제 정세에 따라 자주 바뀌니, 큰 금액은 한 번에 보내기보다 나눠서 보내는 것처럼 <b>위험을 나누는 방법</b>도 함께 고려해 보세요.`);
       }
-      P.push(`<span class="src">전망 기준일 ${V.asOf} · 출처: ` + V.sources.map(x => `<a href="${x.url}" target="_blank" rel="noopener">${x.title}</a>`).join(' · ') + '</span>');
+      P.push(`<span class="src">내용 기준 ${V.asOf} · 새 발표 확인 ${V.checked} · 출처: ` + V.sources.map(x => `<a href="${x.url}" target="_blank" rel="noopener">${x.title}</a>`).join(' · ') + '</span>');
     }
     return P.map(t => `<p>${t}</p>`).join('');
   }

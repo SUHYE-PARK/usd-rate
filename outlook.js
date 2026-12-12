@@ -9,11 +9,15 @@ window.OUTLOOK = {
     name: '한국은행 기준금리',
     official: { title: '한국은행 통화정책방향 (공식)', press: '한국은행', url: 'https://www.bok.or.kr/portal/singl/baseRate/list.do?dataSeCd=01&menuNo=200643' }
   },
-  // 앞으로의 전망 (공식 발표·은행 리포트 기준, 손으로 업데이트)
-  // 기준일에서 45일이 지나거나, 그 뒤에 미국·한국 금리가 바뀌면 화면에서 자동으로 숨기고 '업데이트 필요'를 띄웁니다.
+  // 앞으로의 전망 (공식 발표·중립 언론 기준)
+  // 평일 하루 두 번 Claude 예약 작업이 공식 발표를 확인해 이 블록을 고칩니다.
+  //   asOf    : 내용을 마지막으로 바꾼 날 (새 발표를 반영한 날)
+  //   checked : 새 발표가 있는지 마지막으로 확인한 시각 (KST)
+  // 확인이 4일 넘게 끊기거나, asOf 뒤에 미국·한국 금리가 바뀌면 화면에서 자동으로 숨깁니다.
   view: {
     asOf: '2026-12-12',
-    validDays: 45,
+    checked: '2026-12-12 20:00',
+    maxCheckAgeDays: 4,
     fed: { dot2027: 4.6, hikes: '두 번 정도', pce2026: 3.7, pce2027: 2.4 },
     krCpi: { month: '11월', rate: 2.7, trend: '석 달째 조금씩 낮아지는 중', core: 2.9 },
     bok: { cpi2027: 2.4, growth2027: 4.1, dots: '3.50%(8명분)·3.75%(7명분)', likely: '내년 2월쯤 한 번 더 올려 3.50%' },
