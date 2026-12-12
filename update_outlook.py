@@ -1,0 +1,231 @@
+"""Daily update of policy rates and reference articles -> live.js
+
+Rates
+  US  : FRED (DFEDTARL / DFEDTARU), fallback BIS policy rates
+  KR  : Bank of Korea ECOS (base rate 722Y001 / 0101000), fallback BIS
+News
+  Google News RSS (Korean), major outlets only, newest first.
+  If nothing new or a source fails, the previous values in live.js are kept.
+
+Standard library only, so the GitHub runner needs nothing installed.
+"""
+import csv, html, io, json, os, re, sys, urllib.parse, urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+
+KST = timezone(timedelta(hours=9))
+NOW = datetime.now(KST)
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, 'live.js')
+UA = {'User-Agent': 'Mozilla/5.0 (usd-rate page updater)'}
+
+MAJOR = ['연합뉴스', '연합인포맥스', '한국경제', '한경', '매일경제', '서울경제', '조선일보', '조선비즈', '중앙일보',
+         '동아일보', '머니투데이', '이데일리', '뉴스1', '뉴시스', '헤럴드경제', '아시아경제', '파이낸셜뉴스',
+         '한겨레', '경향신문', '서울신문', '국민일보', '세계일보', 'KBS', 'MBC', 'SBS', 'YTN', 'JTBC',
+         '연합뉴스TV', 'SBS Biz', '한국일보', '머니S', '비즈워치', '뉴스핌', '데일리안']
+
+NEWS = {
+    'us':  ['연준 기준금리', 'FOMC 금리'],
+    'kr':  ['한국은행 기준금리', '금통위 기준금리'],
+    'gap': ['원달러 환율 마감', '원·달러 환율 연준'],
+}
+KEEP = 2          # articles per card
+MAX_AGE = 21      # days
+
+
+def get(url, timeout=30):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read().decode('utf-8', 'replace')
+
+
+def load_old():
+    try:
+        s = open(OUT, encoding='utf-8').read()
+        return json.loads(s[s.index('{'):s.rindex('}') + 1])
+    except Exception:
+        return {}
+
+
+# ---------- rates ----------
+def fred(series):
+    start = (NOW - timedelta(days=800)).strftime('%Y-%m-%d')
+    rows = list(csv.reader(io.StringIO(get(f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}&cosd={start}'))))[1:]
+    return [(d, float(v)) for d, v in rows if v not in ('', '.')]
+
+
+def bis(country):
+    start = (NOW - timedelta(days=800)).strftime('%Y-%m-%d')
+    url = f'https://stats.bis.org/api/v1/data/WS_CBPOL/D.{country}/all?startPeriod={start}&format=csv'
+    rows = list(csv.DictReader(io.StringIO(get(url))))
+    out = []
+    for r in rows:
+        d = r.get('TIME_PERIOD') or r.get('Time period') or ''
+        v = r.get('OBS_VALUE') or r.get('Observation value') or ''
+        if d and v not in ('', 'NaN'):
+            out.append((d[:10], float(v)))
+    return sorted(out)
+
+
+def ecos():
+    key = os.environ.get('ECOS_KEY') or 'sample'
+    end = NOW.strftime('%Y%m%d')
+    start = (NOW - timedelta(days=13)).strftime('%Y%m%d')   # 10 rows max with the sample key
+    url = f'https://ecos.bok.or.kr/api/StatisticSearch/{key}/json/kr/1/10/722Y001/D/{start}/{end}/0101000'
+    j = json.loads(get(url))
+    rows = j['StatisticSearch']['row']
+    return sorted((f"{r['TIME'][:4]}-{r['TIME'][4:6]}-{r['TIME'][6:8]}", float(r['DATA_VALUE'])) for r in rows)
+
+
+def last_change(series):
+    """(current, changed_on, previous) from a sorted (date, value) list."""
+    cur = series[-1][1]
+    i = len(series) - 1
+    while i > 0 and series[i - 1][1] == cur:
+        i -= 1
+    prev = series[i - 1][1] if i > 0 else None
+    return cur, series[i][0], prev
+
+
+def merge_rate(old, cur, changed, prev, src):
+    """Keep the stored change date/previous value unless the rate actually moved."""
+    if old and abs(old.get('rate', -1) - cur) < 1e-9:
+        new = dict(old)
+        if prev is not None and changed:          # a full history beats what we stored
+            new.update(changed=changed, prev=prev)
+    else:
+        new = {'rate': cur, 'changed': changed or NOW.strftime('%Y-%m-%d'),
+               'prev': prev if prev is not None else (old or {}).get('rate')}
+    new['source'] = src
+    new['checked'] = NOW.strftime('%Y-%m-%d %H:%M')
+    return new
+
+
+def update_us(old):
+    try:
+        lo, up = fred('DFEDTARL'), fred('DFEDTARU')
+        c, ch, p = last_change(up)
+        new = merge_rate(old, c, ch, p, 'FRED')
+        new['low'] = lo[-1][1]
+        if p is not None:
+            new['prevLow'] = round(p - (up[-1][1] - lo[-1][1]), 2)
+        return new
+    except Exception as e:
+        print('  FRED failed:', e)
+    try:
+        s = bis('US')                     # BIS stores the midpoint of the target range
+        mid, ch, pmid = last_change(s)
+        new = merge_rate(old, mid + 0.125, ch, None if pmid is None else pmid + 0.125, 'BIS')
+        new['low'] = mid - 0.125
+        return new
+    except Exception as e:
+        print('  BIS US failed:', e)
+    return old
+
+
+def update_kr(old):
+    try:
+        s = ecos()
+        c, ch, p = last_change(s)
+        # inside a 2-week window a "change" at the first row is just the window edge
+        if p is None:
+            ch = None
+        return merge_rate(old, c, ch, p, 'ECOS')
+    except Exception as e:
+        print('  ECOS failed:', e)
+    try:
+        return merge_rate(old, *last_change(bis('KR')), 'BIS')
+    except Exception as e:
+        print('  BIS KR failed:', e)
+    return old
+
+
+# ---------- news ----------
+def press_of(item):
+    src = item.find('source')
+    name = (src.text or '').strip() if src is not None else ''
+    return name
+
+
+def clean_title(t, press):
+    t = html.unescape(t or '').strip()
+    if press and t.endswith(' - ' + press):
+        t = t[: -len(press) - 3]
+    return re.sub(r'\s+', ' ', t).strip()
+
+
+def google_news(query):
+    q = urllib.parse.quote(f'{query} when:7d')
+    xml = get(f'https://news.google.com/rss/search?q={q}&hl=ko&gl=KR&ceid=KR:ko')
+    out = []
+    for it in ET.fromstring(xml).iter('item'):
+        press = press_of(it)
+        if not any(m == press or press.startswith(m) for m in MAJOR):
+            continue
+        try:
+            dt = parsedate_to_datetime(it.findtext('pubDate')).astimezone(KST)
+        except Exception:
+            continue
+        out.append({'title': clean_title(it.findtext('title'), press), 'press': press,
+                    'date': dt.strftime('%Y-%m-%d'), 'ts': dt.strftime('%Y-%m-%d %H:%M'),
+                    'url': it.findtext('link')})
+    return out
+
+
+def norm(t):
+    return re.sub(r'[^0-9A-Za-z가-힣]', '', t)[:24]
+
+
+def update_news(old_list, queries):
+    found = []
+    for q in queries:
+        try:
+            found += google_news(q)
+        except Exception as e:
+            print(f'  news "{q}" failed:', e)
+    if not found:
+        return old_list or []
+    cutoff = (NOW - timedelta(days=MAX_AGE)).strftime('%Y-%m-%d')
+    pool, seen = [], set()
+    for a in sorted(found + (old_list or []), key=lambda a: a.get('ts', a['date']), reverse=True):
+        k = norm(a['title'])
+        if k in seen or a['date'] < cutoff:
+            continue
+        seen.add(k)
+        pool.append(a)
+    # one article per outlet first, so the two links are not from the same paper
+    pick, used = [], set()
+    for a in pool:
+        if a['press'] not in used:
+            pick.append(a); used.add(a['press'])
+        if len(pick) == KEEP:
+            break
+    for a in pool:
+        if len(pick) == KEEP:
+            break
+        if a not in pick:
+            pick.append(a)
+    return pick or (old_list or [])
+
+
+def main():
+    old = load_old()
+    print('rates')
+    us = update_us(old.get('us'))
+    kr = update_kr(old.get('kr'))
+    print('  US', us and us.get('rate'), us and us.get('source'), '| KR', kr and kr.get('rate'), kr and kr.get('source'))
+    print('news')
+    news = {}
+    for k, qs in NEWS.items():
+        news[k] = update_news(old.get('news', {}).get(k), qs)
+        for a in news[k]:
+            print(f'  [{k}] {a["date"]} {a["press"]} | {a["title"][:50]}')
+    data = {'fetched': NOW.strftime('%Y-%m-%d %H:%M'), 'us': us, 'kr': kr, 'news': news}
+    with open(OUT, 'w', encoding='utf-8') as f:
+        f.write('window.LIVE = ' + json.dumps(data, ensure_ascii=False, indent=1) + ';\n')
+    print('saved live.js')
+
+
+if __name__ == '__main__':
+    sys.exit(main())

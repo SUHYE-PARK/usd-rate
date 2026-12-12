@@ -109,6 +109,7 @@ footer p{margin:4px 0}
 </style>
 <script src="data.js"></script>
 <script src="outlook.js"></script>
+<script src="live.js"></script>
 </head>
 <body>
 <header>
@@ -125,7 +126,7 @@ footer p{margin:4px 0}
 <main class="wrap" id="main">
   <section id="outlook">
     <div class="bar">
-      <h2>금리로 보는 앞으로의 환율</h2>
+      <h2>금리와 환율</h2>
       <span class="note" id="oAsOf"></span>
     </div>
     <div class="rates" id="rates"></div>
@@ -163,7 +164,7 @@ footer p{margin:4px 0}
   <div class="wrap">
     <p id="src"></p>
     <p>환율은 평일 하루 세 번(09:30 · 12:30 · 17:00 무렵) 자동으로 업데이트됩니다.</p>
-    <p>금리·기사 링크는 자동으로 바뀌지 않아요 (회의 결과가 나오면 outlook.js 를 고쳐 업데이트).</p>
+    <p>금리와 참고 기사는 매일 자동으로 업데이트됩니다 (금리: 미국 FRED·한국은행 ECOS, 기사: 주요 언론사 최신 기사). 새 기사가 없으면 이전 기사가 그대로 남아요.</p>
     <p>표시되는 해는 오늘 날짜 기준으로 자동으로 정해집니다 (올해 · 작년 · 재작년). 올해는 지난 달까지 + 이번 달 진행분만 나옵니다.</p>
   </div>
 </footer>
@@ -300,29 +301,33 @@ if (!H) {
     hit.addEventListener('mouseleave', () => { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); });
   }
 
-  // ---- 금리 · 전망 ----
-  const O = window.OUTLOOK;
-  const dayMs = 864e5;
-  const today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const dday = d => { const [a, b, c] = d.split('-').map(Number); return Math.round((new Date(a, b - 1, c) - today0) / dayMs); };
+  // ---- 금리 · 기사 (live.js 는 매일 자동 업데이트) ----
+  const O = window.OUTLOOK, L = window.LIVE;
+  const pct = v => (+v).toFixed(2) + '%';
   const mdKo = d => { const [, b, c] = d.split('-').map(Number); return `${b}월 ${c}일`; };
 
   function drawRates() {
-    if (!O) { $('outlook').style.display = 'none'; return; }
-    $('oAsOf').textContent = `금리 기준일 ${O.asOf}`;
-    const card = (c) => {
-      const n = dday(c.next);
-      const d = n > 0 ? `다음 발표 ${c.nextLabel} · D-${n}` : n === 0 ? `오늘 ${c.nextLabel} 발표` : `${c.nextLabel} 끝남 · 결과 업데이트 필요`;
-      return `<div class="rc"><div class="k">${c.name}</div><div class="v">${c.rate}</div>
-        <div class="s">${mdKo(c.last)} ${c.lastMove}</div><div class="s">${c.guide}</div><span class="d">${d}</span>${news(c.links)}</div>`;
+    if (!O || !L || !L.us || !L.kr) { $('outlook').style.display = 'none'; return; }
+    $('oAsOf').textContent = `금리·기사 업데이트 ${L.fetched}`;
+    const move = r => {
+      if (r.prev == null || !r.changed) return '';
+      const d = r.rate - r.prev, word = d > 0 ? '인상' : d < 0 ? '인하' : '동결';
+      return `${mdKo(r.changed)} ${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d).toFixed(2)}%p ${word} (이전 ${pct(r.prev)})`;
     };
-    const gap = (O.us.upper - O.kr.upper);
-    $('rates').innerHTML = card(O.us) + card(O.kr) + `<div class="rc"><div class="k">한미 금리 차이</div>
-      <div class="v">${gap > 0 ? '미국이 ' : '한국이 '}${Math.abs(gap).toFixed(2)}%p ↑</div>
-      <div class="s">상단 기준 · 차이가 벌어질수록 달러로 돈이 몰려 환율이 오르기 쉬움</div>
-      <div class="s">한쪽이 금리를 바꾸면 이 숫자가 바뀝니다</div>${news(O.gap && O.gap.links)}</div>`;
+    const card = (c, r, list, rateText) => `<div class="rc"><div class="k">${c.name}</div><div class="v">${rateText}</div>
+        <div class="s">${move(r)}</div>${news([...(list || []), c.official])}</div>`;
+    const us = L.us, kr = L.kr, N = L.news || {};
+    const gap = us.rate - kr.rate;
+    $('rates').innerHTML =
+      card(O.us, us, N.us, us.low != null ? `${(+us.low).toFixed(2)}~${pct(us.rate)}` : pct(us.rate)) +
+      card(O.kr, kr, N.kr, pct(kr.rate)) +
+      `<div class="rc"><div class="k">한미 금리 차이</div>
+      <div class="v">${gap === 0 ? '같음' : (gap > 0 ? '미국이 ' : '한국이 ') + Math.abs(gap).toFixed(2) + '%p ↑'}</div>
+      <div class="s">미국은 범위 위쪽 기준 · 차이가 벌어질수록 달러로 돈이 몰려 환율이 오르기 쉬움</div>${news(N.gap)}</div>`;
     $('more').href = O.more;
-    $('oGap').innerHTML = `지금은 미국 금리가 <b>${Math.abs(gap).toFixed(2)}%p</b> 더 높아서 환율을 밀어 올리는 쪽이지만, 이번 인상은 시장이 이미 예상했던 거라 환율은 크게 움직이지 않았어요. 기관들은 내년에 원화가 조금씩 강해지는(환율이 내려가는) 쪽을 더 많이 봅니다.`;
+    $('oGap').innerHTML = gap > 0
+      ? `지금은 미국 금리가 <b>${Math.abs(gap).toFixed(2)}%p</b> 더 높아서 환율을 밀어 올리는 쪽이에요. 다만 시장이 미리 예상한 결정이면 발표 당일 환율은 크게 안 움직이기도 해요.`
+      : gap < 0 ? `지금은 한국 금리가 <b>${Math.abs(gap).toFixed(2)}%p</b> 더 높아서 환율을 끌어내리는 쪽이에요.` : '지금은 두 나라 금리가 같아요.';
   }
 
   function news(list) {
