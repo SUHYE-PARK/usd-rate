@@ -1,0 +1,10 @@
+name: debug
+on: workflow_dispatch
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sS -m 30 -o out.html -w "status=%{http_code} size=%{size_download} ip=%{remote_ip}\n" -X POST "https://www.kebhana.com/cms/rate/wpfxd651_06i_01.do" -H "Referer: https://www.kebhana.com/cms/rate/index.do?contentUrl=/cms/rate/wpfxd651_06i.do" -H "Content-Type: application/x-www-form-urlencoded; charset=UTF-8" --data "inqDvCd=2&tmpInqStrDtY_m=2025&tmpInqStrDtM_m=11&tmpPbldDvCd=1&inqStrDt=20251101&inqEndDt=20251130&pbldDvCd=1" || true
+          grep -c "USD</u>" out.html || true
+          head -c 1500 out.html | tr -s ' \n\t' ' ' || true
