@@ -1,11 +1,11 @@
 window.LIVE = {
- "fetched": "2026-12-12 19:51",
+ "fetched": "2026-12-12 19:52",
  "us": {
   "rate": 4.25,
   "changed": "2026-12-10",
   "prev": 4.0,
   "source": "NY Fed",
-  "checked": "2026-12-12 19:51",
+  "checked": "2026-12-12 19:52",
   "low": 4.0,
   "prevLow": 3.75
  },
@@ -14,7 +14,7 @@ window.LIVE = {
   "changed": "2026-11-26",
   "prev": 3.0,
   "source": "ECOS",
-  "checked": "2026-12-12 19:51"
+  "checked": "2026-12-12 19:52"
  },
  "news": {
   "us": [
@@ -27,23 +27,15 @@ window.LIVE = {
     "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBmUjltNGhyNjFxMlR3MEE5bUdEX3ZiSFI2ZkVfR0hwUFA1REZFNXM3cUZrX3BnX2Mzb3NZSEdkdGZrcXFHYzA1Q1VqZVFpRmY4UWEzTGIzbXRlTldjOHlpNw?oc=5"
    },
    {
-    "title": "트럼프, ‘기준금리 인상’ 연준 의장에 “실망했다”",
-    "press": "KBS 뉴스",
+    "title": "미 달러화 상승…연준 매파적 금리 인상에 DXY 104.8선 후반",
+    "press": "연합인포맥스",
     "date": "2026-12-11",
-    "ts": "2026-12-11 09:40",
-    "site": "kbs.co.kr",
-    "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFAtdlVJd00tTnBGNlV4OE16WnY0N201RUdfU25vT1l0bVUzcm96dzEtVE0tNTRYS0Izc2dBWmVWZGNrZy11Zzk4ZGdBNmVvUno4TEpkZTVLR2JkWkE?oc=5"
+    "ts": "2026-12-11 00:27",
+    "site": "einfomax.co.kr",
+    "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTFBwV2xYa3lSSUF1ZEpDY19qWFNfTFVXQVRTd0J3Q1lTNXZPWmdTNzBWU2ptOWg4cThHZGFyTlVzLXd2SlVGUllUbEdSVm10Y0JCY1hWQWJOQ2VRM0hNcUR0OWtFRzVLZVRiQjdiUmdRX04tNGsx?oc=5"
    }
   ],
   "kr": [
-   {
-    "title": "[다음주 경제] 11월 고용 성적표 나온다…금통위 의사록도 공개",
-    "press": "SBS Biz",
-    "date": "2026-12-12",
-    "ts": "2026-12-12 09:04",
-    "site": "sbs.co.kr",
-    "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE84djU3RjVIcHRmcjJ2NnlMd0JkbGxraElENVZlZFdJMmF0TnIxQlNIaWNCaWNFZV8wb1JTOGhia1REWF9iY29iSElqX0JjZFk1Q3Mw0gFYQVVfeXFMTlZ2SGJ3SDMtM1VPbjA0Rmpna1ZMMFVpUWZXQ2I5cGNGUmR3MTJQbFVEZW43Rno3LTREb3c2cG1xM0VLUFkwX2h5NEF0dWNfYmwzM1ZDMlNzdw?oc=5"
-   },
    {
     "title": "물가 2% 언제 돌아오나…한은 추가 금리인상 단서 주목[한은 미리보기]",
     "press": "이데일리",
@@ -51,6 +43,14 @@ window.LIVE = {
     "ts": "2026-12-12 08:00",
     "site": "edaily.co.kr",
     "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQTGllb0FHQUUtQm00dGIwMkdNX1c3MVFYSDl2a2pyVXY3NGhHSmltZmN6RnN5NGt5X3A3RmxWamJVZ0lJSWx4cENHVF9aemdSZHo3SzRBUkRBOEFwRktDNDhuUUg3TlEybUZEU29fX0VkdHA2S0d3ZnlrNGJuaV9zTg?oc=5"
+   },
+   {
+    "title": "금리 인상 끝난다는데…회사채 시장 낙관론의 불안한 전제",
+    "press": "마켓인",
+    "date": "2026-12-10",
+    "ts": "2026-12-10 17:56",
+    "site": "edaily.co.kr",
+    "url": "https://news.google.com/rss/articles/CBMickFVX3lxTFBGQzR5OUNDOHNTWHBsUTBwYW1XYWJOUFFxZWRfZWJRWVQwX0h1bU5xd3Itc1pTSW15Q3d3dVRfUmpGTWJjOW1rV3N0MTZSR3AxLXRUR3MyZ1d6SGVkYkpVbVg3WUlkZGZVWUpNQ2VCZWJGUQ?oc=5"
    }
   ],
   "gap": [
