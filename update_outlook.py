@@ -20,10 +20,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'live.js')
 UA = {'User-Agent': 'Mozilla/5.0 (usd-rate page updater)'}
 
-MAJOR = ['연합뉴스', '연합인포맥스', '한국경제', '한경', '매일경제', '서울경제', '조선일보', '조선비즈', '중앙일보',
-         '동아일보', '머니투데이', '이데일리', '뉴스1', '뉴시스', '헤럴드경제', '아시아경제', '파이낸셜뉴스',
-         '한겨레', '경향신문', '서울신문', '국민일보', '세계일보', 'KBS', 'MBC', 'SBS', 'YTN', 'JTBC',
-         '연합뉴스TV', 'SBS Biz', '한국일보', '머니S', '비즈워치', '뉴스핌', '데일리안']
+# Only these sites count: Yonhap (the national news agency), registered national dailies,
+# economic dailies, the main broadcasters, and official bodies. Checked against the
+# article's own web address, so blogs, cafes and personal sites are never picked.
+TRUSTED = {
+    'yna.co.kr': '연합뉴스', 'einfomax.co.kr': '연합인포맥스', 'yonhapnewstv.co.kr': '연합뉴스TV',
+    'hankyung.com': '한국경제', 'mk.co.kr': '매일경제', 'sedaily.com': '서울경제', 'mt.co.kr': '머니투데이',
+    'edaily.co.kr': '이데일리', 'heraldcorp.com': '헤럴드경제', 'asiae.co.kr': '아시아경제', 'fnnews.com': '파이낸셜뉴스',
+    'chosun.com': '조선일보', 'joongang.co.kr': '중앙일보', 'donga.com': '동아일보', 'hani.co.kr': '한겨레',
+    'khan.co.kr': '경향신문', 'seoul.co.kr': '서울신문', 'kmib.co.kr': '국민일보', 'hankookilbo.com': '한국일보',
+    'segye.com': '세계일보', 'news1.kr': '뉴스1', 'newsis.com': '뉴시스',
+    'kbs.co.kr': 'KBS', 'imbc.com': 'MBC', 'sbs.co.kr': 'SBS', 'ytn.co.kr': 'YTN', 'jtbc.co.kr': 'JTBC',
+    'bok.or.kr': '한국은행', 'moef.go.kr': '기획재정부', 'korea.kr': '대한민국 정책브리핑', 'federalreserve.gov': '미국 연준',
+}
 
 NEWS = {
     'us':  ['연준 기준금리', 'FOMC 금리'],
@@ -31,7 +40,7 @@ NEWS = {
     'gap': ['원달러 환율 마감', '원·달러 환율 연준'],
 }
 KEEP = 2          # articles per card
-MAX_AGE = 21      # days
+MAX_AGE = 7       # days; older articles are dropped, never shown
 
 
 def get(url, timeout=60, tries=3):
@@ -58,6 +67,13 @@ def fred(series):
     start = (NOW - timedelta(days=800)).strftime('%Y-%m-%d')
     rows = list(csv.reader(io.StringIO(get(f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}&cosd={start}'))))[1:]
     return [(d, float(v)) for d, v in rows if v not in ('', '.')]
+
+
+def nyfed():
+    """Target range from the New York Fed's official EFFR data (about one year of business days)."""
+    j = json.loads(get('https://markets.newyorkfed.org/api/rates/unsecured/effr/last/250.json'))
+    rows = sorted((r['effectiveDate'], float(r['targetRateFrom']), float(r['targetRateTo'])) for r in j['refRates'])
+    return [(d, lo) for d, lo, up in rows], [(d, up) for d, lo, up in rows]
 
 
 def bis(country):
@@ -112,16 +128,18 @@ def merge_rate(old, cur, changed, prev, src, last_obs=None):
 
 
 def update_us(old):
-    try:
-        lo, up = fred('DFEDTARL'), fred('DFEDTARU')
-        c, ch, p = last_change(up)
-        new = merge_rate(old, c, ch, p, 'FRED', up[-1][0])
-        new['low'] = lo[-1][1]
-        if p is not None:
-            new['prevLow'] = round(p - (up[-1][1] - lo[-1][1]), 2)
-        return new
-    except Exception as e:
-        print('  FRED failed:', e)
+    for name, fetch in (('NY Fed', nyfed), ('FRED', lambda: (fred('DFEDTARL'), fred('DFEDTARU')))):
+        try:
+            lo, up = fetch()
+            c, ch, p = last_change(up)
+            new = merge_rate(old, c, ch, p, name, up[-1][0])
+            if new is not old:
+                new['low'] = lo[-1][1]
+                if p is not None:
+                    new['prevLow'] = round(p - (up[-1][1] - lo[-1][1]), 2)
+            return new
+        except Exception as e:
+            print(f'  {name} failed:', e)
     try:
         s = bis('US')                     # BIS stores the midpoint of the target range
         mid, ch, pmid = last_change(s)
@@ -153,10 +171,16 @@ def update_kr(old):
 
 
 # ---------- news ----------
-def press_of(item):
+def trusted(item):
+    """Outlet name if the article's site is on the TRUSTED list, else None."""
     src = item.find('source')
-    name = (src.text or '').strip() if src is not None else ''
-    return name
+    if src is None:
+        return None
+    host = urllib.parse.urlparse(src.get('url') or '').hostname or ''
+    for dom, name in TRUSTED.items():
+        if host == dom or host.endswith('.' + dom):
+            return (src.text or '').strip() or name, dom
+    return None
 
 
 def clean_title(t, press):
@@ -172,15 +196,16 @@ def google_news(query):
     xml = get(f'https://news.google.com/rss/search?q={q}&hl=ko&gl=KR&ceid=KR:ko')
     out = []
     for it in ET.fromstring(xml).iter('item'):
-        press = press_of(it)
-        if not any(m == press or press.startswith(m) for m in MAJOR):
+        t = trusted(it)
+        if not t:
             continue
+        press, site = t
         try:
             dt = parsedate_to_datetime(it.findtext('pubDate')).astimezone(KST)
         except Exception:
             continue
         out.append({'title': clean_title(it.findtext('title'), press), 'press': press,
-                    'date': dt.strftime('%Y-%m-%d'), 'ts': dt.strftime('%Y-%m-%d %H:%M'),
+                    'date': dt.strftime('%Y-%m-%d'), 'ts': dt.strftime('%Y-%m-%d %H:%M'), 'site': site,
                     'url': it.findtext('link')})
     return out
 
@@ -197,12 +222,12 @@ def update_news(old_list, queries):
         except Exception as e:
             print(f'  news "{q}" failed:', e)
     if not found:
-        return old_list or []
+        print('  no fresh articles; keeping only stored ones still inside the window')
     cutoff = (NOW - timedelta(days=MAX_AGE)).strftime('%Y-%m-%d')
     pool, seen = [], set()
     for a in sorted(found + (old_list or []), key=lambda a: a.get('ts', a['date']), reverse=True):
         k = norm(a['title'])
-        if k in seen or a['date'] < cutoff:
+        if k in seen or a['date'] < cutoff or a.get('site') not in TRUSTED:
             continue
         seen.add(k)
         pool.append(a)
@@ -218,7 +243,7 @@ def update_news(old_list, queries):
             break
         if a not in pick:
             pick.append(a)
-    return pick or (old_list or [])
+    return pick
 
 
 def main():

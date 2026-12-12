@@ -100,6 +100,7 @@ footer p{margin:4px 0}
 .news a{color:var(--ink);font-weight:500;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .news a:hover{text-decoration-color:var(--accent)}
 .news span{display:block;font-size:12px;color:var(--mute)}
+.warn{display:block;margin-top:8px;padding:6px 10px;border-radius:6px;background:#fde8ee;color:#a10c45;font-size:13px;font-weight:700}
 .more{display:inline-block;margin:0 0 16px;font-size:14px;color:var(--accent)}
 @media(max-width:820px){.hero,.rates{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.years{grid-template-columns:minmax(0,1fr)}.yr .a{font-size:26px}table{font-size:13px}th,td{padding:8px 4px}thead th{font-size:12px}thead th i{display:none}.abs,.tag{display:none}}
@@ -175,6 +176,8 @@ const H = window.HANA;
 const $ = id => document.getElementById(id);
 const fmt = v => v == null ? '–' : v.toLocaleString('ko-KR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const now = new Date();
+  const ageDays = t => t ? (now - new Date(t.replace(' ', 'T') + ':00+09:00')) / 864e5 : Infinity;
+  const STALE = 3;          // 자동 확인이 3일 넘게 안 되면 경고
 const Y = now.getFullYear();
 const years = [Y, Y - 1, Y - 2];
 const cols = ['var(--y0)', 'var(--y1)', 'var(--y2)'];
@@ -198,7 +201,8 @@ if (!H) {
       <div class="v">${fmt(T.send)}<small>원</small></div>
       <div class="meta">하나은행 ${T.noticed} 고시${T.round ? ' · ' + T.round + '회차' : ''}</div>
       <dl><dt>매매기준율</dt><dd>${fmt(T.base)}</dd><dt>송금 받을 때</dt><dd>${fmt(T.receive)}</dd>
-      <dt>현찰 사실 때</dt><dd>${fmt(T.cashBuy)}</dd></dl>`;
+      <dt>현찰 사실 때</dt><dd>${fmt(T.cashBuy)}</dd></dl>
+      ${ageDays(H.fetched) > STALE ? `<span class="warn">⚠ 환율 자동 업데이트가 ${H.fetched} 이후 멈춰 있어요</span>` : ''}`;
   } else {
     $('today').innerHTML = '<div class="k">오늘 환율</div><div class="meta">받아오지 못했어요. 업데이트를 다시 실행해 주세요.</div>';
   }
@@ -305,6 +309,7 @@ if (!H) {
   const O = window.OUTLOOK, L = window.LIVE;
   const pct = v => (+v).toFixed(2) + '%';
   const mdKo = d => { const [, b, c] = d.split('-').map(Number); return `${b}월 ${c}일`; };
+  const fresh = list => (list || []).filter(a => a && (!a.date || ageDays(a.date + ' 23:59') <= 7));
 
   function drawRates() {
     if (!O || !L || !L.us || !L.kr) { $('outlook').style.display = 'none'; return; }
@@ -314,8 +319,9 @@ if (!H) {
       const d = r.rate - r.prev, word = d > 0 ? '인상' : d < 0 ? '인하' : '동결';
       return `${mdKo(r.changed)} ${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d).toFixed(2)}%p ${word} (이전 ${pct(r.prev)})`;
     };
+    const warn = r => ageDays(r.checked) > STALE ? `<span class="warn">⚠ 최신 금리 확인이 안 되고 있어요 (마지막 확인 ${r.checked || '없음'})</span>` : '';
     const card = (c, r, list, rateText) => `<div class="rc"><div class="k">${c.name}</div><div class="v">${rateText}</div>
-        <div class="s">${move(r)}</div>${news([...(list || []), c.official])}</div>`;
+        <div class="s">${move(r)}</div>${warn(r)}${news([...fresh(list), c.official], true)}</div>`;
     const us = L.us, kr = L.kr, N = L.news || {};
     const gap = us.rate - kr.rate;
     $('rates').innerHTML =
@@ -323,16 +329,17 @@ if (!H) {
       card(O.kr, kr, N.kr, pct(kr.rate)) +
       `<div class="rc"><div class="k">한미 금리 차이</div>
       <div class="v">${gap === 0 ? '같음' : (gap > 0 ? '미국이 ' : '한국이 ') + Math.abs(gap).toFixed(2) + '%p ↑'}</div>
-      <div class="s">미국은 범위 위쪽 기준 · 차이가 벌어질수록 달러로 돈이 몰려 환율이 오르기 쉬움</div>${news(N.gap)}</div>`;
+      <div class="s">미국은 범위 위쪽 기준 · 차이가 벌어질수록 달러로 돈이 몰려 환율이 오르기 쉬움</div>${news(fresh(N.gap), true)}</div>`;
     $('more').href = O.more;
     $('oGap').innerHTML = gap > 0
       ? `지금은 미국 금리가 <b>${Math.abs(gap).toFixed(2)}%p</b> 더 높아서 환율을 밀어 올리는 쪽이에요. 다만 시장이 미리 예상한 결정이면 발표 당일 환율은 크게 안 움직이기도 해요.`
       : gap < 0 ? `지금은 한국 금리가 <b>${Math.abs(gap).toFixed(2)}%p</b> 더 높아서 환율을 끌어내리는 쪽이에요.` : '지금은 두 나라 금리가 같아요.';
   }
 
-  function news(list) {
-    if (!list || !list.length) return '';
-    return `<ul class="news"><li class="t">참고 기사</li>` + list.map(a =>
+  function news(list, always) {
+    if (!list || !list.length) return always ? `<ul class="news"><li class="t">참고 기사</li><li><span>최근 7일 동안 주요 언론 기사가 없어요</span></li></ul>` : '';
+    if (!list.some(a => a.date)) list = [{title: '최근 7일 동안 주요 언론 기사가 없어요', none: true}, ...list];
+    return `<ul class="news"><li class="t">참고 기사</li>` + list.map(a => a.none ? `<li><span>${a.title}</span></li>` :
       `<li><a href="${a.url}" target="_blank" rel="noopener">${a.title} ↗</a><span>${a.press}${a.date ? ' · ' + a.date : ''}</span></li>`).join('') + '</ul>';
   }
 
