@@ -1,11 +1,11 @@
 window.LIVE = {
- "fetched": "2026-12-12 19:54",
+ "fetched": "2026-12-12 19:55",
  "us": {
   "rate": 4.25,
   "changed": "2026-12-10",
   "prev": 4.0,
   "source": "NY Fed",
-  "checked": "2026-12-12 19:54",
+  "checked": "2026-12-12 19:55",
   "low": 4.0,
   "prevLow": 3.75
  },
@@ -14,7 +14,7 @@ window.LIVE = {
   "changed": "2026-11-26",
   "prev": 3.0,
   "source": "ECOS",
-  "checked": "2026-12-12 19:54"
+  "checked": "2026-12-12 19:55"
  },
  "news": {
   "us": [
@@ -45,12 +45,12 @@ window.LIVE = {
     "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQTGllb0FHQUUtQm00dGIwMkdNX1c3MVFYSDl2a2pyVXY3NGhHSmltZmN6RnN5NGt5X3A3RmxWamJVZ0lJSWx4cENHVF9aemdSZHo3SzRBUkRBOEFwRktDNDhuUUg3TlEybUZEU29fX0VkdHA2S0d3ZnlrNGJuaV9zTg?oc=5"
    },
    {
-    "title": "금리 인상 끝난다는데…회사채 시장 낙관론의 불안한 전제",
-    "press": "마켓인",
+    "title": "한은 기준금리 추가 인상 무게..내년 최고 3.75%까지 열려 있어",
+    "press": "파이낸셜뉴스",
     "date": "2026-12-10",
-    "ts": "2026-12-10 17:56",
-    "site": "edaily.co.kr",
-    "url": "https://news.google.com/rss/articles/CBMickFVX3lxTFBGQzR5OUNDOHNTWHBsUTBwYW1XYWJOUFFxZWRfZWJRWVQwX0h1bU5xd3Itc1pTSW15Q3d3dVRfUmpGTWJjOW1rV3N0MTZSR3AxLXRUR3MyZ1d6SGVkYkpVbVg3WUlkZGZVWUpNQ2VCZWJGUQ?oc=5"
+    "ts": "2026-12-10 16:03",
+    "site": "fnnews.com",
+    "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5SYmstVFFVbmQzVjgtbWlQc0NMYWNNWXdOVnd1SDhDVHBJeHdMRVNfS2NRZU1pMmFTd1lGU1ZSQS1qVnRnNTIyNGZBQW1LRTRuYkJCWXZSR0N2QQ?oc=5"
    }
   ],
   "gap": [
