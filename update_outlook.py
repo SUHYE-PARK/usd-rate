@@ -237,6 +237,7 @@ def update_news(old_list, queries):
         if k in seen or a['date'] < cutoff or a.get('site') not in TRUSTED:
             continue
         seen.add(k)
+        a = dict(a, press=TRUSTED[a['site']])
         pool.append(a)
     # one article per outlet first, so the two links are not from the same paper
     pick, used = [], set()
