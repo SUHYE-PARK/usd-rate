@@ -105,11 +105,11 @@ table.res.dmfr th:nth-child(1){width:34%!important}table.res.dmfr th:nth-child(2
 .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink);height:42px;padding:0 16px;border-radius:21px;font:inherit;font-size:14px;cursor:pointer}
 
 h3.kdh{font-size:18px;margin:18px 0 8px;color:var(--brand)}h3.kdh a{color:var(--brand);text-decoration:none}h3.kdh a:hover{text-decoration:underline}h3.kdh .kc{font-size:13px;color:var(--mute);font-weight:500}
-#bar .nav{display:flex;gap:6px;flex:none}
-#bar .nav button{display:inline-flex;align-items:center;gap:3px;height:40px;padding:0 12px 0 8px;border:1px solid var(--line);border-radius:20px;background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
-#bar .nav button:hover{background:#eef2f8;border-color:#b8c6dd}
-#bar .nav button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-@media(max-width:640px){#bar .nav{flex-basis:100%;order:-1}#bar .nav button{height:36px;font-size:13.5px}}
+#bar .nav{display:flex;gap:6px;flex:none}#bar .nav a.fx{text-decoration:none;box-sizing:border-box}
+#bar .nav button,#bar .nav a.fx{display:inline-flex;align-items:center;gap:3px;height:40px;padding:0 12px 0 8px;border:1px solid var(--line);border-radius:20px;background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+#bar .nav button:hover,#bar .nav a.fx:hover{background:#eef2f8;border-color:#b8c6dd}
+#bar .nav button:focus-visible,#bar .nav a.fx:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+@media(max-width:640px){#bar .nav{flex-basis:100%;order:-1}#bar .nav button,#bar .nav a.fx{height:36px;font-size:13.5px}}
 #bar .logo{display:none}@media(max-width:640px){#bar .wrap{flex-wrap:wrap;gap:4px 14px}#bar .now{flex-basis:100%;padding:0 4px}}
 main{padding:18px 0 60px}
 .meta{font-size:13px;color:var(--mute);margin:0 0 14px}
@@ -315,7 +315,7 @@ footer details summary{cursor:pointer;min-height:36px}
   <div id="load"></div>
 </section>
 <header id="bar"><div class="wrap">
-  <div class="nav"><button type="button" id="back" aria-label="뒤로" title="뒤로"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>뒤로</span></button><button type="button" id="tohome" aria-label="처음으로" title="처음으로"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg><span>처음으로</span></button><button type="button" class="cobtn" data-co aria-label="소속 회사 설정"><span class="col">자사</span><span class="con"></span></button></div>
+  <div class="nav"><button type="button" id="back" aria-label="뒤로" title="뒤로"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>뒤로</span></button><button type="button" id="tohome" aria-label="처음으로" title="처음으로"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg><span>처음으로</span></button><a class="fx" href="https://suhye-park.github.io/usd-rate/" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 6.5c-1-1.2-2.8-1.8-4.6-1.8-2.6 0-4.4 1.3-4.4 3.3 0 4.6 9.4 2.4 9.4 7.4 0 2.1-2 3.4-4.8 3.4-2 0-3.9-.7-5-2"/><path d="M12 2.5v19"/></svg><span>달러 환율 보기</span></a></div>
   <a class="logo" href="#" id="logo">의약품 원료·완제 통합 검색</a>
   <form class="sbox" id="f2" role="search" autocomplete="off">
     <input id="q2" type="search" enterkeyhint="search" aria-label="검색어">
@@ -635,7 +635,7 @@ async function intlShow(q,n){
     h+='<p class="note">국내 허가와 무관한 해외 기관 자료입니다. 각 나라 기관 원문을 확인하십시오. 취소·판매중단·취하 품목은 제외했습니다.</p>';
     for(const c of cs){const S=INTL_SRC[c],L=by[c].sort((a,b)=>(a.t==='NDA'?0:1)-(b.t==='NDA'?0:1)||String(b.d).localeCompare(String(a.d)));
       const st=D.src&&D.src[c.toLowerCase()];
-      h+=`<h3 class="sub"><span class="ctry">${esc(S.c)}</span>${esc(S.a)} <span class="kc">${L.length.toLocaleString()}개</span></h3>`+(st&&!st.ok?`<p class="note warn">최근 갱신 실패: ${esc(st.last_ok||'')} 자료입니다.</p>`:'')+
+      h+=`<h3 class="sub"><span class="ctry">${esc(S.c)}</span>${esc(S.a)} <span class="kc">${L.length.toLocaleString()}개</span></h3>`+
        `<div class="rbox" data-rows="3"><table class="res intl"><tbody>${L.slice(0,300).map(x=>`<tr><td><a class="n" href="${esc(S.u(x))}" rel="noopener noreferrer">${esc(x.n)}</a>${x.gen==='G'?' <span class="tg">[제네릭]</span>':x.gen==='B'?' <span class="tg">[바이오시밀러]</span>':''}
 <div class="iv"><span>성분 · ${esc(x.i)}${x.a?' ('+esc(x.a)+')':''}</span>${x.s&&x.s.length?`<span>함량 · ${x.s.map(esc).join(' / ')}${x.f?' · '+esc(x.f):''}</span>`:''}<span>허가사 · ${esc(x.h)}</span><span>허가일 · ${esc(x.d||'-')} · ${esc(S.no(x))}</span></div></td></tr>`).join('')}</tbody></table></div>`+
        (L.length>300?`<p class="note">앞의 300개만 표시합니다. 나머지는 ${tag(S.a,S.src)}에서 확인하십시오.</p>`:`<p class="note">출처: ${tag(S.a,S.src)}</p>`)}
@@ -667,7 +667,7 @@ function results(q){
     const one=new Set(fams).size===1&&!ingrHit;
     detail(gid,one?fams[0]:-1,q);return;
   }
-  if(!hits.length&&!dmfM.length&&!dmfH.length){$('out').innerHTML=`<p class="meta">국내 검색 결과 0개 제품</p>${statusWarn()}<p class="empty">"${esc(q)}"에 해당하는 국내 허가 의약품이나 KDMF 원료 제조처가 없습니다.</p><div id="intl"><p class="note">해외 공식 자료를 찾는 중…</p></div>`;intlShow(q,n);return}
+  if(!hits.length&&!dmfM.length&&!dmfH.length){$('out').innerHTML=`<p class="meta">국내 검색 결과 0개 제품</p><p class="empty">"${esc(q)}"에 해당하는 국내 허가 의약품이나 KDMF 원료 제조처가 없습니다.</p><div id="intl"><p class="note">해외 공식 자료를 찾는 중…</p></div>`;intlShow(q,n);return}
   // what matched: product name / ingredient name / company name (shown separately)
   // 완제품명 탭: 제품명 또는 식약처 원료명(주성분)에 검색어가 들어간 완제품 모두
   const byNameOnly=hits.filter(i=>norm(IDX[i][2]).includes(n)||norm(IDX[i][11]).includes(n));
@@ -696,7 +696,7 @@ function results(q){
     if(!xs.length&&norm(IDX[i][8]).includes(n))xs=parts.length===1?parts:[];
     for(const x of xs){const b=baseOf(x);if(!ING.has(b))ING.set(b,{forms:new Set(),s:new Set(),c:new Set()});const o=ING.get(b);o.forms.add(x);o[parts.length>1?'c':'s'].add(i)}}
   const ings=[...ING.entries()].sort((x,y)=>x[0].localeCompare(y[0],'ko'));
-  const head=`<p class="meta">"${esc(q)}" 검색 결과 ${hits.length.toLocaleString()}개 제품${dmfN?` · KDMF 원료 ${dmfN.toLocaleString()}건`:''} · ${esc(META_ORDER)}</p>${PAYNOTE}${statusWarn()}`;
+  const head=`<p class="meta">"${esc(q)}" 검색 결과 ${hits.length.toLocaleString()}개 제품${dmfN?` · KDMF 원료 ${dmfN.toLocaleString()}건`:''} · ${esc(META_ORDER)}</p>${PAYNOTE}`;
   if(!byNameOnly.length&&!byEntp.length&&!dmfM.length&&!dmfH.length){   // only ingredient names matched: ingredient → salt → 단일제/복합제
     $('out').innerHTML=head+'<div id="sv"></div>';saltView($('sv'),hits,parts=>parts.find(pHit)||(parts.length===1?parts[0]:null));return}
   // 자사 제품이 검색에 걸리면(원료명·완제품명·업체명 어느 쪽이든) 탭 위에 먼저 보여 줌
@@ -727,8 +727,8 @@ function results(q){
 function ingredient(b){
   show('res');
   const hits=[];for(let i=0;i<IDX.length;i++){if(partsOf(i).some(y=>baseOf(y)===b))hits.push(i)}
-  if(!hits.length){$('out').innerHTML=`${statusWarn()}<p class="empty">원료 "${esc(b)}"에 해당하는 국내 허가 의약품이 없습니다.</p>`;return}
-  $('out').innerHTML=`<p class="meta">원료 <b>${esc(b)}</b> · ${hits.length.toLocaleString()}개 제품 · 원료(염)별 (가나다순) · 단일제/복합제 구분 · ${esc(META_ORDER)}</p>${PAYNOTE}${statusWarn()}<div id="sv"></div>`;
+  if(!hits.length){$('out').innerHTML=`<p class="empty">원료 "${esc(b)}"에 해당하는 국내 허가 의약품이 없습니다.</p>`;return}
+  $('out').innerHTML=`<p class="meta">원료 <b>${esc(b)}</b> · ${hits.length.toLocaleString()}개 제품 · 원료(염)별 (가나다순) · 단일제/복합제 구분 · ${esc(META_ORDER)}</p>${PAYNOTE}<div id="sv"></div>`;
   saltView($('sv'),hits,parts=>parts.find(y=>baseOf(y)===b));
 }
 
@@ -845,7 +845,7 @@ async function detail(gid,fi,q,seq){
   const origIng=new Set(usN.filter(r=>g.us_orig&&r.appl===g.us_orig.appl).map(r=>r.ing));
   const usGen=usA.filter(r=>!origIng.size||origIng.has(r.ing)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   const usSalt=g.us.filter(r=>origIng.size&&!origIng.has(r.ing)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-  let h=statusWarn();
+  let h='';
   // top
   if(sel&&sel[0].type&&sel[0].type!=='오리지널'&&orig.length){
     h+=`<h2 class="sec">[조회 제품]</h2>${card(g,sel[0],sel[1],'sel')}<h2 class="sec">[오리지널]</h2>${card(g,orig[0][0],orig[0][1])}`;
