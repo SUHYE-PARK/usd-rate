@@ -67,6 +67,8 @@ jobs:
         continue-on-error: true
         run: |
           git fetch -q --depth 1 origin drug-site && mkdir -p drug && git archive FETCH_HEAD | tar -x -C drug
+          # the page itself always comes from main, so a page change goes live with this publish instead of waiting for the next data run
+          if [ -s drug/index.html ] && [ -s drug-build/index.html ]; then cp drug-build/index.html drug/index.html; fi
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
