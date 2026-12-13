@@ -1,0 +1,21 @@
+200 88505B | <title>医療用医薬品 添付文書等情報検索 | 独立行政法人　医薬品医療機器総合機構 | https://www.pmda.go.jp/PmdaSearch/iyakuSearch/
+200 124886B | <title>MHRA Products | Home | https://products.mhra.gov.uk/
+000 0B | <title>MHRA Products | Home | https://www.tga.gov.au/resources/artg
+000 0B | <title>MHRA Products | Home | https://health-products.canada.ca/dpd-bdpp/
+200 36639B | <title>Health Canada Drug Product Database (DPD) data extract - Canada.ca | https://www.canada.ca/en/health-canada/services/drugs-health-products/drug-products/drug-product-database/what-data-extract-drug-product-database.html
+200 12311B | <title>QUEST 3+ Product Search | https://quest3plus.bpfk.gov.my/pmo2/index.php
+200 19919B | <title>  | https://greenbook.nafdac.gov.ng/
+412 2588B |  | https://www.nmpa.gov.cn/datasearch/home-index.html
+000 0B |  | https://info.fda.gov.tw/MLMS/H0001.aspx
+200 302707B | <title>Home | Health Sciences Authority | https://www.hsa.gov.sg/
+200 265393B | <title>Swissmedic – Schweizerisches Heilmittelinstitut | https://www.swissmedic.ch/
+200 30397B | <title>Home - electronic medicines compendium (emc) | https://medicines.org.uk/emc
+200 75273B | <title>Medicines | European Medicines Agency (EMA) | https://www.ema.europa.eu/en/medicines
+200 37302B | <title>Drugs@FDA: FDA-Approved Drugs | https://www.accessdata.fda.gov/scripts/cder/daf/
+403 5069B | <title>Just a moment... | https://www.fiercepharma.com/rss/xml
+200 53573B | <title>STAT | https://www.statnews.com/feed/
+403 919B |  | https://endpts.com/feed/
+200 9695B | <title>BioPharma Dive - Latest News | https://www.biopharmadive.com/feeds/news/
+200 39864B | <title>NYT &gt; Health | https://rss.nytimes.com/services/xml/rss/nyt/Health.xml
+404 10B |  | https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/press-releases/rss.xml
+200 19201B | <title>News and press releases | https://www.ema.europa.eu/en/news.xml
