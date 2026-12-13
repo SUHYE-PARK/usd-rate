@@ -185,7 +185,7 @@ footer p{margin:4px 0}
   <div class="wrap">
     <p id="src"></p>
     <p>환율·금리는 평일 업무시간(09시~18시)에 1시간마다, 주말에는 하루 한 번(09:30 무렵) 자동으로 업데이트됩니다.</p>
-    <p>금리는 공식 자료로 자동 업데이트됩니다 (미국: 뉴욕 연준·FRED, 한국: 한국은행 ECOS). 기사는 '최신 기사 더 보기'를 누르면 검색 결과로 이동해요.</p>
+    <p>금리와 공식 자료는 자동 업데이트됩니다 (금리: 뉴욕 연준·FRED, 한국은행 ECOS / 자료: 미국 연준·한국은행이 공개한 RSS, 최근 45일). 언론 기사는 '최신 기사 더 보기'를 누르면 검색 결과로 이동해요.</p>
     <p>표시되는 해는 오늘 날짜 기준으로 자동으로 정해집니다 (올해 · 작년 · 재작년). 올해는 지난 달까지 + 이번 달 진행분만 나옵니다.</p>
   </div>
 </footer>
@@ -330,7 +330,7 @@ if (!H) {
   const O = window.OUTLOOK, L = window.LIVE;
   const pct = v => (+v).toFixed(2) + '%';
   const mdKo = d => { const [, b, c] = d.split('-').map(Number); return `${b}월 ${c}일`; };
-  const fresh = list => (list || []).filter(a => a && (!a.date || ageDays(a.date + ' 23:59') <= 7));
+  const fresh = list => (list || []).filter(a => a && (!a.date || ageDays(a.date + ' 23:59') <= 45));
 
   function drawRates() {
     if (!O || !L || !L.us || !L.kr) { $('outlook').style.display = 'none'; return; }
@@ -388,10 +388,11 @@ if (!H) {
     return P.map(t => `<p>${t}</p>`).join('');
   }
 
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
   function news(list, always) {
     if (!list || !list.length) return always ? `<ul class="news"><li class="t">공식 자료</li></ul>` : '';
     return `<ul class="news"><li class="t">공식 자료</li>` + list.map(a => a.none ? `<li><span>${a.title}</span></li>` :
-      `<li><a href="${a.url}" target="_blank" rel="noopener">${a.title} ↗</a><span>${a.press}${a.date ? ' · ' + a.date : ''}</span></li>`).join('') + '</ul>';
+      `<li><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)} ↗</a><span>${esc(a.press)}${a.date ? ' · ' + esc(a.date) : ''}</span></li>`).join('') + '</ul>';
   }
 
   function render() { drawYears(); drawLegend(); drawTable(); drawChart(); }

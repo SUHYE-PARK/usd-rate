@@ -4,7 +4,10 @@ Rates
   US  : FRED (DFEDTARL / DFEDTARU), fallback BIS policy rates
   KR  : Bank of Korea ECOS (base rate 722Y001 / 0101000), fallback BIS
 News
-  Google News RSS (Korean), major outlets only, newest first.
+  Only official public feeds that may be shown elsewhere with a link back:
+  US Federal Reserve monetary-policy press releases (US government, public domain)
+  and Bank of Korea RSS (press releases on rates/FX, financial market trends).
+  Google News is not used: its terms do not allow showing results on another site.
   If nothing new or a source fails, the previous values in live.js are kept.
 
 Standard library only, so the GitHub runner needs nothing installed.
@@ -43,7 +46,44 @@ NEWS = {
     'gap': ['원달러 환율 마감', '원·달러 환율 연준'],
 }
 KEEP = 2          # articles per card
-MAX_AGE = 7       # days; older articles are dropped, never shown
+MAX_AGE = 45      # days; official releases are less frequent than news
+
+FEEDS = {
+    'us':  [('https://www.federalreserve.gov/feeds/press_monetary.xml', '미국 연준', 'federalreserve.gov', None)],
+    'kr':  [('https://www.bok.or.kr/portal/bbs/P0000559/news.rss?menuNo=200690', '한국은행', 'bok.or.kr',
+             re.compile(r'기준금리|통화정책|금융통화위원회|금통위'))],
+    'gap': [('https://www.bok.or.kr/portal/bbs/P0002017/news.rss?menuNo=200365', '한국은행', 'bok.or.kr', None),
+            ('https://www.bok.or.kr/portal/bbs/P0000559/news.rss?menuNo=200690', '한국은행', 'bok.or.kr',
+             re.compile(r'환율|외환|국제수지|외화'))],
+}
+
+
+def when(txt):
+    txt = (txt or '').strip()
+    try:
+        return parsedate_to_datetime(txt).astimezone(KST)
+    except Exception:
+        pass
+    m = re.match(r'(\d{4})[-./](\d{1,2})[-./](\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?', txt)
+    if m:
+        y, mo, d, h, mi = m.groups()
+        return datetime(int(y), int(mo), int(d), int(h or 0), int(mi or 0), tzinfo=KST)
+    return None
+
+
+def official_feed(url, press, site, only):
+    out = []
+    for it in ET.fromstring(get(url).strip().encode('utf-8')).iter('item'):
+        title = re.sub(r'\s+', ' ', html.unescape(it.findtext('title') or '')).strip()
+        link = (it.findtext('link') or '').strip()
+        if not title or not link.startswith('https://') or (only and not only.search(title)):
+            continue
+        dt = when(it.findtext('pubDate') or it.findtext('{http://purl.org/dc/elements/1.1/}date'))
+        if not dt:
+            continue
+        out.append({'title': title, 'press': press, 'date': dt.strftime('%Y-%m-%d'),
+                    'ts': dt.strftime('%Y-%m-%d %H:%M'), 'site': site, 'url': link})
+    return out
 
 
 def get(url, timeout=60, tries=3):
@@ -194,40 +234,17 @@ def clean_title(t, press):
     return re.sub(r'\s*[|\-–]\s*$', '', t)
 
 
-def google_news(query):
-    q = urllib.parse.quote(f'{query} when:7d')
-    xml = get(f'https://news.google.com/rss/search?q={q}&hl=ko&gl=KR&ceid=KR:ko')
-    out = []
-    for it in ET.fromstring(xml).iter('item'):
-        t = trusted(it)
-        if not t:
-            continue
-        press, site = t
-        title = it.findtext('title') or ''
-        link = it.findtext('link') or ''
-        if OPINION.search(title) or '/opinion' in link.lower():
-            continue
-        try:
-            dt = parsedate_to_datetime(it.findtext('pubDate')).astimezone(KST)
-        except Exception:
-            continue
-        out.append({'title': clean_title(it.findtext('title'), press), 'press': press,
-                    'date': dt.strftime('%Y-%m-%d'), 'ts': dt.strftime('%Y-%m-%d %H:%M'), 'site': site,
-                    'url': it.findtext('link')})
-    return out
-
-
 def norm(t):
     return re.sub(r'[^0-9A-Za-z가-힣]', '', t)[:24]
 
 
 def update_news(old_list, queries):
     found = []
-    for q in queries:
+    for f in queries:
         try:
-            found += google_news(q)
+            found += official_feed(*f)
         except Exception as e:
-            print(f'  news "{q}" failed:', e)
+            print(f'  feed {f[0]} failed:', e)
     if not found:
         print('  no fresh articles; keeping only stored ones still inside the window')
     cutoff = (NOW - timedelta(days=MAX_AGE)).strftime('%Y-%m-%d')
@@ -261,9 +278,11 @@ def main():
     kr = update_kr(old.get('kr'))
     print('  US', us and us.get('rate'), us and us.get('source'), '| KR', kr and kr.get('rate'), kr and kr.get('source'))
     print('news')
-    # Article lists are off: Google News terms do not allow showing its results on
-    # another site. Cards link to the official Fed / Bank of Korea pages instead.
     news = {}
+    for k, feeds in FEEDS.items():
+        news[k] = update_news(old.get('news', {}).get(k), feeds)
+        for a in news[k]:
+            print(f'  [{k}] {a["date"]} {a["press"]} | {a["title"][:50]}')
     data = {'fetched': NOW.strftime('%Y-%m-%d %H:%M'), 'us': us, 'kr': kr, 'news': news}
     with open(OUT, 'w', encoding='utf-8') as f:
         f.write('window.LIVE = ' + json.dumps(data, ensure_ascii=False, indent=1) + ';\n')
