@@ -70,6 +70,19 @@ jobs:
           # the page itself always comes from main, so a page change goes live with this publish instead of waiting for the next data run
           if [ -s drug/index.html ] && [ -s drug-build/index.html ]; then cp drug-build/index.html drug/index.html; fi
 
+      # stamp each page with a version made from its own content; pages compare it with ver.txt next to them and load the newest copy by themselves
+      - name: Stamp page versions
+        continue-on-error: true
+        run: |
+          for p in index.html home/index.html drug/index.html; do
+            if [ -s "$p" ] && grep -q "__PAGEVER__" "$p"; then
+              v=$(sha256sum "$p" | cut -c1-10)
+              sed -i "s/__PAGEVER__/$v/g" "$p"
+              echo "$v" > "$(dirname "$p")/ver.txt"
+              echo "$p -> $v"
+            fi
+          done
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

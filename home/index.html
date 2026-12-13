@@ -26,8 +26,8 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <script>
-/* page version check: if this page is an old cached copy, load the newest once */
-(function(){var V='20261214a';try{fetch('/usd-rate/ver.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){t=(t||'').trim();if(!t||t===V)return;var k='vr'+t+location.pathname;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href);}).catch(function(){});}catch(e){}})();
+/* always show the newest page: compare this copy with ver.txt (never cached) when opened and whenever the user comes back */
+(function(){var V='__PAGEVER__';function chk(){try{fetch('ver.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){t=(t||'').trim();if(!/^[0-9a-f]{10}$/.test(t)||t===V)return;var k='vr'+t+location.pathname;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href);}).catch(function(){});}catch(e){}}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk();});window.addEventListener('pageshow',function(e){if(e.persisted)chk();});})();
 </script>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;800&display=swap" media="print" onload="this.media='all'">
