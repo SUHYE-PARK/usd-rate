@@ -27,7 +27,7 @@ if ! python3 -I $R/drug-build/build.py; then
   # never fail the job: the site keeps showing the last good data (the weekly check reports lasting problems)
   echo "::warning::build failed: the published site is left as it was"; echo "skip=1" >> "${GITHUB_OUTPUT:-/dev/null}"; exit 0
 fi
-python3 -I $R/drug-build/intl.py || echo "overseas lists failed (page shows domestic data only)"
+python3 $R/drug-build/intl.py || echo "overseas lists failed (page shows domestic data only)"
 save(){ # $1 branch, $2 directory whose files become the branch's only commit
   local T=$RUNNER_TEMP/wt-$1; rm -rf $T
   git -C $R worktree add -q --detach $T && cd $T && git checkout -q --orphan tmp-$1 && git rm -rqf . 2>/dev/null
