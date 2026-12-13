@@ -118,6 +118,11 @@ footer p{margin:4px 0}
 @media(max-width:520px){#tbl td:first-child{white-space:normal;min-width:40px}}
 @media(max-width:360px){#tbl{font-size:12px}#tbl th,#tbl td{padding:8px 3px}}
 @media(prefers-reduced-motion:no-preference){.tip{transition:opacity .1s}}
+.xnav{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;max-width:1240px;margin:0 auto;padding:10px 20px;font:500 14px/1.3 "Noto Sans KR",system-ui,sans-serif}
+.xnav a{text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+.xnav .xh{color:#2F4A7A;font-weight:800;font-size:15px}
+.xnav .xo{gap:6px;background:#2F4A7A;color:#fff;border-radius:999px;padding:0 16px;font-weight:700;white-space:nowrap}
+.xnav .xo:hover{background:#243a61}.xnav a:focus-visible{outline:3px solid #2F4A7A;outline-offset:2px}
 </style>
 <script>
 /* load the newest data every time (skip phone/browser caches), and keep the page fresh while open */
@@ -133,6 +138,7 @@ footer p{margin:4px 0}
 </script>
 </head>
 <body>
+<nav class="xnav" aria-label="사이트 이동"><a class="xh" href="https://suhye-park.github.io/usd-rate/home/">Pharma Market Hub</a><a class="xo" href="https://suhye-park.github.io/usd-rate/drug/">의약품 검색 <span aria-hidden="true">→</span></a></nav>
 <header>
   <div class="wrap">
     <div class="top"><h1>달러 송금환율 3년 비교</h1><span class="by">Created by 박수혜 | Dec 2026</span></div>
