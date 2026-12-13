@@ -15,6 +15,7 @@ else
 fi
 python3 -I $R/drug-build/news.py || echo "news failed (last headlines kept)"
 python3 -I $R/drug-build/build.py || { echo "::error::build failed: the published site is left as it was"; exit 1; }
+python3 -I $R/drug-build/intl.py || echo "overseas lists failed (page shows domestic data only)"
 save(){ # $1 branch, $2 directory whose files become the branch's only commit
   local T=$RUNNER_TEMP/wt-$1; rm -rf $T
   git -C $R worktree add -q --detach $T && cd $T && git checkout -q --orphan tmp-$1 && git rm -rqf . 2>/dev/null

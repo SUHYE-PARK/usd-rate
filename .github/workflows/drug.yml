@@ -26,6 +26,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
+      - name: Install Excel reader (EMA list)
+        run: pip install --quiet openpyxl
       - name: Download official data and rebuild
         env:
           DATAGOKR_KEY: ${{ secrets.DATAGOKR_KEY }}
