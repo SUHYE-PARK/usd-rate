@@ -174,7 +174,7 @@ footer p{margin:4px 0}
       <span class="note" id="oAsOf"></span>
     </div>
     <div class="rates" id="rates"></div>
-    <a class="more" id="more" target="_blank" rel="noopener">최신 기사 더 보기 (네이버 뉴스 검색) ↗</a>
+    <a class="more" id="more" target="_blank" rel="noopener">최신 기사 더 보기 (네이버 뉴스 검색)</a>
     <div class="how">
       <h3>지금 상황, 쉽게 풀어 보면</h3>
       <div id="oStory"></div>
@@ -395,7 +395,7 @@ if (!H) {
   function news(list, always) {
     if (!list || !list.length) return always ? `<ul class="news"><li class="t">공식 자료</li></ul>` : '';
     return `<ul class="news"><li class="t">공식 자료</li>` + list.map(a => a.none ? `<li><span>${a.title}</span></li>` :
-      `<li><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)} ↗</a><span>${esc(a.press)}${a.date ? ' · ' + esc(a.date) : ''}</span></li>`).join('') + '</ul>';
+      `<li><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a><span>${esc(a.press)}${a.date ? ' · ' + esc(a.date) : ''}</span></li>`).join('') + '</ul>';
   }
 
   function render() { drawYears(); drawLegend(); drawTable(); drawChart(); }
