@@ -23,15 +23,19 @@ else
   echo "::warning::DATAGOKR_KEY secret is not set: rebuilding from the last saved data"
 fi
 python3 -I $R/drug-build/news.py || echo "news failed (last headlines kept)"
-python3 -I $R/drug-build/build.py || { echo "::error::build failed: the published site is left as it was"; exit 1; }
+if ! python3 -I $R/drug-build/build.py; then
+  # never fail the job: the site keeps showing the last good data (the weekly check reports lasting problems)
+  echo "::warning::build failed: the published site is left as it was"; echo "skip=1" >> "${GITHUB_OUTPUT:-/dev/null}"; exit 0
+fi
 python3 -I $R/drug-build/intl.py || echo "overseas lists failed (page shows domestic data only)"
 save(){ # $1 branch, $2 directory whose files become the branch's only commit
   local T=$RUNNER_TEMP/wt-$1; rm -rf $T
   git -C $R worktree add -q --detach $T && cd $T && git checkout -q --orphan tmp-$1 && git rm -rqf . 2>/dev/null
-  cp -r $2/. $T/ && git add -A && git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "$1 $(TZ=Asia/Seoul date '+%F %H:%M KST')" && git push -qf origin HEAD:refs/heads/$1
-  local rc=$?; cd $R; git worktree remove --force $T; return $rc
+  cp -r $2/. $T/ && git add -A && git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "$1 $(TZ=Asia/Seoul date '+%F %H:%M KST')"
+  local rc=1; for i in 1 2 3 4 5; do git push -qf origin HEAD:refs/heads/$1 && { rc=0; break; }; sleep $((i * 20)); done
+  cd $R; git worktree remove --force $T; return $rc
 }
 mkdir -p $RUNNER_TEMP/rawpkg && tar -czf $RUNNER_TEMP/rawpkg/raw.tar.gz -C $W --exclude='*.old' raw status.json
-save drug-raw $RUNNER_TEMP/rawpkg || exit 1
-save drug-site $W/site || exit 1
+save drug-raw $RUNNER_TEMP/rawpkg || echo "::warning::could not save raw data (next run starts from the previous copy)"
+save drug-site $W/site || { echo "::warning::could not save the site: the published site is left as it was"; echo "skip=1" >> "${GITHUB_OUTPUT:-/dev/null}"; exit 0; }
 echo "saved"
