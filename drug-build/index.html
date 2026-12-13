@@ -148,6 +148,7 @@ table.res.intl .iv{display:flex;flex-direction:column;gap:2px;margin-top:4px;fon
 .ilinks{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.ilinks a{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:18px;padding:6px 12px;font-size:14px;text-decoration:none;color:var(--ink);background:#fff}
 .ilinks a:hover,.ilinks a:focus-visible{background:#eef2f8;outline:0}.note.warn{color:var(--warn)}
 .qhint{margin:8px 4px 0;font-size:12.5px;line-height:1.5;color:var(--brand);text-align:center;word-break:keep-all}
+.xlinks{display:flex;justify-content:center;gap:8px;margin:0 0 14px}.xlinks.ftx{justify-content:center;margin:0 0 12px}.xlinks a{font-size:13px;font-weight:600;color:var(--brand);text-decoration:none;border:1px solid #c9d3e3;border-radius:16px;padding:5px 12px;background:#fff}.xlinks a:hover,.xlinks a:focus-visible{background:#eef2f8;outline:0}
 ul.pl{list-style:none;margin:0;padding:0}
 
 table.res tr.own td{background:#fde3cc}table.res tr.own td:first-child{box-shadow:inset 4px 0 0 #E2550F;padding-left:12px}
@@ -292,16 +293,11 @@ body.home footer .fc{display:none}
 footer .fc{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin-bottom:6px}
 footer details summary{cursor:pointer;min-height:36px}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
-.xnav{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;max-width:1240px;margin:0 auto;padding:10px 20px;font:500 14px/1.3 "Noto Sans KR",system-ui,sans-serif}
-.xnav a{text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
-.xnav .xh{color:#2F4A7A;font-weight:800;font-size:15px}
-.xnav .xo{gap:6px;background:#2F4A7A;color:#fff;border-radius:999px;padding:0 16px;font-weight:700;white-space:nowrap}
-.xnav .xo:hover{background:#243a61}.xnav a:focus-visible{outline:3px solid #2F4A7A;outline-offset:2px}
 </style>
 </head>
 <body>
-<nav class="xnav" aria-label="사이트 이동"><a class="xh" href="https://suhye-park.github.io/usd-rate/home/">Pharma Market Hub</a><a class="xo" href="https://suhye-park.github.io/usd-rate/?v=7">달러 송금환율 <span aria-hidden="true">→</span></a></nav>
 <section id="home">
+  <nav class="xlinks" aria-label="다른 페이지"><a href="https://suhye-park.github.io/usd-rate/home/" rel="noopener">첫 화면</a><a href="https://suhye-park.github.io/usd-rate/" rel="noopener">달러 환율 보기 →</a></nav>
   <div class="hero">
     <h1><span>의약품 원료·완제</span> <span>통합 검색</span></h1>
     <p class="eng">PHARMACEUTICAL API &amp; PRODUCT SEARCH</p>
@@ -937,7 +933,7 @@ function statusWarn(){
 }
 
 function foot(){
-  $('foot').innerHTML=`<p class="srcline">식약처 · 심평원 · FDA 등 정부기관 공식 자료 기반</p><div class="fc"><span id="upd2"></span><span>Created by 박수혜 | Dec 13, 2026</span></div><details><summary>출처 · 이용허락 · 분류 기준</summary>
+  $('foot').innerHTML=`<nav class="xlinks ftx" aria-label="다른 페이지"><a href="https://suhye-park.github.io/usd-rate/home/" rel="noopener">첫 화면</a><a href="https://suhye-park.github.io/usd-rate/" rel="noopener">달러 환율 보기 →</a></nav><p class="srcline">식약처 · 심평원 · FDA 등 정부기관 공식 자료 기반</p><div class="fc"><span id="upd2"></span><span>Created by 박수혜 | Dec 13, 2026</span></div><details><summary>출처 · 이용허락 · 분류 기준</summary>
   <p>국내 (공공데이터포털 OpenAPI): 식품의약품안전처 <a href="https://www.data.go.kr/data/15095677/openapi.do" rel="noopener noreferrer">의약품 제품 허가정보↗</a> · <a href="https://www.data.go.kr/data/15057075/openapi.do" rel="noopener noreferrer">원료의약품등록(DMF)현황↗</a> · <a href="https://www.data.go.kr/data/15117409/openapi.do" rel="noopener noreferrer">의약품 국내 특허현황↗</a> (이용허락범위 제한 없음), 건강보험심사평가원 <a href="https://www.data.go.kr/data/15054445/openapi.do" rel="noopener noreferrer">약가기준정보조회서비스↗</a> (공공누리 제1유형: 출처표시). 미국: FDA <a href="https://www.fda.gov/drugs/drug-approvals-and-databases/orange-book-data-files" rel="noopener noreferrer">Orange Book data files↗</a> (미국 연방정부 공개자료), <a href="https://www.fda.gov/drugs/drug-approvals-and-databases/drugsfda-data-files" rel="noopener noreferrer">Drugs@FDA↗</a>·<a href="https://open.fda.gov/" rel="noopener noreferrer">openFDA↗</a> (공개자료). 유럽: <a href="https://www.ema.europa.eu/en/medicines" rel="noopener noreferrer">EMA Medicines↗</a> (출처 표시 조건 재사용). 해외 기관 소식: EMA·WHO 공식 뉴스 제목·링크. 관련 기사: 데일리팜·약업신문·약사공론·메디파나뉴스 기사 목록의 제목·링크만 표시(본문 미저장, 저작권은 각 언론사), 공식 자료 아님. 각 값 옆 출처 태그는 해당 품목·등록번호의 원문 화면으로 연결됩니다. 매일 10:00·15:00(KST)에 전체를 다시 받아 교체하며, 현재 유효한 허가·등록·특허만 표시합니다.</p>
   <p>[오리지널] 식약처 신약 또는 FDA 최초 승인 상품과 같은 국내 품목 · [제네릭] 오리지널과 주성분명이 같은 품목 · [다른 염] 염 표기만 다른 품목</p>
   <p>모든 값은 위 기관의 공식 데이터를 그대로 옮긴 것이며, 업무 판단 전에는 출처 링크의 원문을 확인하십시오.</p></details>`;
