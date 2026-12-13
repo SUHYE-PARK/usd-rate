@@ -1,11 +1,11 @@
 window.LIVE = {
- "fetched": "2026-12-14 03:42",
+ "fetched": "2026-12-14 03:45",
  "us": {
   "rate": 4.25,
   "changed": "2026-12-10",
   "prev": 4.0,
   "source": "NY Fed",
-  "checked": "2026-12-14 03:42",
+  "checked": "2026-12-14 03:45",
   "low": 4.0,
   "prevLow": 3.75
  },
@@ -14,7 +14,7 @@ window.LIVE = {
   "changed": "2026-11-26",
   "prev": 3.0,
   "source": "ECOS",
-  "checked": "2026-12-14 03:42"
+  "checked": "2026-12-14 03:45"
  },
  "news": {
   "us": [
@@ -45,12 +45,12 @@ window.LIVE = {
     "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE0tN2R3Z3JZNFYzVmNVcUY5bEhWcGhXdmxVVEk5Rk5GcERvTXBSdm5iWkVHd1l1RTFVT3FxSFFoWkhlX01qUnY0cG0tbVhyN3pabnfSAVNBVV95cUxNRGx3N0JOVE81VndKNGdpbmdGZW5BbllqU1JtcTB4cXQta1hwLWxldzhEVmdMR1JBbVhzRDZLV2ktQWUwMXlnbTVRUlNlSHoxcmZoQQ?oc=5"
    },
    {
-    "title": "물가 2% 언제 돌아오나…한은 추가 금리인상 단서 주목[한은 미리보기]",
-    "press": "이데일리",
-    "date": "2026-12-12",
-    "ts": "2026-12-12 08:00",
-    "site": "edaily.co.kr",
-    "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQTGllb0FHQUUtQm00dGIwMkdNX1c3MVFYSDl2a2pyVXY3NGhHSmltZmN6RnN5NGt5X3A3RmxWamJVZ0lJSWx4cENHVF9aemdSZHo3SzRBUkRBOEFwRktDNDhuUUg3TlEybUZEU29fX0VkdHA2S0d3ZnlrNGJuaV9zTg?oc=5"
+    "title": "가계대출 금리 5% 돌파 빚은 매달 5조씩 늘어…벼랑 끝 30대·자영업자",
+    "press": "파이낸셜뉴스",
+    "date": "2026-12-13",
+    "ts": "2026-12-13 06:50",
+    "site": "fnnews.com",
+    "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1wTnYxVzN1c0lUT3hUMWE2cVktVFBMdGFwTXluazFFYVZOM254UFlDMHNDQlV4TWtJa0c4N0Z6dWlwUDlEUkRxU25US1kxTUJrMkpxQjhtZTcyZw?oc=5"
    }
   ],
   "gap": [
