@@ -1,0 +1,23 @@
+name: drug-probe
+on:
+  push:
+    branches: [drug-probe]
+permissions:
+  contents: write
+jobs:
+  probe:
+    if: ${{ !contains(github.event.head_commit.message, 'probe result') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          for u in "https://apis.data.go.kr/1471000/DrugPrdtPrmsnInfoService08/getDrugPrdtPrmsnInq08?serviceKey=x&type=json&numOfRows=1&pageNo=1" \
+                   "https://apis.data.go.kr/B551182/dgamtCrtrInfoService1.2/getDgamtList?serviceKey=x&_type=json&numOfRows=1&pageNo=1&mnfEntpNm=a" \
+                   "https://www.fda.gov/media/76860/download?attachment" \
+                   "https://www.dailypharm.com/user/news" "https://www.yakup.com/news/index.html" \
+                   "https://www.kpanews.co.kr/news/articleList.html" "https://www.medipana.com/news/articleList.html" \
+                   "https://nedrug.mfds.go.kr/"; do
+            r=$(curl -s -m 60 -A 'Mozilla/5.0' -o /tmp/b -w '%{http_code} %{time_total}s %{size_download}B' "$u" 2>&1); echo "$r | $(head -c 160 /tmp/b | tr -d '\n') | ${u%%\?*}" >> result.txt
+          done
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add result.txt; git commit -m "probe result"; git push
