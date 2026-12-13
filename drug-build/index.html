@@ -142,6 +142,11 @@ dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
 .photo{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--bg);text-decoration:none;font-size:14px;border:1px solid var(--line)}
 .src{font-size:12px;color:var(--mute);overflow-wrap:anywhere}
 .src a{color:var(--mute)}
+.ctry{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--brand);border-radius:5px;padding:1px 7px;margin-right:6px;vertical-align:1px}
+table.res.intl td{padding:12px 10px;border-bottom:1px solid var(--line)}table.res.intl a.n{font-size:16px;font-weight:600;text-decoration:none}
+table.res.intl .iv{display:flex;flex-direction:column;gap:2px;margin-top:4px;font-size:14px;color:var(--ink)}
+.ilinks{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.ilinks a{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:18px;padding:6px 12px;font-size:14px;text-decoration:none;color:var(--ink);background:#fff}
+.ilinks a:hover,.ilinks a:focus-visible{background:#eef2f8;outline:0}.note.warn{color:var(--warn)}
 ul.pl{list-style:none;margin:0;padding:0}
 
 table.res tr.own td{background:#fde3cc}table.res tr.own td:first-child{box-shadow:inset 4px 0 0 #E2550F;padding-left:12px}
@@ -604,6 +609,39 @@ const holders=r=>`<ul class="hl2">${r.h.map(h=>`<li><b>${esc(h.entp)}</b>${h.n?`
 const mfCell=r=>`<div class="mfn">${esc(r.mf)}</div>${r.addr?`<div class="mfa">${esc(r.addr)}</div>`:''}`;
 let DMFR=null,DMFK=null,dmfP=null;
 function loadDmf(){if(!dmfP)dmfP=fetch('data/dmf.json?v='+encodeURIComponent(META.built||'')).then(r=>r.json()).then(d=>{DMFR=d;DMFK=d.map(r=>[norm(String(r[2]||'').replace(/\[[^\]]*\]/g,' ')),norm(r[4])])}).catch(()=>{dmfP=null});return dmfP}
+/* ---------- 국내에 없을 때: 해외 공식 자료 · 공식 검색 바로가기 · 언론 보도 ---------- */
+let intlP=null,newsP=null;
+function loadIntl(){if(!intlP)intlP=fetch('data/intl.json?v='+encodeURIComponent(META.built||'')).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{intlP=null;return null});return intlP}
+function loadNews(){if(!newsP)newsP=fetch('data/news.json?v='+encodeURIComponent(META.built||'')).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{newsP=null;return null});return newsP}
+const INTL_SRC={US:{c:'미국',a:'FDA (Drugs@FDA)',src:'https://www.accessdata.fda.gov/scripts/cder/daf/',u:x=>`https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=${encodeURIComponent(x.no)}`,no:x=>`${x.t||''} ${x.no}`.trim()},
+ EU:{c:'유럽연합',a:'EMA (유럽의약품청)',src:'https://www.ema.europa.eu/en/medicines',u:x=>x.u||'https://www.ema.europa.eu/en/medicines',no:x=>x.no}};
+// 공식 전체 목록이 없는 나라: 그 나라 공식 기관 검색 화면 (결과는 해당 사이트에서 확인)
+const INTL_LINKS=[['일본','PMDA 의약품 검색','https://www.pmda.go.jp/PmdaSearch/iyakuSearch/'],['영국','MHRA Products','https://products.mhra.gov.uk/'],
+ ['말레이시아','NPRA QUEST3+ 제품 검색','https://quest3plus.bpfk.gov.my/pmo2/index.php'],['나이지리아','NAFDAC Greenbook','https://greenbook.nafdac.gov.ng/'],
+ ['싱가포르','HSA','https://www.hsa.gov.sg/'],['스위스','Swissmedic','https://www.swissmedic.ch/'],
+ ['미국','Drugs@FDA','https://www.accessdata.fda.gov/scripts/cder/daf/'],['유럽연합','EMA Medicines','https://www.ema.europa.eu/en/medicines']];
+async function intlShow(q,n){
+  const box=()=>document.getElementById('intl');const h0=location.hash;
+  const [D,NW]=await Promise.all([loadIntl(),loadNews()]);
+  if(location.hash!==h0||!box())return;
+  let h='';const hit=x=>n&&(norm(x.n).includes(n)||norm(x.i).includes(n)||norm(x.a||'').includes(n)||norm(x.h).includes(n));
+  const by={};if(D)for(const x of D.items)if(hit(x))(by[x.c]=by[x.c]||[]).push(x);
+  const cs=Object.keys(INTL_SRC).filter(c=>by[c]);
+  h+=`<h2 class="sec">[해외 공식 자료]${cs.length?` <span class="kc">${cs.length}개 지역</span>`:''}</h2>`;
+  if(cs.length){
+    h+='<p class="note">국내 허가와 무관한 해외 기관 자료입니다. 각 나라 기관 원문을 확인하십시오. 취소·판매중단·취하 품목은 제외했습니다.</p>';
+    for(const c of cs){const S=INTL_SRC[c],L=by[c].sort((a,b)=>(a.t==='NDA'?0:1)-(b.t==='NDA'?0:1)||String(b.d).localeCompare(String(a.d)));
+      const st=D.src&&D.src[c.toLowerCase()];
+      h+=`<h3 class="sub"><span class="ctry">${esc(S.c)}</span>${esc(S.a)} <span class="kc">${L.length.toLocaleString()}개</span></h3>`+(st&&!st.ok?`<p class="note warn">최근 갱신 실패: ${esc(st.last_ok||'')} 자료입니다.</p>`:'')+
+       `<div class="rbox" data-rows="3"><table class="res intl"><tbody>${L.slice(0,300).map(x=>`<tr><td><a class="n" href="${esc(S.u(x))}" rel="noopener noreferrer">${esc(x.n)}</a>${x.gen==='G'?' <span class="tg">[제네릭]</span>':x.gen==='B'?' <span class="tg">[바이오시밀러]</span>':''}
+<div class="iv"><span>성분 · ${esc(x.i)}${x.a?' ('+esc(x.a)+')':''}</span>${x.s&&x.s.length?`<span>함량 · ${x.s.map(esc).join(' / ')}${x.f?' · '+esc(x.f):''}</span>`:''}<span>허가사 · ${esc(x.h)}</span><span>허가일 · ${esc(x.d||'-')} · ${esc(S.no(x))}</span></div></td></tr>`).join('')}</tbody></table></div>`+
+       (L.length>300?`<p class="note">앞의 300개만 표시합니다. 나머지는 ${tag(S.a,S.src)}에서 확인하십시오.</p>`:`<p class="note">출처: ${tag(S.a,S.src)}</p>`)}
+  }else h+=`<p class="note">${D?'미국 FDA·유럽 EMA 공식 목록에서도 찾을 수 없습니다.':'해외 자료를 불러오지 못했습니다. 잠시 후 다시 시도해 주십시오.'}</p>`;
+  h+=`<h3 class="sub">다른 나라 공식 기관에서 직접 찾기</h3><p class="note">전체 목록을 공개하지 않는 나라는 그 나라 공식 검색 화면으로 연결합니다. 결과는 해당 사이트에서 확인하십시오.</p><div class="ilinks">${INTL_LINKS.map(([c,a,u])=>`<a href="${esc(u)}" rel="noopener noreferrer"><span class="ctry">${esc(c)}</span>${esc(a)}↗</a>`).join('')}</div>`;
+  const nw=(NW&&n?NW.items.filter(a=>norm(a.t).includes(n)):[]).sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,20);
+  h+=`<h2 class="sec">[언론 보도] <span class="kc">${nw.length}건</span></h2><p class="note">국내외 주요 언론의 제목·링크만 표시하며 공식 자료가 아닙니다. 저작권은 각 언론사에 있습니다.</p>`+
+    (nw.length?`<ul class="pl news">${nw.map(a=>`<li><a class="n" href="${esc(a.u)}" rel="noopener noreferrer">${esc(a.t)}</a><span>${esc(a.o)}</span><span>${esc(a.d)}</span></li>`).join('')}</ul>`:'<p class="note">최근 1년 기사 중 제목에 검색어가 들어간 기사가 없습니다.</p>');
+  box().innerHTML=h}
 function results(q){
   show('res');
   const n=norm(q);
@@ -623,7 +661,7 @@ function results(q){
     const one=new Set(fams).size===1&&!ingrHit;
     detail(gid,one?fams[0]:-1,q);return;
   }
-  if(!hits.length&&!dmfM.length&&!dmfH.length){$('out').innerHTML=`<p class="meta">검색 결과 0개 제품</p>${statusWarn()}<p class="empty">"${esc(q)}"에 해당하는 국내 허가 의약품이나 KDMF 원료 제조처가 없습니다.</p>`;return}
+  if(!hits.length&&!dmfM.length&&!dmfH.length){$('out').innerHTML=`<p class="meta">국내 검색 결과 0개 제품</p>${statusWarn()}<p class="empty">"${esc(q)}"에 해당하는 국내 허가 의약품이나 KDMF 원료 제조처가 없습니다.</p><div id="intl"><p class="note">해외 공식 자료를 찾는 중…</p></div>`;intlShow(q,n);return}
   // what matched: product name / ingredient name / company name (shown separately)
   // 완제품명 탭: 제품명 또는 식약처 원료명(주성분)에 검색어가 들어간 완제품 모두
   const byNameOnly=hits.filter(i=>norm(IDX[i][2]).includes(n)||norm(IDX[i][11]).includes(n));

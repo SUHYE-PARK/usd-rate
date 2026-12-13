@@ -5,6 +5,9 @@ on:
   schedule:
     - cron: '50 0 * * *'
     - cron: '50 5 * * *'
+    # retry slots (12:20 / 18:20 KST): only do work if a source failed at the last run
+    - cron: '20 3 * * *'
+    - cron: '20 9 * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -29,11 +32,14 @@ jobs:
       - name: Install Excel reader (EMA list)
         run: pip install --quiet openpyxl
       - name: Download official data and rebuild
+        id: run
         env:
+          SLOT: ${{ (github.event.schedule == '20 3 * * *' || github.event.schedule == '20 9 * * *') && 'retry' || 'main' }}
           DATAGOKR_KEY: ${{ secrets.DATAGOKR_KEY }}
         run: bash drug-build/run.sh
       # the site itself is published by the rates workflow (one publisher for the whole site)
       - name: Publish
+        if: steps.run.outputs.skip != '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run update.yml --ref main

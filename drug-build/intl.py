@@ -92,6 +92,11 @@ if __name__ == '__main__':
     for s, f in (('us', us), ('eu', eu)):
         try: items += f()
         except Exception as e: fails.append(s); print(s, 'parse failed', e)
+    # press headlines (Korean trade press + overseas RSS), searchable when a query has no Korean results
+    NA = B + '/raw/news/archive.json'
+    if os.path.exists(NA):
+        nw = [{'t': a['t'], 'o': a['o'], 'd': a['d'], 'u': a['u']} for a in json.load(open(NA)).values()]
+        json.dump({'items': nw}, open(B + '/site/data/news.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     if not items: sys.exit('no overseas data')
     json.dump({'v': 1, 'src': st, 'items': items}, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
     print('intl', len(items), {s: sum(1 for x in items if x['c'] == s.upper()) for s in SRC}, st, 'fails', fails)

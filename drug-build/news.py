@@ -56,6 +56,25 @@ SITES = [
     ('메디파나뉴스', lambda p: f'https://www.medipana.com/news/articleList.html?view_type=sm&page={p}', 2),
 ]
 
+# Overseas press: official RSS feeds (headline + link + date only), shown for searches with no Korean results
+FEEDS = [('STAT', 'https://www.statnews.com/feed/'), ('BioPharma Dive', 'https://www.biopharmadive.com/feeds/news/'),
+         ('New York Times', 'https://rss.nytimes.com/services/xml/rss/nyt/Health.xml'), ('EMA', 'https://www.ema.europa.eu/en/news.xml'),
+         ('BBC', 'https://feeds.bbci.co.uk/news/health/rss.xml'), ('The Guardian', 'https://www.theguardian.com/society/health/rss'),
+         ('WHO', 'https://www.who.int/rss-feeds/news-english.xml'), ('Pharmaceutical Technology', 'https://www.pharmaceutical-technology.com/feed/')]
+def rss(s):
+    out = []
+    for it in re.findall(r'<item\b.*?</item>', s, re.S):
+        t = re.search(r'<title>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</title>', it, re.S)
+        u = re.search(r'<link>(?:<!\[CDATA\[)?\s*(https?://[^<\]\s]+)', it, re.S)
+        d = re.search(r'<pubDate>(.*?)</pubDate>', it, re.S)
+        if not (t and u): continue
+        dd = ''
+        if d:
+            try: dd = datetime.strptime(re.sub(r'\s+[A-Z]{2,4}$|\s+[+-]\d{4}$', '', d[1].strip()), '%a, %d %b %Y %H:%M:%S').strftime('%Y-%m-%d')
+            except Exception: dd = ''
+        out.append((u[1].strip(), clean(t[1]), dd))
+    return out
+
 def main():
     arc = json.load(open(ARC)) if os.path.exists(ARC) else {}
     ok = {}
@@ -68,6 +87,11 @@ def main():
                 if u not in arc: arc[u] = {'t': t, 'o': src, 'd': d or NOW.strftime('%Y-%m-%d'), 'u': u}; n += 1
                 elif d and not arc[u].get('d'): arc[u]['d'] = d
             time.sleep(delay)
+        ok[src] = n
+    for src, url in FEEDS:
+        n = 0
+        for u, t, d in rss(get(url)):
+            if t and u not in arc: arc[u] = {'t': t, 'o': src, 'd': d or NOW.strftime('%Y-%m-%d'), 'u': u, 'f': 1}; n += 1
         ok[src] = n
     cut = (NOW - timedelta(days=365)).strftime('%Y-%m-%d')
     arc = {k: v for k, v in arc.items() if v['d'] >= cut}

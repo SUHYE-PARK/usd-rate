@@ -8,8 +8,17 @@ R=$GITHUB_WORKSPACE; W=$RUNNER_TEMP/drug; export DRUG_BASE=$W RUN_ID=gh-$GITHUB_
 mkdir -p $W/site
 cp $R/drug-build/index.html $W/site/index.html
 git -C $R fetch -q --depth 1 origin drug-raw && git -C $R show FETCH_HEAD:raw.tar.gz | tar -xz -C $W || echo "no saved raw data"
+# Retry slots (12:20 / 18:20 KST): run only if the last run left a source failed.
+if [ "${SLOT:-}" = retry ]; then
+  if [ -f $W/status.json ] && ! grep -q '"ok": false' $W/status.json && ! grep -q '"ok": false' $W/raw/intl/status.json 2>/dev/null; then
+    echo "all sources fine at the last run: nothing to retry"; echo "skip=1" >> "${GITHUB_OUTPUT:-/dev/null}"; exit 0
+  fi
+fi
+failed(){ python3 -c "import json;print(' '.join(k for k,v in json.load(open('$W/status.json')).items() if not v.get('ok')))" 2>/dev/null; }
 if [ -n "${DATAGOKR_KEY:-}" ]; then
   for s in ob dmf ptnt pinfo list dtl hira; do python3 -I $R/drug-build/fetch.py $s; done
+  # second try for any source that failed (sites are sometimes briefly down); the last good copy is kept otherwise
+  F=$(failed); if [ -n "$F" ]; then echo "retrying after 10 minutes: $F"; sleep 600; for s in $F; do RUN_ID=$RUN_ID-2 python3 -I $R/drug-build/fetch.py $s; done; fi
 else
   echo "::warning::DATAGOKR_KEY secret is not set: rebuilding from the last saved data"
 fi
