@@ -1,11 +1,11 @@
 window.LIVE = {
- "fetched": "2026-12-12 20:09",
+ "fetched": "2026-12-13 11:14",
  "us": {
   "rate": 4.25,
   "changed": "2026-12-10",
   "prev": 4.0,
   "source": "NY Fed",
-  "checked": "2026-12-12 20:09",
+  "checked": "2026-12-13 11:14",
   "low": 4.0,
   "prevLow": 3.75
  },
@@ -55,20 +55,20 @@ window.LIVE = {
   ],
   "gap": [
    {
+    "title": "달러 강세에도 원화는 왜 강세인가…반도체 수출의 힘",
+    "press": "연합뉴스",
+    "date": "2026-12-13",
+    "ts": "2026-12-13 07:05",
+    "site": "yna.co.kr",
+    "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1neW44VnBLLUQxdUIxSEhtbHU4SWZkbXBSdjZqamI0TElYaUdORlJXWld5a0poRzNtaXNsc1E1X0ZMUHE4YWVVb1FqMVlfR3FMQ1ZfU09xbktZMkE?oc=5"
+   },
+   {
     "title": "하나銀 \"내년 선진국 중 한국 최상위권 성장…환율 하단 1,250원 가능\"",
     "press": "연합인포맥스",
     "date": "2026-12-12",
     "ts": "2026-12-12 10:06",
     "site": "einfomax.co.kr",
     "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE94WlNxMWNQX2tUaDhGZFE2Y2RZMnVQZ1l2SzFocDhfVHVtRjZMdURlX1hXOE1wRXk1Q2k4cWVCSm9sUjY2ZG1McV9yOEozVkVpSGdrajNidm1DVm9tT2RkeHEwQ1J0cVpkT3pzZmRIZXZGVGVy?oc=5"
-   },
-   {
-    "title": "美 증시 급락·강달러 쇼크…환율 1330원대로 상승[외환브리핑]",
-    "press": "이데일리",
-    "date": "2026-12-11",
-    "ts": "2026-12-11 08:13",
-    "site": "edaily.co.kr",
-    "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNV28tRm9scnFZSEdCZHU4ZEp4Mkw0UzJBNnpaM19JX3d3Y05xSnRTLTVINGlULU9GZ1VtTS1pUXF3dnpoVGZFbnN2aXh6MTFhNm1PTXJnMkN6TjJseTA2ejVVUUxuTlhtenhIdXdWRGtIbDAybUpxOHFDd3lYQnJ3RQ?oc=5"
    }
   ]
  }
