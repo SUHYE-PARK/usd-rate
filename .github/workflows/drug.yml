@@ -1,0 +1,37 @@
+name: Update drug search data
+
+# 매일 10:00 · 15:00 KST 무렵 (GitHub 예약 실행은 몇 분 늦을 수 있음). 받는 데 약 1~2시간.
+on:
+  schedule:
+    - cron: '50 0 * * *'
+    - cron: '50 5 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['drug-build/**', '.github/workflows/drug.yml']
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: drug-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Download official data and rebuild
+        env:
+          DATAGOKR_KEY: ${{ secrets.DATAGOKR_KEY }}
+        run: bash drug-build/run.sh
+      # the site itself is published by the rates workflow (one publisher for the whole site)
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run update.yml --ref main

@@ -1,0 +1,424 @@
+# Builds the search site's data files from raw official API downloads.
+# Inputs: raw/dtl (MFDS 제품 허가 상세), raw/dmf (MFDS DMF), raw/ptnt (MFDS 국내 특허현황),
+#         raw/hira (HIRA 약가), raw/ob (FDA Orange Book), status.json (per-source fetch status)
+# Output: site/data/index.json (search index), site/data/g/<shard>.json (group details), site/data/meta.json
+import json, glob, os, re, hashlib, collections, sys
+from datetime import datetime, timezone, timedelta
+
+B = os.environ.get('DRUG_BASE') or '/mnt/project-files/drug-search-build'
+RAW = B + '/raw'
+OUT = B + '/site/data'
+KST = timezone(timedelta(hours=9))
+NSHARD = 64
+
+def load_pages(d, path=('body', 'items')):
+    rows = []
+    for f in sorted(glob.glob(f'{RAW}/{d}/p*.json'), key=lambda x: int(re.findall(r'p(\d+)', x)[-1])):
+        j = json.load(open(f, encoding='utf-8'))
+        if 'items' in j and isinstance(j['items'], list):
+            rows += j['items']; continue
+        x = j
+        for k in path: x = x.get(k, {}) if isinstance(x, dict) else {}
+        if isinstance(x, dict) and 'item' in x: x = x['item']
+        if isinstance(x, dict): x = [x]
+        rows += x or []
+    return rows
+
+# ---------- name normalisation (rule shown on the page) ----------
+KO_SUFFIX = ['브롬화수소산염', '염산염', '황산염', '베실산염', '말레산염', '푸마르산염', '타르타르산염', '메실산염', '시트르산염',
+             '숙신산염', '황산수소염', '아디프산염', '인산이수소염', '인산수소염', '인산염', '아세트산염', '토실산염', '옥살산염', '질산염', '락트산염', '글루콘산염', '에실산염',
+             '나파디실산염', '캄실산염', '오로트산염', '아스파르트산염', '말산염', '벤조산염', '살리실산염', '스테아르산염',
+             '이세티온산염', '팔미트산염', '파모산염', '히벤즈산염', '브롬화물', '요오드화물', '염화물', '나트륨', '칼륨', '칼슘',
+             '마그네슘', '아연', '리튬', '메글루민', '트로메타민', '올라민', '수화물', '일수화물', '이수화물', '삼수화물', '반수화물',
+             '세스퀴수화물', '무수물', '에탄올화물', '용매화물', '디', '헤미', '염']
+KO_PREFIX = ['브롬화수소산', '말레인산', '푸마르산', '오로트산', '아디프산', '베실산', '캄실산', '염산', '황산', '질산', '인산', '말레산', '푸마르산', '초산', '구연산', '주석산', '메실산', '베실산']
+EN_SUFFIX = ['hydrobromide', 'hydrochloride', 'dihydrochloride', 'sulfate', 'sulphate', 'besylate', 'besilate', 'maleate',
+             'fumarate', 'hemifumarate', 'tartrate', 'bitartrate', 'mesylate', 'mesilate', 'dimesylate', 'citrate', 'succinate',
+             'phosphate', 'diphosphate', 'acetate', 'tosylate', 'tosilate', 'oxalate', 'nitrate', 'lactate', 'gluconate',
+             'esylate', 'napadisylate', 'camsylate', 'camsilate', 'orotate', 'aspartate', 'malate', 'benzoate', 'salicylate',
+             'stearate', 'isethionate', 'palmitate', 'pamoate', 'hibenzate', 'bromide', 'iodide', 'chloride', 'sodium',
+             'disodium', 'potassium', 'calcium', 'magnesium', 'zinc', 'lithium', 'meglumine', 'tromethamine', 'olamine',
+             'hydrate', 'monohydrate', 'dihydrate', 'trihydrate', 'hemihydrate', 'sesquihydrate', 'anhydrous', 'ethanolate',
+             'micronized', 'micronised', 'hcl', 'adipate', 'bisulfate', 'hydrogen', 'dihydrogen', 'hyclate', 'erbumine', 'medoxomil', 'axetil']
+
+def ko_base(n):
+    n = re.sub(r'\(.*?\)|\[.*?\]', '', n or '').replace(' ', '')
+    for p in KO_PREFIX:
+        if n.startswith(p) and len(n) > len(p) + 1: n = n[len(p):]; break
+    changed = True
+    while changed:
+        changed = False
+        for s in KO_SUFFIX:
+            if n.endswith(s) and len(n) > len(s) + 1:
+                n = n[:-len(s)]; changed = True; break
+    return n
+
+def en_base(n):
+    w = re.sub(r'\(.*?\)', ' ', (n or '').lower()).replace(',', ' ').split()
+    w = [x for x in w if x not in EN_SUFFIX]
+    return ' '.join(w).strip()
+
+def combo_key(parts):
+    # 복합제 성분 조합 키: 각 성분의 염·수화물 표기를 뺀 기본명, 알파벳순 (2개 이상일 때만)
+    b = sorted({en_base(x) for x in parts if en_base(x)})
+    return '|'.join(b) if len(b) > 1 else ''
+
+def salt_of(full, base):
+    s = re.sub(r'\(.*?\)', '', full or '').replace(' ', '')
+    rest = s.replace(base, '', 1)
+    return rest
+
+STRENGTH = re.compile(r'\s*\d[\d.,/]*\s*(밀리그램|밀리그람|마이크로그램|마이크로그람|나노그램|그램|그람|밀리리터|밀리리타|리터|mg|g|ml|mL|㎎|㎍|%|퍼센트|단위|IU|국제단위|μg|mcg)(\s*/\s*\d*\s*(밀리리터|mL|ml|정|캡슐))?', re.I)
+
+def numkey(x):
+    n = [float(v) for v in re.findall(r'\d+(?:\.\d+)?', re.sub(r'\(.*?\)', '', x))]
+    return (0, n) if n else (1, [])
+
+def _num(x):
+    try:
+        v = float(x); return ('%g' % v)
+    except Exception: return x
+
+def mat_strength(m):
+    # official 원료약품 분량 (MATERIAL_NAME): per active ingredient, "성분정보: ○○으로서 5.0밀리그램" if given, else 분량+단위
+    if not m: return ''
+    out = []
+    for ent in str(m).split(';'):
+        kv = {}
+        for part in ent.split('|'):
+            if ':' in part:
+                k, v = part.split(':', 1); kv[k.strip()] = v.strip()
+        if not kv.get('성분명'): continue
+        info = kv.get('성분정보', '')
+        mm = re.search(r'(?:으로서|으로써|로서|으로)\s*([\d.]+)\s*([A-Za-z가-힣μ㎎㎍%]+)', info)
+        if mm: out.append(_num(mm.group(1)) + mm.group(2))
+        elif kv.get('분량') and kv.get('단위') and ko_base(kv['성분명']) == re.sub(r'\(.*?\)|\s', '', kv['성분명']):
+            out.append(_num(kv['분량']) + kv['단위'])   # 분량 is the strength only when the listed ingredient is not a salt/hydrate form
+        elif kv.get('분량') and kv.get('단위'):
+            out.append(_num(kv['분량']) + kv['단위'] + '(' + re.sub(r'\s+', '', kv['성분명']) + ')')   # amount of the salt form as listed: show it WITH the salt name, never as a bare strength
+        else: return ''
+    return '/'.join(out) if len(out) <= 3 else ''   # many-ingredient (e.g. 한약) products: too long to show as one strength
+
+UNITS = [(r'밀리그램|밀리그람|㎎|mg', 'mg'), (r'마이크로그램|마이크로그람|㎍|μg|mcg', 'μg'), (r'나노그램', 'ng'),
+         (r'밀리리터|밀리리타|㎖|ml|mL', 'mL'), (r'(?<![밀μmk])그램|(?<![밀μmk])그람', 'g'), (r'국제단위|아이\.?유|IU', 'IU')]
+def unit_norm(x):
+    # same unit written differently in the official names (밀리그램 / 밀리그람 / mg) -> one form, so 5mg and 5밀리그램 are one strength
+    for pat, u in UNITS: x = re.sub(pat, u, x, flags=re.I)
+    return re.sub(r'\s*/\s*', '/', x).strip()
+
+def item_strength(it):
+    # 함량: 식약처 품목명에 단위와 함께 적힌 함량(예: 10밀리그램, 5/80mg, 0.45%)만 뽑고, 없으면 공식 원료약품 분량(성분정보)을 씀.
+    # 품목명의 나머지(제품명)는 절대 함량으로 쓰지 않음.
+    n = re.sub(r'\(.*?\)', '', it.get('name') or '')
+    hits = [m.group(0).strip() for m in STRENGTH.finditer(n)]
+    if hits: return '/'.join(hits)
+    return it.get('mst', '') or ''
+
+def fam_pay(f):
+    # 심평원 약가기준정보에 '급여'로 등재된 품목이 하나라도 있으면 1
+    return 1 if any((it.get('price') or {}).get('pay') == '급여' for it in f['items'] if not it['cancel']) else 0
+
+def fam_strengths(f):
+    # strengths of a product family, smallest first (e.g. ['2.5밀리그램', '5밀리그램', '10밀리그램'])
+    act = [it for it in f['items'] if not it['cancel']] or f['items']
+    st = [x for x in dict.fromkeys(item_strength(it) for it in act) if x]
+    st = [unit_norm(x) for x in st]
+    st = [re.sub(r'^([\d.]+)(mg|μg|g|mL)/([\d.]+)\2$', r'\1/\3\2', x) for x in st]   # 5mg/10mg -> 5/10mg (same unit)
+    st = list(dict.fromkeys(x for x in st if re.search(r'\d', x)))   # a chip without any number is not a strength
+    return sorted(st, key=numkey)
+
+def family_name(item_name):
+    n = re.sub(r'\(.*?\)', '', item_name or '')
+    n = STRENGTH.sub('', n)
+    n = re.sub(r'(?<=[가-힣A-Za-z])\s*\d[\d.,/]*\s*$', '', n)  # bare trailing strength, e.g. 정500, 정10/20
+    n = re.sub(r'[\s/,+]+$', '', n)
+    n = re.sub(r'\s+', ' ', n).strip(' -_')
+    if '수출용' in re.sub(r'\s', '', item_name or ''):   # 식약처 품목명에 (수출용)이 있으면 수출 전용 품목: 이름에 그대로 표시
+        n = (n or item_name) + '(수출용)'
+    return n or item_name
+
+def parse_main(s):
+    # "[M282671]피네레논(미분화)|[M...]..." -> [(code,name)]
+    out = []
+    for part in (s or '').split('|'):
+        m = re.match(r'\s*\[(M\d+)\](.+)', part)
+        if m: out.append((m.group(1), m.group(2).strip()))
+        elif part.strip(): out.append(('', part.strip()))
+    return out
+
+def d8(s):
+    s = (s or '').strip()
+    if re.fullmatch(r'\d{8}', s): return f'{s[:4]}-{s[4:6]}-{s[6:]}'
+    return s[:10] if s and s != 'None' else ''
+
+def obdate(s):
+    try: return datetime.strptime(s, '%b %d, %Y').strftime('%Y-%m-%d')
+    except Exception: return ''
+
+def main():
+    status = json.load(open(B + '/status.json')) if os.path.exists(B + '/status.json') else {}
+    dtl = load_pages('dtl')
+    for it in dtl:  # official names sometimes carry line breaks, e.g. '암로딘정(암로디핀말레산염\n)'
+        it['ITEM_NAME'] = re.sub(r'\s*\)', ')', re.sub(r'\(\s*', '(', re.sub(r'\s+', ' ', it.get('ITEM_NAME') or ''))).strip()
+    dmf = load_pages('dmf')
+    ptnt = load_pages('ptnt')
+    hira = load_pages('hira', ('response', 'body', 'items'))
+    pinfo = load_pages('pinfo')
+    kp_by = collections.defaultdict(list); _seen = set()
+    # 소멸·무효·포기·거절·취하(식약처 특허정보 공식 상태값) 및 존속기간 만료일이 지난 특허는 제외
+    TODAY0 = datetime.now(KST).strftime('%Y-%m-%d')
+    def dead(x):
+        st = (x.get('DOMESTIC_PATENT_STATUS') or '').strip()
+        if st.startswith('소멸') or st in ('무효', '포기', '거절', '취하'): return True
+        end = (x.get('DOMESTIC_END_DATE') or '').strip()
+        return bool(end) and end <= TODAY0
+    live_no = {x.get('DOMESTIC_PATENT_NO') for x in pinfo if not dead(x)}
+    dead_no = {x.get('DOMESTIC_PATENT_NO') for x in pinfo if dead(x)} - live_no
+    for x in pinfo:
+        k = (str(x.get('ITEM_SEQ')), x.get('DOMESTIC_PATENT_NO'), x.get('PATENT_GB_CODE'))
+        if not x.get('DOMESTIC_PATENT_NO') or k in _seen or dead(x): continue
+        _seen.add(k)
+        kp_by[k[0]].append({'no': x.get('DOMESTIC_PATENT_NO'), 'type': '·'.join(re.findall(r'물질\([^)]*\)|물질|조성|용도|제법|기타', x.get('PATENT_GB_CODE') or '')), 'title': x.get('DOMESTIC_INVN_NM') or '',
+                            'holder': x.get('PATENTEE') or '', 'status': x.get('DOMESTIC_PATENT_STATUS') or '', 'end': x.get('DOMESTIC_END_DATE') or '',
+                            'gb': x.get('PAGE_GB_NM') or ''})
+    img = {str(x.get('ITEM_SEQ')): x.get('BIG_PRDT_IMG_URL') for x in load_pages('list') if (x.get('BIG_PRDT_IMG_URL') or '').startswith('https://nedrug.mfds.go.kr/')}
+    print('rows', len(dtl), len(dmf), len(ptnt), len(hira), file=sys.stderr)
+
+    # HIRA price by EDI code (current row = latest adtStaDd)
+    TODAY = int(datetime.now(KST).strftime('%Y%m%d'))
+    price = {}
+    for h in hira:
+        code = str(h.get('mdsCd') or '')
+        if not code: continue
+        d = int(h.get('adtStaDd') or 0)
+        if d > TODAY: continue  # not yet in force
+        if code not in price or d > int(price[code].get('adtStaDd') or 0):
+            price[code] = h
+    price = {k: v for k, v in price.items() if v.get('payTpNm') != '삭제' and v.get('mxCprc')}
+
+    # Patents by product code
+    pt_by_item = collections.defaultdict(list)
+    for p in ptnt:
+        pt_by_item[str(p.get('PTNT_PRDLST_CRTR_CD'))].append(p)
+
+    # ---------- products -> families -> groups ----------
+    groups = {}  # base key -> group
+    def gkey(kb, eb):
+        return (eb or kb or '').lower()
+    for it in dtl:
+        if (it.get('MAKE_MATERIAL_FLAG') or '') != '완제의약품': continue
+        mains = parse_main(it.get('MAIN_ITEM_INGR'))
+        seen=set(); mains=[m for m in mains if not (m[1] in seen or seen.add(m[1]))]
+        if len(mains) != 1:  # single-ingredient products only for salt grouping; combos get their own key
+            kname = '+'.join(m[1] for m in mains) or ''
+            ename = (it.get('MAIN_INGR_ENG') or '').lower()
+            kb, eb = kname, ename
+        else:
+            kname = mains[0][1]
+            ename = it.get('MAIN_INGR_ENG') or ''
+            kb, eb = ko_base(kname), en_base(ename)
+        if not kb and not eb: continue
+        key = gkey(kb, eb) if len(mains) == 1 else 'combo:' + (eb or kb)
+        g = groups.setdefault(key, {'key': key, 'base_ko': kb, 'base_en': eb, 'fam': {}})
+        if len(mains) == 1 and len(kb) < len(g['base_ko'] or kb + 'x'): g['base_ko'] = kb
+        fam_id = (it.get('ENTP_NAME') or '') + '|' + family_name(it.get('ITEM_NAME'))
+        f = g['fam'].setdefault(fam_id, {'name': family_name(it.get('ITEM_NAME')), 'entp': it.get('ENTP_NAME') or '',
+                                         'ingr': kname, 'ingr_en': ename, 'eng': re.sub(r'\s*\(.*?\)|\s*[\d.]+\s*(mg|g|ml|%|mcg|μg).*$', '', it.get('ITEM_ENG_NAME') or '', flags=re.I).strip(), 'entp_en': (it.get('ENTP_ENG_NAME') or '').strip(), 'items': []})
+        seq = it.get('ITEM_SEQ')
+        pr = price.get(str(it.get('EDI_CODE') or '').split(',')[0])
+        f['items'].append({
+            'seq': seq, 'name': it.get('ITEM_NAME'), 'date': d8(it.get('ITEM_PERMIT_DATE')),
+            'new': (it.get('NEWDRUG_CLASS_NAME') or '') == '신약', 'cancel': (it.get('CANCEL_NAME') or '정상') != '정상',
+            'cancel_name': it.get('CANCEL_NAME') or '', 'cancel_date': d8(it.get('CANCEL_DATE')),
+            'etc': it.get('ETC_OTC_CODE') or '', 'edi': it.get('EDI_CODE') or '', 'atc': it.get('ATC_CODE') or '',
+            'reexam': it.get('REEXAM_DATE') or '', 'dp': [d8(it.get('DATA_PROTECT_START_DATE')), d8(it.get('DATA_PROTECT_END_DATE'))],
+            'imp': '수입' in (it.get('INDUTY_TYPE') or ''), 'cnsgn': it.get('CNSGN_MANUF') if it.get('CNSGN_MANUF') not in (None, 'None') else '',
+            'price': ({'p': pr.get('mxCprc'), 'd': d8(str(pr.get('adtStaDd'))), 'unit': pr.get('unit'), 'pay': pr.get('payTpNm')} if pr else None),
+            'mst': mat_strength(it.get('MATERIAL_NAME')),
+            'img': img.get(str(seq), ''),
+            'kp': sorted(kp_by.get(str(seq), []), key=lambda p: p['end'] or '9999'),
+            'pt': [{'no': p.get('PTNT_NO'), 'holder': p.get('PTHD_NM'), 'reg': p.get('PTNT_REG_DT')} for p in pt_by_item.get(str(seq), []) if re.sub(r'-\d{4}$', '', p.get('PTNT_NO') or '') not in dead_no],
+        })
+        _it = f['items'][-1]; _st = unit_norm(item_strength(_it)); _it['st'] = re.sub(r'^([\d.]+)(mg|μg|g|mL)/([\d.]+)\2$', r'\1/\3\2', _st)
+
+    # DMF by base
+    dmf_by = collections.defaultdict(list)
+    for d in dmf:
+        kb = ko_base(d.get('INGR_KOR_NAME'))
+        dmf_by[kb].append({'no': d.get('DMF_PERMIT_NO'), 'ingr': d.get('INGR_KOR_NAME'), 'entp': d.get('ENTP_NAME'),
+                           'mf': d.get('MNFCTR_NAME'), 'addr': d.get('MNFCTR_PLACE'), 'cty': d.get('MANUF_COUNTRY_CODE_NM'),
+                           'date': d.get('DMF_PERMIT_DATE'), 'kind': d.get('NOTICE_CODE')})
+
+    # Orange Book
+    ob = collections.defaultdict(list)
+    ob_combo = collections.defaultdict(list)  # 복합제: 성분 조합(염 제외, 순서 무관) -> Orange Book 품목
+    obp = collections.defaultdict(list); obe = collections.defaultdict(list)
+    obdir = RAW + '/ob'
+    if os.path.exists(obdir + '/products.txt'):
+        def rd(f):
+            L = open(f'{obdir}/{f}', encoding='latin-1').read().splitlines()
+            h = L[0].split('~'); return [dict(zip(h, l.split('~'))) for l in L[1:] if l]
+        for r in rd('patent.txt'): obp[(r['Appl_Type'], r['Appl_No'], r['Product_No'])].append(r)
+        for r in rd('exclusivity.txt'): obe[(r['Appl_Type'], r['Appl_No'], r['Product_No'])].append(r)
+        for r in rd('products.txt'):
+            ing = r['Ingredient']
+            if ';' in ing:
+                ob_combo[combo_key(ing.split(';'))].append(r); continue
+            ob[en_base(ing)].append(r)
+
+
+    TODAY_S = datetime.now(KST).strftime('%Y-%m-%d'); SOON_S = (datetime.now(KST) + timedelta(days=365)).strftime('%Y-%m-%d')
+    expiring = {}
+    # press headlines (not official evidence): match by brand stem / base ingredient appearing in the headline
+    news = list(json.load(open(RAW + '/news/archive.json')).values()) if os.path.exists(RAW + '/news/archive.json') else []
+    FORM = re.compile(r'(필름코팅정|서방정|장용정|츄어블정|구강붕해정|발포정|연질캡슐|경질캡슐|캡슐|정|주사액|주사|주|시럽|현탁액|점안액|액|산|과립|크림|연고|겔|패취|패치|좌제|흡입제|스프레이)$')
+    key2g = collections.defaultdict(set)
+    for key, g in groups.items():
+        ks = set()
+        if not key.startswith('combo:') and len(g['base_ko'] or '') >= 3: ks.add(g['base_ko'])
+        for f in g['fam'].values():
+            st = FORM.sub('', re.sub(r'^(어린이|유아용)', '', f['name'].replace(' ', '')))
+            if len(st) >= 3 and not re.fullmatch(r'[가-힣]{3}', st) or len(st) >= 4: ks.add(st)
+        for k in ks: key2g[k].add(key)
+    news_by = collections.defaultdict(list)
+    for a in news:
+        t = a['t']; hit = set(); L = len(t)
+        isw = lambda c: c.isalnum()
+        for i in range(L):
+            if i and isw(t[i - 1]): continue  # must start a word
+            for j in range(i + 3, min(L, i + 20) + 1):
+                ks = key2g.get(t[i:j])
+                if not ks: continue
+                nxt = t[j] if j < L else ' '
+                if isw(nxt) and nxt not in '은는이가을를의에과와도로으만': continue  # must end the word (particles allowed)
+                if j + 1 < L and nxt in '은는이가을를의에과와도로으만' and isw(t[j + 1]) and t[j + 1] not in '는를로서의': continue
+                hit |= ks
+        for gk in hit: news_by[gk].append(a)
+    index = []
+    base2gid = {}
+    shards = collections.defaultdict(dict)
+    for key, g in groups.items():
+        fams = list(g['fam'].values())
+        for f in fams:
+            f['items'].sort(key=lambda x: x['name'])
+            act = [i for i in f['items'] if not i['cancel']]
+            f['date'] = min((i['date'] for i in f['items'] if i['date']), default='')
+            f['new'] = any(i['new'] for i in f['items'])
+            f['cancel'] = not act
+            f['exact'] = '+'.join(sorted(re.sub(r'\(.*?\)', '', f['ingr']).replace(' ', '').split('+')))
+        # US originator: earliest-approved NDA for this base (Orange Book)
+        if key.startswith('combo:'):
+            ck = combo_key(re.split(r'/', g['base_en'] or ''))
+            us_rows = ob_combo.get(ck, []) if ck else []
+        else:
+            us_rows = ob.get(g['base_en'], []) if g['base_en'] else []
+        ndas = [r for r in us_rows if r['Appl_Type'] == 'N']
+        def dkey(r):
+            d = obdate(r['Approval_Date']); return d or '0000'
+        us_orig = min(ndas, key=dkey) if ndas else None
+        us_brand = us_orig['Trade_Name'].lower() if us_orig else ''
+        for f in fams:
+            f['brand_match'] = bool(us_brand) and bool(re.search(r'\b' + re.escape(us_brand) + r'\b', (f.get('eng') or '').lower()))
+            f['orig'] = f['new'] or f['brand_match']
+        orig_ingr = {f['exact'] for f in fams if f['orig']}
+        for f in fams:
+            if f['orig']: f['type'] = '오리지널'
+            elif orig_ingr and f['exact'] not in orig_ingr: f['type'] = '다른 염'
+            elif orig_ingr: f['type'] = '제네릭'
+            else: f['type'] = ''
+        # 취소·취하·유효기간만료·폐업 등 (식약처 CANCEL_NAME 이 '정상'이 아닌 품목)은 화면에서 제외.
+        # 분류(오리지널/제네릭/다른 염)는 공식 오리지널 기준으로 먼저 정한 뒤 제외한다.
+        g['orig_gone'] = any(f['orig'] for f in fams) and not any(f['orig'] and not f['cancel'] for f in fams)
+        for f in fams:
+            f['items'] = [i for i in f['items'] if not i['cancel']]
+            f['date'] = min((i['date'] for i in f['items'] if i['date']), default='')
+        fams = [f for f in fams if f['items']]
+        if not fams:
+            continue
+        g['us_orig'] = ({'trade': us_orig['Trade_Name'], 'ing': us_orig['Ingredient'], 'firm': us_orig['Applicant_Full_Name'],
+                         'appl': 'N' + us_orig['Appl_No'], 'date': obdate(us_orig['Approval_Date']) or '1982 이전'} if us_orig else None)
+        # US
+        us = []
+        if g['base_en']:
+            for r in us_rows:
+                if r.get('Type') == 'DISCN': continue  # FDA 판매중단(Discontinued) 품목 제외
+                k = (r['Appl_Type'], r['Appl_No'], r['Product_No'])
+                us.append({'ing': r['Ingredient'], 'trade': r['Trade_Name'], 'appl': r['Appl_Type'] + r['Appl_No'], 'prod': r['Product_No'],
+                           'type': r['Appl_Type'], 'str': r['Strength'], 'df': r['DF;Route'], 'firm': r['Applicant_Full_Name'],
+                           'date': obdate(r['Approval_Date']) if 'Approved Prior' not in r['Approval_Date'] else '1982 이전',
+                           'rld': r['RLD'] == 'Yes', 'mkt': r['Type'],
+                           'pt': [{'no': p['Patent_No'], 'exp': obdate(p['Patent_Expire_Date_Text']), 'ds': p['Drug_Substance_Flag'] == 'Y',
+                                   'dp': p['Drug_Product_Flag'] == 'Y', 'use': p['Patent_Use_Code']} for p in obp.get(k, []) if (obdate(p['Patent_Expire_Date_Text']) or '') > TODAY0],
+                           'ex': [{'code': e['Exclusivity_Code'], 'exp': obdate(e['Exclusivity_Date'])} for e in obe.get(k, []) if (obdate(e['Exclusivity_Date']) or '') > TODAY0]})
+        dm = dmf_by.get(g['base_ko'], []) if not key.startswith('combo:') else []
+        if not key.startswith('combo:'): base2gid.setdefault(g['base_ko'], hashlib.md5(key.encode()).hexdigest()[:10])
+        gid = hashlib.md5(key.encode()).hexdigest()[:10]
+        shard = int(gid, 16) % NSHARD
+        detail = {'id': gid, 'base_ko': g['base_ko'], 'base_en': g['base_en'], 'combo': key.startswith('combo:'), 'orig_gone': g.get('orig_gone', False),
+                  'fam': sorted(fams, key=lambda f: (f['type'] != '오리지널', f['cancel'], -int((f['date'] or '0').replace('-', '') or 0))),
+                  'us_orig': g.get('us_orig'), 'dmf': sorted(dm, key=lambda x: x['date'] or '', reverse=True), 'us': us,
+                  'news': sorted(news_by.get(key, []), key=lambda a: a['d'], reverse=True)[:15]}
+        if key.startswith('combo:'):
+            # 복합제: 성분별로 KDMF를 따로 (식약처 주성분 표기를 + 로 나눈 각 성분)
+            comps = []
+            for part in (g['base_ko'] or '').split('+'):
+                b = ko_base(part)
+                if b and b not in [c['base'] for c in comps]:
+                    comps.append({'name': part, 'base': b, 'n': len(dmf_by.get(b, []))})   # 목록 자체는 dmf.json(9번째 칸=성분 기준명)에서 읽음
+            detail['dmfc'] = comps
+        shards[shard][gid] = detail
+        for i, f in enumerate(detail['fam']):
+            if f['cancel']: continue
+            for it in f['items']:
+                for p in it['kp']:
+                    if p['status'] == '등록' and TODAY_S <= p['end'] <= SOON_S:
+                        expiring[(gid, i, p['no'], p['type'])] = [f'{gid}_{i}', f['name'], f['ingr'], p['no'], p['type'], p['title'], p['end']]
+        for i, f in enumerate(detail['fam']):
+            index.append([gid, i, f['name'], f['ingr'], f['entp'], f['type'], f['date'], 1 if f['cancel'] else 0, g['base_en'], ' / '.join(fam_strengths(f)), fam_pay(f), f.get('eng') or '', f.get('entp_en') or ''])
+    # combination products listed under each single ingredient they contain
+    combo_by = collections.defaultdict(list); single_of = {}
+    for sh in shards.values():
+        for gid, d in sh.items():
+            if not d['combo']:
+                single_of.setdefault(d['base_ko'], []).append(d); continue
+            for i, f in enumerate(d['fam']):
+                act = [it for it in f['items'] if not it['cancel']] or f['items']
+                st = ' / '.join(fam_strengths(f))
+                for c in set(ko_base(x) for x in f['ingr'].split('+')):
+                    combo_by[c].append([f'{gid}_{i}', f['name'], f['ingr'], f['entp'], f['date'], 1 if f['cancel'] else 0, st, fam_pay(f)])
+    for base, ds in single_of.items():
+        for d in ds: d['combos'] = sorted(combo_by.get(base, []), key=lambda r: (r[5], -int(re.sub(r'\D', '', r[4] or '') or 0)))[:400]
+    os.makedirs(OUT + '/g', exist_ok=True)
+    for s, d in shards.items():
+        # 복합제 성분별 KDMF: 같은 조각 안에서는 성분마다 한 번만 담음 ([원료명, 제조처, 국가, DMF홀더, 등록일, 번호, 주소])
+        kd = {}
+        for gd in list(d.values()):
+            for c in gd.get('dmfc') or []:
+                if c['base'] not in kd:
+                    kd[c['base']] = [[x['ingr'] or '', x['mf'] or '', x['cty'] or '', x['entp'] or '', x['date'] or '', x['no'] or '', x['addr'] or '']
+                                     for x in sorted(dmf_by.get(c['base'], []), key=lambda x: x['date'] or '', reverse=True)]
+        d['_kd'] = kd
+        json.dump(d, open(f'{OUT}/g/{s}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    json.dump(sorted(expiring.values(), key=lambda r: (r[6], r[1])), open(OUT + '/expiring.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    # index.json: 반복되는 문자열(원료명·허가사·영문 성분명·함량)은 사전으로 묶어 크기를 줄임 (화면에서 원래 행으로 복원)
+    cols = [3, 4, 8, 9, 12]; dic = [{} for _ in cols]; rows = []
+    for r in index:
+        r = list(r)
+        for k, c in enumerate(cols):
+            v = r[c] or ''
+            if v not in dic[k]: dic[k][v] = len(dic[k])
+            r[c] = dic[k][v]
+        rows.append(r)
+    json.dump({'v': 2, 'c': cols, 'd': [list(x.keys()) for x in dic], 'rows': rows}, open(OUT + '/index.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    # KDMF 원료 제조사 / DMF 홀더 search list: [gid (ingredient page, '' if no domestic product), 원료명, 제조사, 국가, DMF 홀더, 등록일, DMF 번호]
+    dmf_rows = [[base2gid.get(b, ''), d['ingr'] or '', d['mf'] or '', d['cty'] or '', d['entp'] or '', d['date'] or '', d['no'] or '', d['addr'] or '', b]
+                for b, L in dmf_by.items() for d in L]
+    dmf_rows.sort(key=lambda r: r[5], reverse=True)
+    json.dump(dmf_rows, open(OUT + '/dmf.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    meta = {'built': datetime.now(KST).strftime('%Y.%m.%d %H:%M'), 'status': status,
+            'counts': {'products': len(dtl), 'dmf': len(dmf), 'patents': len(ptnt), 'patent_info': len(pinfo), 'expiring': len(expiring), 'news': len(news), 'prices': len(price), 'groups': len(groups), 'families': len(index)}}
+    json.dump(meta, open(OUT + '/meta.json', 'w', encoding='utf-8'), ensure_ascii=False)
+    print(json.dumps(meta['counts']), file=sys.stderr)
+
+if __name__ == '__main__':
+    main()

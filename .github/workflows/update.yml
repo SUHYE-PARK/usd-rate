@@ -58,6 +58,12 @@ jobs:
             sleep $((i * 5))
           done
 
+      # drug search site (/drug/): its data is refreshed by drug.yml and kept on branch drug-site
+      - name: Add drug search site
+        continue-on-error: true
+        run: |
+          git fetch -q --depth 1 origin drug-site && mkdir -p drug && git archive FETCH_HEAD | tar -x -C drug
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
