@@ -1,11 +1,11 @@
 window.LIVE = {
- "fetched": "2026-12-14 05:30",
+ "fetched": "2026-12-14 05:33",
  "us": {
   "rate": 4.25,
   "changed": "2026-12-10",
   "prev": 4.0,
   "source": "NY Fed",
-  "checked": "2026-12-14 05:30",
+  "checked": "2026-12-14 05:33",
   "low": 4.0,
   "prevLow": 3.75
  },
@@ -14,7 +14,62 @@ window.LIVE = {
   "changed": "2026-11-26",
   "prev": 3.0,
   "source": "ECOS",
-  "checked": "2026-12-14 05:30"
+  "checked": "2026-12-14 05:33"
  },
- "news": {}
+ "news": {
+  "us": [
+   {
+    "title": "Federal Reserve issues FOMC statement",
+    "press": "미국 연준",
+    "date": "2026-12-10",
+    "ts": "2026-12-10 04:00",
+    "site": "federalreserve.gov",
+    "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"
+   },
+   {
+    "title": "Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting",
+    "press": "미국 연준",
+    "date": "2026-12-10",
+    "ts": "2026-12-10 04:00",
+    "site": "federalreserve.gov",
+    "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209b.htm"
+   }
+  ],
+  "kr": [
+   {
+    "title": "통화정책방향(2026.11.26)",
+    "press": "한국은행",
+    "date": "2026-11-26",
+    "ts": "2026-11-26 10:30",
+    "site": "bok.or.kr",
+    "url": "https://www.bok.or.kr/portal/bbs/P0000559/view.do?nttId=11067084&menuNo=200690"
+   },
+   {
+    "title": "금융통화위원회 의사록(2026년 제20차)(2026.10.22)",
+    "press": "한국은행",
+    "date": "2026-11-10",
+    "ts": "2026-11-10 16:00",
+    "site": "bok.or.kr",
+    "url": "https://www.bok.or.kr/portal/bbs/P0000559/view.do?nttId=11066447&menuNo=200690"
+   }
+  ],
+  "gap": [
+   {
+    "title": "2026년 11월 금융시장 동향",
+    "press": "한국은행",
+    "date": "2026-12-10",
+    "ts": "2026-12-10 12:00",
+    "site": "bok.or.kr",
+    "url": "https://www.bok.or.kr/portal/bbs/P0002017/view.do?nttId=11067640&menuNo=200365"
+   },
+   {
+    "title": "2026년 10월 금융시장 동향",
+    "press": "한국은행",
+    "date": "2026-11-11",
+    "ts": "2026-11-11 12:00",
+    "site": "bok.or.kr",
+    "url": "https://www.bok.or.kr/portal/bbs/P0002017/view.do?nttId=11066469&menuNo=200365"
+   }
+  ]
+ }
 };
