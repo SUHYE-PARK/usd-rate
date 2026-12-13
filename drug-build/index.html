@@ -642,6 +642,9 @@ async function intlShow(q,n){
   const nw=(NW&&n?NW.items.filter(a=>norm(a.t).includes(n)):[]).sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,20);
   h+=`<h2 class="sec">[언론 보도] <span class="kc">${nw.length}건</span></h2><p class="note">국내 업계지와 해외 보건기관(EMA·WHO) 소식의 제목·링크만 표시합니다. 언론 기사는 공식 자료가 아니며 저작권은 각 언론사에 있습니다.</p>`+
     (nw.length?`<ul class="pl news">${nw.map(a=>`<li><a class="n" href="${esc(a.u)}" rel="noopener noreferrer">${esc(a.t)}</a><span>${esc(a.o)}</span><span>${esc(a.d)}</span></li>`).join('')}</ul>`:'<p class="note">최근 1년 기사 중 제목에 검색어가 들어간 기사가 없습니다.</p>');
+  // 해외 언론: 목록을 가져오지 않고 각 언론사 사이트의 검색 결과로 연결만 합니다
+  const qq=encodeURIComponent(String(q).trim());
+  h+=`<h3 class="sub">해외 언론에서 최신 기사 더 보기</h3><p class="note">각 언론사 사이트의 검색 결과로 연결합니다.</p><div class="ilinks">${[['New York Times',`https://www.nytimes.com/search?query=${qq}`],['Reuters',`https://www.reuters.com/site-search/?query=${qq}`],['BBC',`https://www.bbc.co.uk/search?q=${qq}`],['STAT',`https://www.statnews.com/?s=${qq}`],['BioPharma Dive',`https://www.biopharmadive.com/search/?q=${qq}`]].map(([o,u])=>`<a href="${esc(u)}" rel="noopener noreferrer">${esc(o)}↗</a>`).join('')}</div>`;
   box().innerHTML=h}
 function results(q){
   show('res');
