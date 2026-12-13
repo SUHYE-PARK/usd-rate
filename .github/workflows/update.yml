@@ -72,14 +72,20 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
-      # GitHub Pages sometimes takes long to sync files: wait up to 20 minutes, and try once more if it still fails
+      # GitHub Pages sometimes takes long to sync files: wait up to 10 minutes (the maximum), and try once more if it still fails
       - id: deploy1
         continue-on-error: true
         uses: actions/deploy-pages@v4
         with:
-          timeout: 1200000
+          timeout: 600000
+      - name: Wait before retrying the publish
+        if: steps.deploy1.outcome == 'failure'
+        run: sleep 120
+      # if GitHub Pages is still busy, don't mark the run as failed: the data is already
+      # saved in the repository and the next run publishes it (the page warns if it gets old)
       - id: deploy2
         if: steps.deploy1.outcome == 'failure'
+        continue-on-error: true
         uses: actions/deploy-pages@v4
         with:
-          timeout: 1200000
+          timeout: 600000
