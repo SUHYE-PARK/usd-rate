@@ -7,6 +7,7 @@ from datetime import datetime, timezone, timedelta
 
 B = os.environ.get('DRUG_BASE') or '/mnt/project-files/drug-search-build'
 KEY = (os.environ.get('DATAGOKR_KEY') or open('/mnt/project-files/.config/datagokr.key').read()).strip()
+if '%' not in KEY: KEY = urllib.parse.quote(KEY, safe='')   # Decoding 키를 넣어도 Encoding 키와 같게 동작
 KST = timezone(timedelta(hours=9))
 # A run can be cut off (the machine it runs on may restart). Pages already saved in raw_new/<src> by the SAME
 # run (same RUN_ID) are kept and only the missing pages are downloaded; a new run starts from empty.
