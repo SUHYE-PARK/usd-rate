@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>달러 송금환율 3년 비교</title>
-<meta name="description" content="하나은행 고시 기준 미국 달러 송금 보낼 때 월평균 환율을 올해·작년·재작년 3년치 표와 그래프로 비교하고, 오늘 환율도 함께 보여줍니다.">
+<meta name="description" content="은행 고시 기준 미국 달러 송금 보낼 때 월평균 환율을 올해·작년·재작년 3년치 표와 그래프로 비교하고, 오늘 환율도 함께 보여줍니다.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="달러 송금환율 3년 비교">
-<meta property="og:description" content="Created by 박수혜 | 하나은행 고시 · 송금 보낼 때 월평균 · 오늘 환율 · 금리로 본 전망 · 매일 자동 업데이트">
+<meta property="og:description" content="Created by 박수혜 | 은행 고시 · 송금 보낼 때 월평균 · 오늘 환율 · 금리로 본 전망 · 매일 자동 업데이트">
 <meta property="og:url" content="https://suhye-park.github.io/usd-rate/">
 <meta property="og:site_name" content="달러 송금환율">
 <meta property="og:locale" content="ko_KR">
@@ -136,7 +136,7 @@ footer p{margin:4px 0}
 <header>
   <div class="wrap">
     <div class="top"><h1>달러 송금환율 3년 비교</h1><span class="by">Created by 박수혜 | Dec 2026</span></div>
-    <p class="sub">출처: 하나은행 고시 환율 · 미국 USD · 월평균 (최종 고시 기준)</p>
+    <p class="sub" id="sub">출처: 은행 고시 환율 · 미국 USD · 월평균</p>
     <div class="hero">
       <div class="today" id="today"></div>
       <div class="years" id="years"></div>
@@ -193,6 +193,7 @@ footer p{margin:4px 0}
 <script>
 {
 const H = window.HANA;
+const BANK = (H && H.bank) || '하나은행', EXIM = BANK !== '하나은행';
 const $ = id => document.getElementById(id);
 const fmt = v => v == null ? '–' : v.toLocaleString('ko-KR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const now = new Date();
@@ -219,9 +220,9 @@ if (!H) {
     $('today').innerHTML = `
       <div class="k">오늘 송금 보낼 때</div>
       <div class="v">${fmt(T.send)}<small>원</small></div>
-      <div class="meta">하나은행 ${T.noticed} 고시${T.round ? ' · ' + T.round + '회차' : ''}</div>
+      <div class="meta">${BANK} ${T.noticed} 고시${T.round ? ' · ' + T.round + '회차' : ''}</div>
       <dl><dt>매매기준율</dt><dd>${fmt(T.base)}</dd><dt>송금 받을 때</dt><dd>${fmt(T.receive)}</dd>
-      <dt>현찰 사실 때</dt><dd>${fmt(T.cashBuy)}</dd></dl>
+      ${T.cashBuy ? `<dt>현찰 사실 때</dt><dd>${fmt(T.cashBuy)}</dd>` : ''}</dl>
       ${ageDays(H.fetched) > STALE ? `<span class="warn">⚠ 환율 자동 업데이트가 ${H.fetched} 이후 멈춰 있어요</span>` : ''}`;
   } else {
     $('today').innerHTML = '<div class="k">오늘 환율</div><div class="meta">받아오지 못했어요. 업데이트를 다시 실행해 주세요.</div>';
@@ -262,7 +263,7 @@ if (!H) {
     rows += stat('최고 (월평균)', vs => Math.max(...vs));
     rows += stat('최저 (월평균)', vs => Math.min(...vs));
     $('tbl').innerHTML = head + '<tbody>' + rows + '</tbody>';
-    $('tnote').textContent = `단위: 원 · ${kind === 'send' ? '송금 보낼 때' : '매매기준율'} 월평균 · 영업일별 하나은행 최종 고시 환율의 평균 · ▲ 작년 같은 달보다 비쌈, ▼ 쌈`;
+    $('tnote').textContent = `단위: 원 · ${kind === 'send' ? '송금 보낼 때' : '매매기준율'} 월평균 · 영업일별 ${BANK} ${EXIM ? '' : '최종 '}고시 환율의 평균 · ▲ 작년 같은 달보다 비쌈, ▼ 쌈`;
   }
 
   function drawLegend() {
@@ -372,7 +373,7 @@ if (!H) {
     const ks = Object.keys(R).filter(k => k.length === 7).sort();
     if (T && ks.length >= 4) {
       const cur = R[ks[ks.length - 1]].send, ago = R[ks[ks.length - 4]].send, d = cur - ago;
-      a += ` 오늘 하나은행 <b>송금 보낼 때 환율은 ${fmt(T.send)}원</b>이고, 석 달 전(${+ks[ks.length - 4].slice(5)}월 평균 ${won(ago)})보다 `
+      a += ` 오늘 ${BANK} <b>송금 보낼 때 환율은 ${fmt(T.send)}원</b>이고, 석 달 전(${+ks[ks.length - 4].slice(5)}월 평균 ${won(ago)})보다 `
          + (Math.abs(d) < 10 ? '비슷한 수준이에요.' : `<b>${won(Math.abs(d))} ${d > 0 ? '올랐어요' : '내려왔어요'}</b>.`);
     }
     P.push(a);
@@ -405,7 +406,8 @@ if (!H) {
     if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, old); else old();
   });
 
-  $('src').textContent = `출처: 하나은행 고시 환율 (데이터 제공: 다음 금융 finance.daum.net) · 마지막 업데이트 ${H.fetched}`;
+  $('src').textContent = EXIM ? `출처: 한국수출입은행 고시 환율 (공식 Open API) · 마지막 업데이트 ${H.fetched}` : `출처: 하나은행 고시 환율 (이전에 받아 둔 자료) · 공식 출처(한국수출입은행) 연결을 기다리는 중 · 마지막 업데이트 ${H.fetched}`;
+  $('sub').textContent = `출처: ${BANK} 고시 환율 · 미국 USD · 월평균${EXIM ? '' : ' (최종 고시 기준)'}`;
   if (window.ResizeObserver) new ResizeObserver(drawChart).observe(svg); else window.addEventListener('resize', drawChart);
   drawRates();
   render();

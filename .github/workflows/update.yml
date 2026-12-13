@@ -34,9 +34,11 @@ jobs:
           fetch-depth: 0
 
       # if this step fails, the page keeps the last good data.js
-      - name: Get rates (Hana Bank notices via Daum Finance)
+      - name: Get rates (Korea Exim Bank open API)
         shell: pwsh
         continue-on-error: true
+        env:
+          EXIM_KEY: ${{ secrets.EXIM_KEY }}
         run: ./update.ps1
 
       # policy rates + reference articles; on failure live.js keeps the last good values
