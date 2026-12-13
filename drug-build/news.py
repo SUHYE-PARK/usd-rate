@@ -57,10 +57,8 @@ SITES = [
 ]
 
 # Overseas press: official RSS feeds (headline + link + date only), shown for searches with no Korean results
-FEEDS = [('STAT', 'https://www.statnews.com/feed/'), ('BioPharma Dive', 'https://www.biopharmadive.com/feeds/news/'),
-         ('New York Times', 'https://rss.nytimes.com/services/xml/rss/nyt/Health.xml'), ('EMA', 'https://www.ema.europa.eu/en/news.xml'),
-         ('BBC', 'https://feeds.bbci.co.uk/news/health/rss.xml'), ('The Guardian', 'https://www.theguardian.com/society/health/rss'),
-         ('WHO', 'https://www.who.int/rss-feeds/news-english.xml'), ('Pharmaceutical Technology', 'https://www.pharmaceutical-technology.com/feed/')]
+FEEDS = [('EMA', 'https://www.ema.europa.eu/en/news.xml'), ('WHO', 'https://www.who.int/rss-feeds/news-english.xml')]
+# (Only public agencies' feeds: newspapers' RSS terms often limit use to personal, non-commercial reading.)
 def rss(s):
     out = []
     for it in re.findall(r'<item\b.*?</item>', s, re.S):

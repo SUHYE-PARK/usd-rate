@@ -22,6 +22,25 @@ if [ -n "${DATAGOKR_KEY:-}" ]; then
 else
   echo "::warning::DATAGOKR_KEY secret is not set: rebuilding from the last saved data"
 fi
+# FDA Orange Book: fda.gov does not serve GitHub's servers. If our own download failed, use the copy downloaded
+# normally from FDA by the other refresh (branch drug-ob), when it is newer than what we have.
+python3 - "$W" "$R" <<'PY' || echo "Orange Book copy not used"
+import json, os, subprocess, sys
+W, R = sys.argv[1], sys.argv[2]
+st = json.load(open(f'{W}/status.json')) if os.path.exists(f'{W}/status.json') else {}
+ob = st.get('ob', {})
+if ob.get('ok'): sys.exit(0)
+if subprocess.run(['git', '-C', R, 'fetch', '-q', '--depth', '1', 'origin', 'drug-ob']).returncode: sys.exit(1)
+show = lambda f: subprocess.run(['git', '-C', R, 'show', 'FETCH_HEAD:' + f], capture_output=True, check=True).stdout
+last = json.loads(show('ob_status.json'))['last_ok']
+def key(t): return t.replace('.', '').replace(':', '').replace(' ', '')
+if ob.get('last_ok') and key(last) <= key(ob['last_ok']): print('Orange Book copy is not newer'); sys.exit(0)
+os.makedirs(f'{W}/raw/ob', exist_ok=True)
+for f in ('products.txt', 'patent.txt', 'exclusivity.txt'): open(f'{W}/raw/ob/{f}', 'wb').write(show(f))
+st['ob'] = {'label': 'FDA Orange Book', 'ok': True, 'last_ok': last, 'rows': sum(1 for _ in open(f'{W}/raw/ob/products.txt', 'rb'))}
+json.dump(st, open(f'{W}/status.json', 'w'), ensure_ascii=False, indent=1)
+print('Orange Book from FDA download of', last)
+PY
 python3 -I $R/drug-build/news.py || echo "news failed (last headlines kept)"
 if ! python3 -I $R/drug-build/build.py; then
   # never fail the job: the site keeps showing the last good data (the weekly check reports lasting problems)
