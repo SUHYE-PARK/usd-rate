@@ -299,7 +299,7 @@ footer details summary{cursor:pointer;min-height:36px}
 </style>
 <script>
 /* page version check: an old cached copy (e.g. KakaoTalk in-app browser) loads the newest page by itself, on open and when brought back to the screen */
-(function(){var V='__PAGE_VER__';if(V.indexOf('__')===0||!window.fetch)return;
+(function(){var V='__PAGEVER__';if(V.indexOf('__')===0||!window.fetch)return;
 try{var u0=new URL(location.href);if(u0.searchParams.has('v')){u0.searchParams.delete('v');history.replaceState(history.state,'',u0.pathname+u0.search+u0.hash)}}catch(e){}
 function chk(){try{fetch('ver.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||!/^[0-9a-f]{6,40}$/.test(t))return;var k='dv'+t;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href)}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});window.addEventListener('pageshow',function(e){if(e.persisted)chk()});})();
