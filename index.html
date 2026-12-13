@@ -25,9 +25,9 @@
 <style>
 /* plain colour values (no light-dark()) so older iPhones and Android phones show every colour */
 :root{color-scheme:light;--bg:#ffffff;--panel:#f4f6fa;--ink:#0b1630;--mute:#5b6478;--line:#dfe3ec;--band:#2F4A7A;--accent:#2F4A7A;
---y0:#2F4A7A;--y1:#E07B22;--y2:#9aa1ad;--up:#c0392b;--down:#1f4fc4}
+--y0:#d6105a;--y1:#1f4fc4;--y2:#8b919c;--up:#c0392b;--down:#1f4fc4}
 :root[data-theme=dark]{color-scheme:dark;--bg:#070f26;--panel:#0e1a3a;--ink:#eef1f8;--mute:#9aa4bd;--line:#22304f;--accent:#9db8e6;
---y0:#9db8e6;--y1:#f0a050;--up:#ff7a6b;--down:#6f9bff}
+--y0:#ff4f8b;--y1:#6f9bff;--up:#ff7a6b;--down:#6f9bff}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text","Noto Sans KR",system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
@@ -145,19 +145,6 @@ footer p{margin:4px 0}
 </header>
 
 <main class="wrap" id="main">
-  <section id="outlook">
-    <div class="bar">
-      <h2>금리와 환율</h2>
-      <span class="note" id="oAsOf"></span>
-    </div>
-    <div class="rates" id="rates"></div>
-    <a class="more" id="more" target="_blank" rel="noopener">최신 환율·금리 기사 더 보기 ↗</a>
-    <div class="how">
-      <h3>지금 상황, 쉽게 풀어 보면</h3>
-      <div id="oStory"></div>
-      <p class="note">※ 환율은 금리 말고도 수출, 경기, 국제 정세, 외환당국 움직임 등 여러 이유로 함께 움직여요. 이 설명은 금리 쪽에서 본 흐름이고, 앞으로의 환율을 예측하는 건 아니에요. 숫자는 매시간 자동으로 최신으로 바뀌어요.</p>
-    </div>
-  </section>
   <section>
     <div class="bar">
       <h2 id="chartTitle">월평균 환율</h2>
@@ -178,6 +165,19 @@ footer p{margin:4px 0}
     </div>
     <div class="scroll"><table id="tbl"></table></div>
     <p class="note" id="tnote"></p>
+  </section>
+  <section id="outlook">
+    <div class="bar">
+      <h2>금리와 환율</h2>
+      <span class="note" id="oAsOf"></span>
+    </div>
+    <div class="rates" id="rates"></div>
+    <a class="more" id="more" target="_blank" rel="noopener">최신 환율·금리 기사 더 보기 ↗</a>
+    <div class="how">
+      <h3>지금 상황, 쉽게 풀어 보면</h3>
+      <div id="oStory"></div>
+      <p class="note">※ 환율은 금리 말고도 수출, 경기, 국제 정세, 외환당국 움직임 등 여러 이유로 함께 움직여요. 이 설명은 금리 쪽에서 본 흐름이고, 앞으로의 환율을 예측하는 건 아니에요. 숫자는 매시간 자동으로 최신으로 바뀌어요.</p>
+    </div>
   </section>
 </main>
 
