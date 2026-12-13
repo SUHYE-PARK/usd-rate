@@ -68,7 +68,11 @@ jobs:
         run: |
           git fetch -q --depth 1 origin drug-site && mkdir -p drug && git archive FETCH_HEAD | tar -x -C drug
           # the page itself always comes from main, so a page change goes live with this publish instead of waiting for the next data run
-          if [ -s drug/index.html ] && [ -s drug-build/index.html ]; then cp drug-build/index.html drug/index.html; fi
+          if [ -s drug/index.html ] && [ -s drug-build/index.html ]; then
+            cp drug-build/index.html drug/index.html
+            # page version: open copies compare it with drug/ver.txt and load the newest page by themselves
+            PV=$(sha1sum drug-build/index.html | cut -c1-12) && sed -i "s/__PAGE_VER__/$PV/" drug/index.html && echo "$PV" > drug/ver.txt
+          fi
 
       # stamp each page with a version made from its own content; pages compare it with ver.txt next to them and load the newest copy by themselves
       - name: Stamp page versions
