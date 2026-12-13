@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>의약품 원료·완제 통합 검색</title>
-<meta name="claude:search" content="국내 허가 의약품을 원료명, 제품명, 업체명의 일부로 찾는 한국어 검색 페이지입니다. 오리지널, 제네릭(단일제·복합제), 다른 염 제품과 KDMF 원료 제조처, 특허 유형·만료일, 보험약가, 미국 FDA 오렌지북 정보를 공식 출처 링크와 함께 보여줍니다. 흰 바탕에 주황 테두리 검색창과 국내 특허 만료 임박 목록이 있는 포털형 화면입니다.">
+<meta name="claude:search" content="국내 허가 의약품을 원료명, 제품명, 업체명의 일부로 찾는 한국어 검색 페이지입니다. 오리지널, 제네릭(단일제·복합제), 다른 염 제품과 KDMF 원료 제조처, 특허 유형·만료일, 보험약가, 미국 FDA 오렌지북 정보를 공식 출처 링크와 함께 보여줍니다. 흰 바탕에 남색 테두리 검색창과 국내 특허 만료 임박 목록이 있는 포털형 화면입니다.">
 <style>
-:root{color-scheme:light;--bg:#fff;--ink:#202124;--mute:#5f6368;--line:#e3e5e8;--gray:#f4f5f6;--link:#1a0dab;--blue:#1a73e8;--brand:#2F4A7A;--brand2:#243a61;--warn:#b3261e;--star:#f4b400}
+:root{color-scheme:light;--bg:#fff;--ink:#202124;--mute:#5f6368;--line:#e3e5e8;--gray:#f4f5f6;--link:#1a0dab;--blue:#2F4A7A;--brand:#2F4A7A;--brand2:#243a61;--warn:#b3261e;--star:#f4b400}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:80px}
@@ -76,7 +76,7 @@ table.res.dmfr th:nth-child(1){width:34%!important}table.res.dmfr th:nth-child(2
 
 .myco{text-align:center;font-size:14px;color:var(--mute);margin:10px 0 0}.myco b{color:var(--ink)}
 .col[hidden]{display:none!important}
-.myco .col,#bar .cobtn .col{display:inline-block;font-size:11.5px;font-weight:700;color:#fff;background:#E2550F;border-radius:6px;padding:1px 6px;margin-right:2px}
+.myco .col,#bar .cobtn .col{display:inline-block;font-size:11.5px;font-weight:700;color:#fff;background:var(--brand);border-radius:6px;padding:1px 6px;margin-right:2px}
 .lnk{background:none;border:0;color:#1a56db;font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;padding:6px 4px}
 #bar .nav .cobtn{max-width:200px;padding:0 12px 0 8px;gap:5px}#bar .cobtn .con{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 @media(max-height:620px){.cop{padding:16px 14px 12px}.cobadge{display:none}.cop h2{font-size:18px}.cod{padding:8px 10px;margin-bottom:8px}}
@@ -86,28 +86,28 @@ table.res.dmfr th:nth-child(1){width:34%!important}table.res.dmfr th:nth-child(2
 .cop>*{flex:none}.cop>.sw{flex:1 1 auto;min-height:96px;max-height:44vh;display:flex;flex-direction:column;margin:10px 0}.cop>.sw>.colist{flex:1 1 auto;min-height:0;max-height:none;margin:0}.cop h2{word-break:keep-all}.cod{word-break:keep-all}
 .cop{position:relative;overflow:hidden;background:var(--bg,#fff);color:var(--ink);border-radius:18px;width:100%;max-width:460px;max-height:calc(100dvh - 24px);display:flex;flex-direction:column;padding:22px 18px 16px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
 .cop h2{font-size:20px;margin:0 32px 8px 0;line-height:1.3}
-.cod{font-size:14px;line-height:1.6;color:var(--ink);margin:0 0 12px;background:#fff7f1;border:1px solid #ffd9bf;border-radius:10px;padding:10px 12px}
+.cod{font-size:14px;line-height:1.6;color:var(--ink);margin:0 0 12px;background:#f3f6fb;border:1px solid #d3dcea;border-radius:10px;padding:10px 12px}
 .cod .ownb{font-size:11.5px}
 .cox{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;background:none;font-size:26px;line-height:1;color:var(--mute);cursor:pointer;border-radius:20px}
 .cox:hover{background:#f2f2f2}
-#fvQ{width:100%;height:46px;border:2px solid var(--brand);border-radius:23px;padding:0 16px;font-size:16px;outline:0;background:#fff;color:#111;margin-bottom:10px}#coQ{width:100%;height:46px;border:2px solid #FF8A3D;border-radius:23px;padding:0 16px;font-size:16px;outline:0;background:#fff;color:#111}
+#fvQ{width:100%;height:46px;border:2px solid var(--brand);border-radius:23px;padding:0 16px;font-size:16px;outline:0;background:#fff;color:#111;margin-bottom:10px}#coQ{width:100%;height:46px;border:2px solid var(--brand);border-radius:23px;padding:0 16px;font-size:16px;outline:0;background:#fff;color:#111}
 .colist{overflow-y:auto;margin:10px 0;min-height:88px;max-height:44vh;border:1px solid var(--line);border-radius:10px}
 .colist button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 14px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer;min-height:44px;align-items:center}
-.colist button:hover,.colist button:focus-visible{background:#fff4ec;outline:0}
-.colist button.on{background:#fff4ec;font-weight:700;box-shadow:inset 4px 0 0 #E2550F}
+.colist button:hover,.colist button:focus-visible{background:#eef2f8;outline:0}
+.colist button.on{background:#eef2f8;font-weight:700;box-shadow:inset 4px 0 0 var(--brand)}
 .colist button .nm{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.colist button small{color:var(--mute);font-size:12.5px;white-space:nowrap;font-weight:400;flex:none}
-.colist mark{background:#ffe2cc;color:inherit;border-radius:3px}
-.nedl a{display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:48px;padding:11px 14px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:15px}.nedl a:hover,.nedl a:focus-visible{background:#fff4ec;outline:0}.nedl a .nm{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;font-weight:600}.nedl a small{color:#1a56db;font-size:12.5px;white-space:nowrap;flex:none}button.photo{font:inherit;font-size:14px;cursor:pointer;color:var(--link)}
-.stn{font-size:13px;color:var(--mute);margin:6px 0 4px}.stt{display:flex;flex-wrap:wrap;gap:4px 6px;margin:0 0 10px;border-bottom:1px solid var(--line)}.sttab{background:none;border:0;border-bottom:3px solid transparent;padding:8px 10px 7px;font:inherit;font-size:15px;font-weight:600;color:var(--mute);cursor:pointer;line-height:1.25;min-height:44px}.sttab span{font-size:11.5px;font-weight:400;color:var(--mute)}.sttab.on{color:var(--ink);border-bottom-color:var(--brand)}.sttab:focus-visible{outline:2px solid #E2550F;outline-offset:2px}.stp[hidden]{display:none}
+.colist mark{background:#dfe7f3;color:inherit;border-radius:3px}
+.nedl a{display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:48px;padding:11px 14px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:15px}.nedl a:hover,.nedl a:focus-visible{background:#eef2f8;outline:0}.nedl a .nm{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;font-weight:600}.nedl a small{color:#1a56db;font-size:12.5px;white-space:nowrap;flex:none}button.photo{font:inherit;font-size:14px;cursor:pointer;color:var(--link)}
+.stn{font-size:13px;color:var(--mute);margin:6px 0 4px}.stt{display:flex;flex-wrap:wrap;gap:4px 6px;margin:0 0 10px;border-bottom:1px solid var(--line)}.sttab{background:none;border:0;border-bottom:3px solid transparent;padding:8px 10px 7px;font:inherit;font-size:15px;font-weight:600;color:var(--mute);cursor:pointer;line-height:1.25;min-height:44px}.sttab span{font-size:11.5px;font-weight:400;color:var(--mute)}.sttab.on{color:var(--ink);border-bottom-color:var(--brand)}.sttab:focus-visible{outline:2px solid var(--brand);outline-offset:2px}.stp[hidden]{display:none}
 .colist p{margin:0;padding:14px;color:var(--mute);font-size:14px}
-.cof{display:flex;gap:8px;margin:2px 0 10px}.cof .btn{flex:1 1 0;height:46px}.btn.pri{background:#E2550F;color:#fff;border:0;border-radius:23px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}.btn.pri:disabled{background:#f3c3a6;cursor:default}.con2{font-size:12.5px;color:var(--mute);margin:0;line-height:1.5;text-align:center}
-.cobadge{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#FF8A3D,#E2550F);display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.cof{display:flex;gap:8px;margin:2px 0 10px}.cof .btn{flex:1 1 0;height:46px}.btn.pri{background:var(--brand);color:#fff;border:0;border-radius:23px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}.btn.pri:disabled{background:#b8c3d6;cursor:default}.con2{font-size:12.5px;color:var(--mute);margin:0;line-height:1.5;text-align:center}
+.cobadge{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#4A6CA8,#2F4A7A);display:flex;align-items:center;justify-content:center;margin-bottom:10px}
 .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink);height:42px;padding:0 16px;border-radius:21px;font:inherit;font-size:14px;cursor:pointer}
 
 h3.kdh{font-size:18px;margin:18px 0 8px;color:var(--brand)}h3.kdh a{color:var(--brand);text-decoration:none}h3.kdh a:hover{text-decoration:underline}h3.kdh .kc{font-size:13px;color:var(--mute);font-weight:500}
 #bar .nav{display:flex;gap:6px;flex:none}
 #bar .nav button{display:inline-flex;align-items:center;gap:3px;height:40px;padding:0 12px 0 8px;border:1px solid var(--line);border-radius:20px;background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
-#bar .nav button:hover{background:#fff4ec;border-color:#ffc9a6}
+#bar .nav button:hover{background:#eef2f8;border-color:#b8c6dd}
 #bar .nav button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 @media(max-width:640px){#bar .nav{flex-basis:100%;order:-1}#bar .nav button{height:36px;font-size:13.5px}}
 #bar .logo{display:none}@media(max-width:640px){#bar .wrap{flex-wrap:wrap;gap:4px 14px}#bar .now{flex-basis:100%;padding:0 4px}}
