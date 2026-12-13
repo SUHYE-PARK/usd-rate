@@ -58,6 +58,24 @@ def en_base(n):
     w = [x for x in w if x not in EN_SUFFIX]
     return ' '.join(w).strip()
 
+# 제형(가공) 표기: 같은 원료를 과립·펠렛·고체분산체 등으로 가공한 것. 염·수화물·에스테르·용매화물은 다른 원료이므로 여기에 넣지 않음
+KO_FORM = re.compile(r'(장용코팅펠렛|장용성펠렛|장용펠렛|펠렛|장용성과립|장용과립|서방성과립|지속과립|제피과립|제피세립|과립|세립|고체분산체|파우더|무수유당혼합물|유당혼합물|과당혼합물|액)$')
+EN_FORM = {'enteric', 'coated', 'coating', 'pellet', 'pellets', 'granule', 'granules', 'solid', 'dispersion', 'powder', 'sustained', 'release', 'delayed', 'premix', 'solution'}
+
+def ko_core(n):
+    # 제형 표기와 함량 %를 떼어 낸 원료 기준명 (염·수화물 표기는 ko_base 그대로)
+    n = re.sub(r'\(.*?\)|\[.*?\]', '', n or '').replace(' ', '')
+    n = re.sub(r'[\d.]+\s*%$', '', n)
+    for _ in range(3):
+        m = KO_FORM.sub('', n)
+        if m == n or len(m) < 2: break
+        n = m
+    return ko_base(n)
+
+def en_core(n):
+    w = [x for x in en_base(n).split() if x not in EN_FORM and not re.fullmatch(r'[\d.]+%', x)]   # 함량 %만 뗌 (2.5수화물·4000 같은 숫자는 다른 원료일 수 있어 그대로)
+    return ' '.join(w)
+
 def combo_key(parts):
     # 복합제 성분 조합 키: 각 성분의 염·수화물 표기를 뺀 기본명, 알파벳순 (2개 이상일 때만)
     b = sorted({en_base(x) for x in parts if en_base(x)})
@@ -248,9 +266,19 @@ def main():
         dmf_by[kb].append({'no': d.get('DMF_PERMIT_NO'), 'ingr': d.get('INGR_KOR_NAME'), 'entp': d.get('ENTP_NAME'),
                            'mf': d.get('MNFCTR_NAME'), 'addr': d.get('MNFCTR_PLACE'), 'cty': d.get('MANUF_COUNTRY_CODE_NM'),
                            'date': d.get('DMF_PERMIT_DATE'), 'kind': d.get('NOTICE_CODE')})
+    dmf_core = collections.defaultdict(list)
+    for kb, L in dmf_by.items():
+        dmf_core[ko_core(kb)].extend(L)
+    def dmf_for(base):
+        # 공식 등록 원료명 그대로 + 같은 원료의 제형(과립·펠렛 등) 등록. 화면에서는 등록 원료명별 탭으로 따로 보여 줌
+        L = list(dmf_by.get(base, [])); have = {x['no'] for x in L}
+        for x in dmf_core.get(ko_core(base), []):
+            if x['no'] not in have: L.append(x); have.add(x['no'])
+        return L
 
     # Orange Book
     ob = collections.defaultdict(list)
+    ob_core = collections.defaultdict(list)
     ob_combo = collections.defaultdict(list)  # 복합제: 성분 조합(염 제외, 순서 무관) -> Orange Book 품목
     obp = collections.defaultdict(list); obe = collections.defaultdict(list)
     obdir = RAW + '/ob'
@@ -265,6 +293,7 @@ def main():
             if ';' in ing:
                 ob_combo[combo_key(ing.split(';'))].append(r); continue
             ob[en_base(ing)].append(r)
+            ob_core[en_core(ing)].append(r)
 
 
     TODAY_S = datetime.now(KST).strftime('%Y-%m-%d'); SOON_S = (datetime.now(KST) + timedelta(days=365)).strftime('%Y-%m-%d')
@@ -276,6 +305,7 @@ def main():
     for key, g in groups.items():
         ks = set()
         if not key.startswith('combo:') and len(g['base_ko'] or '') >= 3: ks.add(g['base_ko'])
+        if not key.startswith('combo:') and len(ko_core(g['base_ko'] or '')) >= 3: ks.add(ko_core(g['base_ko']))
         for f in g['fam'].values():
             st = FORM.sub('', re.sub(r'^(어린이|유아용)', '', f['name'].replace(' ', '')))
             if len(st) >= 3 and not re.fullmatch(r'[가-힣]{3}', st) or len(st) >= 4: ks.add(st)
@@ -337,7 +367,9 @@ def main():
             continue
         g['us_orig'] = ({'trade': us_orig['Trade_Name'], 'ing': us_orig['Ingredient'], 'firm': us_orig['Applicant_Full_Name'],
                          'appl': 'N' + us_orig['Appl_No'], 'date': obdate(us_orig['Approval_Date']) or '1982 이전'} if us_orig else None)
-        # US
+        # US (제형 표기 때문에 오렌지북과 이름이 안 맞으면 같은 원료 기준으로 한 번 더 찾음: 표시용)
+        if not us_rows and g['base_en'] and not key.startswith('combo:'):
+            us_rows = ob_core.get(en_core(g['base_en']), [])
         us = []
         if g['base_en']:
             for r in us_rows:
@@ -350,7 +382,7 @@ def main():
                            'pt': [{'no': p['Patent_No'], 'exp': obdate(p['Patent_Expire_Date_Text']), 'ds': p['Drug_Substance_Flag'] == 'Y',
                                    'dp': p['Drug_Product_Flag'] == 'Y', 'use': p['Patent_Use_Code']} for p in obp.get(k, []) if (obdate(p['Patent_Expire_Date_Text']) or '') > TODAY0],
                            'ex': [{'code': e['Exclusivity_Code'], 'exp': obdate(e['Exclusivity_Date'])} for e in obe.get(k, []) if (obdate(e['Exclusivity_Date']) or '') > TODAY0]})
-        dm = dmf_by.get(g['base_ko'], []) if not key.startswith('combo:') else []
+        dm = dmf_for(g['base_ko']) if not key.startswith('combo:') else []
         if not key.startswith('combo:'): base2gid.setdefault(g['base_ko'], hashlib.md5(key.encode()).hexdigest()[:10])
         gid = hashlib.md5(key.encode()).hexdigest()[:10]
         shard = int(gid, 16) % NSHARD
@@ -364,7 +396,7 @@ def main():
             for part in (g['base_ko'] or '').split('+'):
                 b = ko_base(part)
                 if b and b not in [c['base'] for c in comps]:
-                    comps.append({'name': part, 'base': b, 'n': len(dmf_by.get(b, []))})   # 목록 자체는 dmf.json(9번째 칸=성분 기준명)에서 읽음
+                    comps.append({'name': part, 'base': b, 'n': len(dmf_for(b))})   # 목록 자체는 dmf.json(9번째 칸=성분 기준명)에서 읽음
             detail['dmfc'] = comps
         shards[shard][gid] = detail
         for i, f in enumerate(detail['fam']):
@@ -396,7 +428,7 @@ def main():
             for c in gd.get('dmfc') or []:
                 if c['base'] not in kd:
                     kd[c['base']] = [[x['ingr'] or '', x['mf'] or '', x['cty'] or '', x['entp'] or '', x['date'] or '', x['no'] or '', x['addr'] or '']
-                                     for x in sorted(dmf_by.get(c['base'], []), key=lambda x: x['date'] or '', reverse=True)]
+                                     for x in sorted(dmf_for(c['base']), key=lambda x: x['date'] or '', reverse=True)]
         d['_kd'] = kd
         json.dump(d, open(f'{OUT}/g/{s}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     json.dump(sorted(expiring.values(), key=lambda r: (r[6], r[1])), open(OUT + '/expiring.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))

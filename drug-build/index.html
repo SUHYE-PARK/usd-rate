@@ -873,7 +873,7 @@ async function detail(gid,fi,q,seq){
    const notSel=L=>L.filter(x=>!sel||x[1]!==sel[1]);
    if(orig.length||g.orig_gone){
     h+=sameTable(g,orig.concat(gens),sel?sel[1]:null,'[동일성분 의약품]',SAMENOTE)+usList(usGen,'해외 · 미국 (FDA 오렌지북)');
-    if(salts.length||usSalt.length)h+=`<h2 class="sec">[다른 염 제품]</h2>${orig.length?`<p class="note">오리지널 원료: <b>${esc(orig[0][0].ingr)}</b></p>`:''}<h3 class="sub">국내 완제품 (자사 먼저, 이후 완제품 허가일 최신순)</h3>${plist(g,notSel(salts),'공식 자료로 확인된 국내 다른 염 완제품이 없습니다.')}${usList(usSalt,'해외 · 미국 (FDA 오렌지북)')}`;
+    if(notSel(salts).length||usSalt.length)h+=`<h2 class="sec">[다른 염 제품]</h2>${orig.length?`<p class="note">오리지널 원료: <b>${esc(orig[0][0].ingr)}</b></p>`:''}${notSel(salts).length?`<h3 class="sub">국내 완제품 (자사 먼저, 이후 완제품 허가일 최신순)</h3>${plist(g,notSel(salts),'')}`:''}${usList(usSalt,'해외 · 미국 (FDA 오렌지북)')}`;
     if(other.length)h+=`<h2 class="sec">기타 허가 품목</h2>${plist(g,other,'')}`;
    }else{
     h+=sameTable(g,F.filter(([f])=>f.type!=='오리지널'),sel?sel[1]:null,'[동일성분 의약품]','오리지널이 확인되지 않아 같은 성분 조합의 국내 품목을 모두 보여 드립니다. '+SAMENOTE);
@@ -889,7 +889,8 @@ async function detail(gid,fi,q,seq){
    const dsalt=d=>!orig.length||!orig.some(([f])=>f.exact===String(d.ingr).replace(/\(.*?\)/g,'').replace(/\s/g,''));
    const saltD=orig.length?g.dmf.filter(dsalt):[];
    const saltForms=[...new Set(salts.map(([f])=>f.ingr).concat(saltD.map(d=>d.ingr)))];
-   h+=`<h2 class="sec">[다른 염 제품]</h2>${orig.length?`<p class="note">오리지널 원료: <b>${esc(orig[0][0].ingr)}</b>${saltForms.length?` · 다른 염·형태 ${saltForms.length}종: ${saltForms.map(esc).join(', ')}`:''}</p>`:''}<h3 class="sub">국내 완제품 (자사 먼저, 이후 완제품 허가일 최신순)</h3>${plist(g,salts.filter(x=>!sel||x[1]!==sel[1]),'공식 자료로 확인된 국내 다른 염 완제품이 없습니다.')}<h3 class="sub">국내 다른 염 원료 (DMF 등록, 원료 DMF 등록일 최신순)</h3>${saltD.length?`<div class="box"><ul class="pl">${saltD.map(d=>`<li><span class="n2">${esc(d.ingr)}</span><span>제조처 ${esc(d.mf)} (${esc(d.cty)})</span><span>DMF 홀더 ${esc(d.entp)}</span><span>원료 DMF 등록일 ${esc(d.date)}</span><span>${tag(d.no,DMFURL(d.no))}</span></li>`).join('')}</ul></div>`:`<p class="note">${orig.length?'오리지널과 다른 염의 DMF 등록이 없습니다.':'오리지널이 확인되지 않아 구분하지 않았습니다.'}</p>`}${usList(usSalt,'해외 · 미국 (FDA 오렌지북)')}`;
+   const sL=salts.filter(x=>!sel||x[1]!==sel[1]);
+   if(sL.length||saltD.length||usSalt.length)h+=`<h2 class="sec">[다른 염 제품]</h2>${orig.length?`<p class="note">오리지널 원료: <b>${esc(orig[0][0].ingr)}</b>${saltForms.length?` · 다른 염·형태 ${saltForms.length}종: ${saltForms.map(esc).join(', ')}`:''}</p>`:''}${sL.length?`<h3 class="sub">국내 완제품 (자사 먼저, 이후 완제품 허가일 최신순)</h3>${plist(g,sL,'')}`:''}${saltD.length?`<h3 class="sub">국내 다른 염 원료 (DMF 등록, 원료 DMF 등록일 최신순)</h3><div class="box"><ul class="pl">${saltD.map(d=>`<li><span class="n2">${esc(d.ingr)}</span><span>제조처 ${esc(d.mf)} (${esc(d.cty)})</span><span>DMF 홀더 ${esc(d.entp)}</span><span>원료 DMF 등록일 ${esc(d.date)}</span><span>${tag(d.no,DMFURL(d.no))}</span></li>`).join('')}</ul></div>`:''}${usList(usSalt,'해외 · 미국 (FDA 오렌지북)')}`;
    if(other.length)h+=`<h2 class="sec">기타 허가 품목</h2>${plist(g,other,'')}`;
   }
 
