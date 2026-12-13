@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>수혜의 첫 화면</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--navy:#2F4A7A;--soft:#EEF2F8;--ink:#1d2433;--sub:#5d6778}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;min-height:100svh;display:flex;flex-direction:column}
+main{flex:1;width:100%;max-width:880px;margin:0 auto;padding:clamp(28px,6vh,64px) clamp(16px,4vw,32px) 32px;display:flex;flex-direction:column}
+h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.1;font-weight:800;color:var(--navy)}
+p.lead{margin:10px 0 0;color:var(--sub);font-size:clamp(14px,2.4vw,17px)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,3vw,28px);margin-top:clamp(20px,4vh,40px);height:clamp(380px,62svh,600px)}
+a.card{display:flex;flex-direction:column;overflow:hidden;padding:0;border:1.5px solid #d9e0ec;border-radius:22px;background:#fff;color:inherit;text-decoration:none;text-align:center;box-shadow:0 6px 24px rgba(47,74,122,.08);transition:transform .15s,box-shadow .15s,border-color .15s}
+a.card:hover{transform:translateY(-4px);border-color:var(--navy);box-shadow:0 12px 32px rgba(47,74,122,.16)}
+a.card:active{transform:scale(.98)}
+a.card:focus-visible{outline:3px solid var(--navy);outline-offset:3px}
+.pic{flex:1;background:var(--soft);display:grid;place-items:center}
+.pic svg{width:clamp(80px,60%,200px);height:auto}
+.txt{padding:clamp(16px,3vh,28px) 10px clamp(18px,3.5vh,32px)}
+.t{font-size:clamp(19px,4.2vw,28px);font-weight:800;color:var(--navy);line-height:1.2}
+.s{margin-top:6px;font-size:clamp(13px,2.4vw,15px);color:var(--sub)}
+.go{display:inline-block;margin-top:14px;padding:8px 18px;border-radius:999px;background:var(--navy);color:#fff;font-size:14px;font-weight:700}
+.t,.s{word-break:keep-all}.s{min-height:3.1em}
+@media(prefers-reduced-motion:reduce){a.card{transition:none}a.card:hover{transform:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>바로가기</h1>
+  <p class="lead">보고 싶은 곳을 누르세요. 두 사이트 모두 각자 자동으로 최신 정보로 바뀝니다.</p>
+  <div class="cards">
+    <a class="card" href="https://suhye-park.github.io/usd-rate/?v=7">
+      <div class="pic" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none" stroke="#2F4A7A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="24" cy="26" r="15" fill="#fff"/>
+          <path d="M28 20.5c-1-1.6-2.6-2.4-4.6-2.4-2.6 0-4.4 1.4-4.4 3.5 0 4.8 9.4 2.6 9.4 7.8 0 2.2-2 3.7-4.8 3.7-2.2 0-4-1-4.9-2.6M24 15v3M24 33.5v3"/>
+          <path d="M8 54l12-10 9 6 14-14" stroke="#7FA0D6"/>
+          <path d="M36 36h7v7"/>
+          <circle cx="47" cy="22" r="10" fill="#fff"/>
+          <path d="M42 18l2.5 9 2.5-7 2.5 7 2.5-9M41 22.5h12" stroke-width="2.4"/>
+        </svg>
+      </div>
+      <div class="txt">
+        <div class="t">달러 송금환율</div>
+        <div class="s">하나은행 고시<br>3년 월평균 비교</div>
+        <span class="go">들어가기</span>
+      </div>
+    </a>
+    <a class="card" href="https://claude.ai/artifact/Rn8g87BDo97jjUuMcacQbZ">
+      <div class="pic" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none" stroke="#2F4A7A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="rotate(-40 24 30)">
+            <rect x="8" y="22" width="34" height="16" rx="8" fill="#fff"/>
+            <path d="M25 22v16" />
+            <path d="M25 22h9a8 8 0 0 1 0 16h-9z" fill="#7FA0D6" stroke="none"/>
+            <rect x="8" y="22" width="34" height="16" rx="8"/>
+          </g>
+          <circle cx="44" cy="42" r="9" fill="#fff"/>
+          <path d="M50.5 48.5L57 55"/>
+        </svg>
+      </div>
+      <div class="txt">
+        <div class="t">의약품 검색</div>
+        <div class="s">원료·완제 통합 검색</div>
+        <span class="go">들어가기</span>
+      </div>
+    </a>
+  </div>
+</main>
+</body>
+</html>
