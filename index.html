@@ -21,7 +21,9 @@
 <meta name="googlebot" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#2F4A7A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap"></noscript>
 <style>
 /* plain colour values (no light-dark()) so older iPhones and Android phones show every colour */
 :root{color-scheme:light;--bg:#ffffff;--panel:#f4f6fa;--ink:#0b1630;--mute:#5b6478;--line:#dfe3ec;--band:#2F4A7A;--accent:#2F4A7A;
@@ -194,6 +196,16 @@ footer p{margin:4px 0}
   </div>
 </footer>
 
+<script>
+/* if the data file did not arrive (bad signal, mid-update), say so and try again once instead of leaving gaps */
+if (!window.HANA) {
+  var n = document.createElement('p');
+  n.style.cssText = 'max-width:680px;margin:24px auto;padding:16px;border:1px solid #c9d3e3;border-radius:12px;text-align:center;color:#2F4A7A;font-weight:600';
+  n.textContent = '자료를 불러오는 중이에요. 잠시 후 자동으로 다시 불러옵니다.';
+  document.body.insertBefore(n, document.body.children[1] || null);
+  try { if (!sessionStorage.getItem('rt')) { sessionStorage.setItem('rt', '1'); setTimeout(function () { location.reload(); }, 2500); } } catch (e) {}
+} else { try { sessionStorage.removeItem('rt'); } catch (e) {} }
+</script>
 <script>
 {
 const H = window.HANA;
