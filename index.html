@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>달러 송금환율 3년 비교</title>
-<meta name="description" content="은행 고시 기준 미국 달러 송금 보낼 때 월평균 환율을 올해·작년·재작년 3년치 표와 그래프로 비교하고, 오늘 환율도 함께 보여줍니다.">
+<meta name="description" content="한국수출입은행 고시 기준 미국 달러 송금 보낼 때 월평균 환율을 올해·작년·재작년 3년치 표와 그래프로 비교하고, 오늘 환율도 함께 보여줍니다.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="달러 송금환율 3년 비교">
-<meta property="og:description" content="Created by 박수혜 | 은행 고시 · 송금 보낼 때 월평균 · 오늘 환율 · 금리로 본 전망 · 매일 자동 업데이트">
+<meta property="og:description" content="Created by 박수혜 | 한국수출입은행 고시 · 송금 보낼 때 월평균 · 오늘 환율 · 금리로 본 전망 · 매일 자동 업데이트">
 <meta property="og:url" content="https://suhye-park.github.io/usd-rate/">
 <meta property="og:site_name" content="달러 송금환율">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:image" content="https://suhye-park.github.io/usd-rate/og.png">
+<meta property="og:image" content="https://suhye-park.github.io/usd-rate/og.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="달러 송금환율 3년 비교">
@@ -193,7 +193,7 @@ footer p{margin:4px 0}
 <script>
 {
 const H = window.HANA;
-const BANK = (H && H.bank) || '하나은행', EXIM = BANK !== '하나은행';
+const BANK = (H && H.bank) || '한국수출입은행', EXIM = true;
 const $ = id => document.getElementById(id);
 const fmt = v => v == null ? '–' : v.toLocaleString('ko-KR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const now = new Date();
@@ -407,7 +407,7 @@ if (!H) {
     if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, old); else old();
   });
 
-  $('src').textContent = EXIM ? `출처: 한국수출입은행 고시 환율 (공식 Open API) · 마지막 업데이트 ${H.fetched}` : `출처: 하나은행 고시 환율 (이전에 받아 둔 자료) · 공식 출처(한국수출입은행) 연결을 기다리는 중 · 마지막 업데이트 ${H.fetched}`;
+  $('src').textContent = `출처: 한국수출입은행 고시 환율 (공식 Open API) · 마지막 업데이트 ${H.fetched}`;
   $('sub').textContent = `출처: ${BANK} 고시 환율 · 미국 USD · 월평균${EXIM ? '' : ' (최종 고시 기준)'}`;
   if (window.ResizeObserver) new ResizeObserver(drawChart).observe(svg); else window.addEventListener('resize', drawChart);
   drawRates();
