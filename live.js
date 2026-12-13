@@ -1,11 +1,11 @@
 window.LIVE = {
- "fetched": "2026-12-14 04:26",
+ "fetched": "2026-12-14 04:31",
  "us": {
   "rate": 4.25,
   "changed": "2026-12-10",
   "prev": 4.0,
   "source": "NY Fed",
-  "checked": "2026-12-14 04:26",
+  "checked": "2026-12-14 04:31",
   "low": 4.0,
   "prevLow": 3.75
  },
@@ -14,10 +14,18 @@ window.LIVE = {
   "changed": "2026-11-26",
   "prev": 3.0,
   "source": "ECOS",
-  "checked": "2026-12-14 04:26"
+  "checked": "2026-12-14 04:31"
  },
  "news": {
   "us": [
+   {
+    "title": "슈카 \"2027년 생각보다 안 어려울 수도\"…금리 인상에도 긍정 전망",
+    "press": "뉴시스",
+    "date": "2026-12-12",
+    "ts": "2026-12-12 14:49",
+    "site": "newsis.com",
+    "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE85RlRJeDM0bkdabnNlS0RMTU9Ndkw0U0NCc2xfdEQzM2VUNDJudmxrMTBBZVhIUFVGNDV3N0Vic3lnUTByVUVhRGNkRlktRVphWlRfUkNfZFpqenlZYXlaTtIBeEFVX3lxTE4yN01zZkIxZEkwajFTa1hRcHBQMzR0bnlFNXN4MnhQdlg3T3Jka2dHM3RfcnhfTng1WUptUGF6TnJqU284YUlfTkZCQTlhcTBnYUR6V2Y4ZldhV1B6clMtb0t3TmxyOUk3MTRyMk1oRXB1eFdQY1g1Rg?oc=5"
+   },
    {
     "title": "코스피 운명쥔 매운맛 美 FOMC…그래도 시장은 \"금리인상 두 번이면 끝\"[주末머니]",
     "press": "아시아경제",
@@ -25,14 +33,6 @@ window.LIVE = {
     "ts": "2026-12-11 18:46",
     "site": "asiae.co.kr",
     "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBmUjltNGhyNjFxMlR3MEE5bUdEX3ZiSFI2ZkVfR0hwUFA1REZFNXM3cUZrX3BnX2Mzb3NZSEdkdGZrcXFHYzA1Q1VqZVFpRmY4UWEzTGIzbXRlTldjOHlpNw?oc=5"
-   },
-   {
-    "title": "미 달러화 상승…연준 매파적 금리 인상에 DXY 104.8선 후반",
-    "press": "연합인포맥스",
-    "date": "2026-12-11",
-    "ts": "2026-12-11 00:27",
-    "site": "einfomax.co.kr",
-    "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTFBwV2xYa3lSSUF1ZEpDY19qWFNfTFVXQVRTd0J3Q1lTNXZPWmdTNzBWU2ptOWg4cThHZGFyTlVzLXd2SlVGUllUbEdSVm10Y0JCY1hWQWJOQ2VRM0hNcUR0OWtFRzVLZVRiQjdiUmdRX04tNGsx?oc=5"
    }
   ],
   "kr": [
