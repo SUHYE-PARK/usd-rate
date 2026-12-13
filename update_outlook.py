@@ -261,11 +261,9 @@ def main():
     kr = update_kr(old.get('kr'))
     print('  US', us and us.get('rate'), us and us.get('source'), '| KR', kr and kr.get('rate'), kr and kr.get('source'))
     print('news')
+    # Article lists are off: Google News terms do not allow showing its results on
+    # another site. Cards link to the official Fed / Bank of Korea pages instead.
     news = {}
-    for k, qs in NEWS.items():
-        news[k] = update_news(old.get('news', {}).get(k), qs)
-        for a in news[k]:
-            print(f'  [{k}] {a["date"]} {a["press"]} | {a["title"][:50]}')
     data = {'fetched': NOW.strftime('%Y-%m-%d %H:%M'), 'us': us, 'kr': kr, 'news': news}
     with open(OUT, 'w', encoding='utf-8') as f:
         f.write('window.LIVE = ' + json.dumps(data, ensure_ascii=False, indent=1) + ';\n')

@@ -172,7 +172,7 @@ footer p{margin:4px 0}
       <span class="note" id="oAsOf"></span>
     </div>
     <div class="rates" id="rates"></div>
-    <a class="more" id="more" target="_blank" rel="noopener">최신 환율·금리 기사 더 보기 ↗</a>
+    <a class="more" id="more" target="_blank" rel="noopener">최신 기사 더 보기 (네이버 뉴스 검색) ↗</a>
     <div class="how">
       <h3>지금 상황, 쉽게 풀어 보면</h3>
       <div id="oStory"></div>
@@ -184,8 +184,8 @@ footer p{margin:4px 0}
 <footer>
   <div class="wrap">
     <p id="src"></p>
-    <p>환율·금리·기사는 평일 업무시간(09시~18시)에 1시간마다, 주말에는 하루 한 번(09:30 무렵) 자동으로 업데이트됩니다.</p>
-    <p>금리와 참고 기사는 매일 자동으로 업데이트됩니다 (금리: 미국 FRED·한국은행 ECOS, 기사: 주요 언론사 최신 기사). 새 기사가 없으면 이전 기사가 그대로 남아요.</p>
+    <p>환율·금리는 평일 업무시간(09시~18시)에 1시간마다, 주말에는 하루 한 번(09:30 무렵) 자동으로 업데이트됩니다.</p>
+    <p>금리는 공식 자료로 자동 업데이트됩니다 (미국: 뉴욕 연준·FRED, 한국: 한국은행 ECOS). 기사는 '최신 기사 더 보기'를 누르면 검색 결과로 이동해요.</p>
     <p>표시되는 해는 오늘 날짜 기준으로 자동으로 정해집니다 (올해 · 작년 · 재작년). 올해는 지난 달까지 + 이번 달 진행분만 나옵니다.</p>
   </div>
 </footer>
@@ -333,7 +333,7 @@ if (!H) {
 
   function drawRates() {
     if (!O || !L || !L.us || !L.kr) { $('outlook').style.display = 'none'; return; }
-    $('oAsOf').textContent = `금리·기사 업데이트 ${L.fetched}`;
+    $('oAsOf').textContent = `금리 업데이트 ${L.fetched}`;
     const move = r => {
       if (r.prev == null || !r.changed) return '';
       const d = r.rate - r.prev, word = d > 0 ? '인상' : d < 0 ? '인하' : '동결';
@@ -349,7 +349,7 @@ if (!H) {
       card(O.kr, kr, N.kr, pct(kr.rate)) +
       `<div class="rc"><div class="k">한미 금리 차이</div>
       <div class="v">${gap === 0 ? '같음' : (gap > 0 ? '미국이 ' : '한국이 ') + Math.abs(gap).toFixed(2) + '%p ↑'}</div>
-      <div class="s">미국은 범위 위쪽 기준 · 차이가 벌어질수록 달러로 돈이 몰려 환율이 오르기 쉬움</div>${news(fresh(N.gap), true)}</div>`;
+      <div class="s">미국은 범위 위쪽 기준 · 차이가 벌어질수록 달러로 돈이 몰려 환율이 오르기 쉬움</div>${news(fresh(N.gap), false)}</div>`;
     $('more').href = O.more;
     $('oStory').innerHTML = story(us, kr, gap);
   }
@@ -382,15 +382,14 @@ if (!H) {
       const usd = 100000;
       P.push(h('② 구매 업무로 보면') +
         `원료 대금 <b>10만 달러</b>를 오늘 환율로 보내면 약 <b>${man(usd * T.send)}</b>이에요. 환율이 50원 오르면 <b>${man(usd * 50)}</b>을 더 내고, 50원 내리면 그만큼 아껴요. `
-        + `환율은 미국 금리 결정이나 국제 정세에 따라 자주 바뀌니, 위 카드의 최신 기사를 함께 확인해 보세요.`);
+        + `환율은 미국 금리 결정이나 국제 정세에 따라 자주 바뀌니, 위 카드의 공식 자료와 '최신 기사 더 보기'를 함께 확인해 보세요.`);
     }
     return P.map(t => `<p>${t}</p>`).join('');
   }
 
   function news(list, always) {
-    if (!list || !list.length) return always ? `<ul class="news"><li class="t">참고 기사</li><li><span>최근 7일 동안 주요 언론 기사가 없어요</span></li></ul>` : '';
-    if (!list.some(a => a.date)) list = [{title: '최근 7일 동안 주요 언론 기사가 없어요', none: true}, ...list];
-    return `<ul class="news"><li class="t">참고 기사</li>` + list.map(a => a.none ? `<li><span>${a.title}</span></li>` :
+    if (!list || !list.length) return always ? `<ul class="news"><li class="t">공식 자료</li></ul>` : '';
+    return `<ul class="news"><li class="t">공식 자료</li>` + list.map(a => a.none ? `<li><span>${a.title}</span></li>` :
       `<li><a href="${a.url}" target="_blank" rel="noopener">${a.title} ↗</a><span>${a.press}${a.date ? ' · ' + a.date : ''}</span></li>`).join('') + '</ul>';
   }
 
