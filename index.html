@@ -25,21 +25,20 @@
 <style>
 /* plain colour values (no light-dark()) so older iPhones and Android phones show every colour */
 :root{color-scheme:light;--bg:#ffffff;--panel:#f4f6fa;--ink:#0b1630;--mute:#5b6478;--line:#dfe3ec;--band:#2F4A7A;--accent:#2F4A7A;
---y0:#2F4A7A;--y1:#7FA0D6;--y2:#8b919c;--up:#c0392b;--down:#1f4fc4}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#070f26;--panel:#0e1a3a;--ink:#eef1f8;--mute:#9aa4bd;--line:#22304f;--accent:#9db8e6;
---y0:#9db8e6;--y1:#5b7fc0;--up:#ff7a6b;--down:#6f9bff}}
+--y0:#2F4A7A;--y1:#E07B22;--y2:#9aa1ad;--up:#c0392b;--down:#1f4fc4}
 :root[data-theme=dark]{color-scheme:dark;--bg:#070f26;--panel:#0e1a3a;--ink:#eef1f8;--mute:#9aa4bd;--line:#22304f;--accent:#9db8e6;
---y0:#9db8e6;--y1:#5b7fc0;--up:#ff7a6b;--down:#6f9bff}
+--y0:#9db8e6;--y1:#f0a050;--up:#ff7a6b;--down:#6f9bff}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text","Noto Sans KR",system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-header{background:var(--band);color:#fff;padding:28px 0 32px}
+header{background:var(--bg);color:var(--ink);padding:28px 0 20px;border-bottom:1px solid var(--line)}
+header h1{color:var(--band)}
 h1{font:700 34px/1.08 "Red Hat Display","Noto Sans KR",sans-serif;font:700 clamp(30px,5vw,46px)/1.08 "Red Hat Display","Noto Sans KR",sans-serif;margin:0 0 6px}
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:4px 16px}
-.by{font-size:14px;color:#d3dcef;padding-top:6px;white-space:nowrap}
-.sub{color:#d3dcef;margin:0 0 24px}
+.by{font-size:14px;color:var(--mute);padding-top:6px;white-space:nowrap}
+.sub{color:var(--mute);margin:0 0 24px}
 .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);gap:16px}
-.today{background:#fff;color:#0b1630;border-radius:10px;padding:20px 22px}
+.today{background:#fff;color:#0b1630;border:1px solid var(--line);border-top:4px solid var(--band);border-radius:10px;padding:20px 22px}
 .today .k{font-size:14px;color:#5b6478;font-weight:500}
 .today .v{font:700 46px/1.05 "Red Hat Display",sans-serif;font:700 clamp(40px,6vw,56px)/1.05 "Red Hat Display",sans-serif;color:#2F4A7A;margin:6px 0}
 .today .v small{font-size:20px;color:#0b1630;margin-left:4px}
@@ -47,11 +46,11 @@ h1{font:700 34px/1.08 "Red Hat Display","Noto Sans KR",sans-serif;font:700 clamp
 .today dl{display:grid;grid-template-columns:auto auto;gap:2px 14px;margin:12px 0 0;font-size:15px;justify-content:start}
 .today dt{color:#5b6478}.today dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
 .years{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.yr{border:1px solid #5a74a3;border-radius:10px;padding:16px 18px}
+.yr{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
 .yr .n{display:flex;align-items:center;gap:8px;font-weight:700}
-.yr .n i{width:12px;height:12px;border-radius:50%;display:inline-block;box-shadow:0 0 0 2px #fff}
+.yr .n i{width:12px;height:12px;border-radius:50%;display:inline-block}
 .yr .a{font:700 30px/1.1 "Red Hat Display",sans-serif;margin:10px 0 2px;font-variant-numeric:tabular-nums}
-.yr .s{font-size:14px;color:#d3dcef}
+.yr .s{font-size:14px;color:var(--mute)}
 main{padding:26px 0 40px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
 h2{font:700 24px/1.2 "Red Hat Display","Noto Sans KR",sans-serif;margin:0}
