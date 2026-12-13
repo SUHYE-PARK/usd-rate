@@ -147,6 +147,7 @@ table.res.intl td{padding:12px 10px;border-bottom:1px solid var(--line)}table.re
 table.res.intl .iv{display:flex;flex-direction:column;gap:2px;margin-top:4px;font-size:14px;color:var(--ink)}
 .ilinks{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.ilinks a{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:18px;padding:6px 12px;font-size:14px;text-decoration:none;color:var(--ink);background:#fff}
 .ilinks a:hover,.ilinks a:focus-visible{background:#eef2f8;outline:0}.note.warn{color:var(--warn)}
+.qhint{margin:8px 4px 0;font-size:12.5px;line-height:1.5;color:var(--brand);text-align:center;word-break:keep-all}
 ul.pl{list-style:none;margin:0;padding:0}
 
 table.res tr.own td{background:#fde3cc}table.res tr.own td:first-child{box-shadow:inset 4px 0 0 #E2550F;padding-left:12px}
@@ -304,7 +305,7 @@ footer details summary{cursor:pointer;min-height:36px}
     <input id="q1" type="search" enterkeyhint="search" placeholder="원료명, 제품명, 업체명을 검색하십시오" aria-label="검색어">
     <button class="go" type="submit" aria-label="검색" title="검색"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button>
     <div class="hist" id="h1"></div>
-  </form>
+  </form><p class="qhint">국내 미허가 의약품은 영문명으로 검색하십시오.</p>
   <p class="myco"><span class="col">자사</span> <b class="con"></b> <button type="button" class="lnk" data-co>변경</button></p>
   <section class="fav" id="fav" aria-label="즐겨찾기"></section>
   <div class="updw" id="updw"></div>
