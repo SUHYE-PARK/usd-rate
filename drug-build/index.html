@@ -27,7 +27,7 @@ button{font:inherit;color:inherit}
 .sbt.y .sbh{left:0;right:0;min-height:28px}
 .sbt.x .sbh{top:0;bottom:0;min-width:28px}
 .sbt:hover .sbh,.sbh.drag{background:#7d838a}
-.sw>.box,.sw>.rbox,.sw>.kds{padding-right:16px}
+.sw>.box,.sw>.rbox,.sw>.kds,.sw>.fpl{padding-right:16px}
 html{scrollbar-color:#a9aeb4 transparent}
 html::-webkit-scrollbar{width:10px;height:10px}
 html::-webkit-scrollbar-thumb{background:#b8bcc1;border-radius:10px;border:2px solid #fff}
@@ -184,7 +184,7 @@ table.res.dmfr th:nth-child(1){width:24%}table.res.dmfr th:nth-child(2){width:19
 .exp .ft .cnt{font-size:12.5px;color:var(--mute);white-space:nowrap}
 @media(max-width:640px){.exp .all{max-height:68vh}}
 .subn{font-size:12px;font-weight:400;color:var(--mute);white-space:nowrap}
-.fpl{display:flex;flex-wrap:wrap;gap:5px;margin:0 2px 8px}.fpl.ing{max-height:7.6em;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:2px}.fpl.ing .fp{white-space:normal;text-align:left;max-width:100%;overflow-wrap:anywhere}details.nb>summary{list-style:none;cursor:pointer}details.nb>summary::-webkit-details-marker{display:none}details.nb>summary h2.sec::after{content:' ▾';color:var(--mute);font-size:.8em}details.nb:not([open])>summary h2.sec::after{content:' ▸'}details.nb>summary h2.sec{display:inline-block}.fpt{font-size:12px;font-weight:700;color:var(--mute);align-self:center;margin-right:2px}
+.fpl{display:flex;flex-wrap:wrap;gap:5px;margin:0 2px 8px;max-height:7.6em;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:2px}.fpl.ing{max-height:7.6em;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:2px}.fpl.ing .fp{white-space:normal;text-align:left;max-width:100%;overflow-wrap:anywhere}details.nb>summary{list-style:none;cursor:pointer}details.nb>summary::-webkit-details-marker{display:none}details.nb>summary h2.sec::after{content:' ▾';color:var(--mute);font-size:.8em}details.nb:not([open])>summary h2.sec::after{content:' ▸'}details.nb>summary h2.sec{display:inline-block}.fpt{font-size:12px;font-weight:700;color:var(--mute);align-self:center;margin-right:2px}
 .fp{border:1px solid var(--line);background:var(--bg);color:var(--mute);font-size:12.5px;padding:3px 10px;border-radius:14px;cursor:pointer;min-height:28px;white-space:nowrap}
 .fp:hover{color:var(--ink)}
 .cfp{border:1px solid var(--line);background:var(--bg);color:var(--mute);font:inherit;font-size:13px;padding:4px 11px;border-radius:14px;cursor:pointer;min-height:30px;text-align:left;overflow-wrap:anywhere}.cfp:hover{color:var(--ink)}.cfp.on{border-color:var(--brand);color:var(--brand);font-weight:600;background:#eef2f8}.cfp .kc{margin-left:4px}
@@ -969,7 +969,7 @@ foot();load();
 
 /* ---------- always-visible scroll bars ---------- */
 (function(){
-  const SEL='.box,.rbox,.kds,.scroll,.exp .all,.colist';const all=new Set();
+  const SEL='.box,.rbox,.kds,.scroll,.exp .all,.colist,.fpl';const all=new Set();
   function mk(el,ax){const t=document.createElement('div');t.className='sbt '+ax;t.hidden=true;const h=document.createElement('div');h.className='sbh';t.appendChild(h);
     let st=null;
     h.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();h.setPointerCapture(e.pointerId);h.classList.add('drag');st={p:ax==='y'?e.clientY:e.clientX,s:ax==='y'?el.scrollTop:el.scrollLeft}});
