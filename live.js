@@ -1,11 +1,11 @@
 window.LIVE = {
- "fetched": "2026-12-13 11:14",
+ "fetched": "2026-12-14 03:10",
  "us": {
   "rate": 4.25,
   "changed": "2026-12-10",
   "prev": 4.0,
   "source": "NY Fed",
-  "checked": "2026-12-13 11:14",
+  "checked": "2026-12-14 03:10",
   "low": 4.0,
   "prevLow": 3.75
  },
@@ -14,7 +14,7 @@ window.LIVE = {
   "changed": "2026-11-26",
   "prev": 3.0,
   "source": "ECOS",
-  "checked": "2026-12-12 20:09"
+  "checked": "2026-12-14 03:10"
  },
  "news": {
   "us": [
@@ -37,20 +37,20 @@ window.LIVE = {
   ],
   "kr": [
    {
+    "title": "한은 물가 점검에 추가 긴축 촉각…日·유럽 금리 결정도 주목 [한동훈의 위클리 전망대]",
+    "press": "서울경제",
+    "date": "2026-12-13",
+    "ts": "2026-12-13 11:12",
+    "site": "sedaily.com",
+    "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE0tN2R3Z3JZNFYzVmNVcUY5bEhWcGhXdmxVVEk5Rk5GcERvTXBSdm5iWkVHd1l1RTFVT3FxSFFoWkhlX01qUnY0cG0tbVhyN3pabnfSAVNBVV95cUxNRGx3N0JOVE81VndKNGdpbmdGZW5BbllqU1JtcTB4cXQta1hwLWxldzhEVmdMR1JBbVhzRDZLV2ktQWUwMXlnbTVRUlNlSHoxcmZoQQ?oc=5"
+   },
+   {
     "title": "물가 2% 언제 돌아오나…한은 추가 금리인상 단서 주목[한은 미리보기]",
     "press": "이데일리",
     "date": "2026-12-12",
     "ts": "2026-12-12 08:00",
     "site": "edaily.co.kr",
     "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQTGllb0FHQUUtQm00dGIwMkdNX1c3MVFYSDl2a2pyVXY3NGhHSmltZmN6RnN5NGt5X3A3RmxWamJVZ0lJSWx4cENHVF9aemdSZHo3SzRBUkRBOEFwRktDNDhuUUg3TlEybUZEU29fX0VkdHA2S0d3ZnlrNGJuaV9zTg?oc=5"
-   },
-   {
-    "title": "한은 기준금리 추가 인상 무게..내년 최고 3.75%까지 열려 있어",
-    "press": "파이낸셜뉴스",
-    "date": "2026-12-10",
-    "ts": "2026-12-10 16:03",
-    "site": "fnnews.com",
-    "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5SYmstVFFVbmQzVjgtbWlQc0NMYWNNWXdOVnd1SDhDVHBJeHdMRVNfS2NRZU1pMmFTd1lGU1ZSQS1qVnRnNTIyNGZBQW1LRTRuYkJCWXZSR0N2QQ?oc=5"
    }
   ],
   "gap": [
@@ -63,12 +63,12 @@ window.LIVE = {
     "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1neW44VnBLLUQxdUIxSEhtbHU4SWZkbXBSdjZqamI0TElYaUdORlJXWld5a0poRzNtaXNsc1E1X0ZMUHE4YWVVb1FqMVlfR3FMQ1ZfU09xbktZMkE?oc=5"
    },
    {
-    "title": "하나銀 \"내년 선진국 중 한국 최상위권 성장…환율 하단 1,250원 가능\"",
-    "press": "연합인포맥스",
-    "date": "2026-12-12",
-    "ts": "2026-12-12 10:06",
-    "site": "einfomax.co.kr",
-    "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE94WlNxMWNQX2tUaDhGZFE2Y2RZMnVQZ1l2SzFocDhfVHVtRjZMdURlX1hXOE1wRXk1Q2k4cWVCSm9sUjY2ZG1McV9yOEozVkVpSGdrajNidm1DVm9tT2RkeHEwQ1J0cVpkT3pzZmRIZXZGVGVy?oc=5"
+    "title": "연저점 찍고 반등한 환율…日·유럽 추가 긴축 변수[주간외환전망]",
+    "press": "이데일리",
+    "date": "2026-12-13",
+    "ts": "2026-12-13 05:30",
+    "site": "edaily.co.kr",
+    "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQTlM2MTJEWXpPcGxUMUxKeFd4LXNNUndMZjB5anNITmhWVEIxWkxFY0hPSk03UklScHRyOW5MWjlfOHFFV3VOXzRub0hzSUs4cGlzdXRaWjhEV2hnSTd4eG9acFprRFBKRWk2WktiT2gtcC1SamdpNlJpRFF4Q3NzQQ?oc=5"
    }
   ]
  }
