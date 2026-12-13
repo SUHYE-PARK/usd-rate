@@ -21,6 +21,10 @@
 <meta name="googlebot" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#2F4A7A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<script>
+/* page version check: if this page is an old cached copy, load the newest once */
+(function(){var V='20261214a';try{fetch('/usd-rate/ver.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){t=(t||'').trim();if(!t||t===V)return;var k='vr'+t+location.pathname;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.href);}).catch(function(){});}catch(e){}})();
+</script>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap"></noscript>
@@ -137,7 +141,7 @@ footer p{margin:4px 0}
 </script>
 </head>
 <body>
-<nav class="xlinks" aria-label="다른 페이지"><a href="https://suhye-park.github.io/usd-rate/home/">첫 화면</a><a href="https://suhye-park.github.io/usd-rate/drug/">의약품 검색</a></nav>
+<nav class="xlinks" aria-label="다른 페이지"><a href="https://suhye-park.github.io/usd-rate/home/?v=20261214a">첫 화면</a><a href="https://suhye-park.github.io/usd-rate/drug/">의약품 검색</a></nav>
 <header>
   <div class="wrap">
     <div class="top"><h1>달러 송금환율 3년 비교</h1><span class="by">Created by 박수혜 | Dec 12, 2026</span></div>
@@ -188,7 +192,7 @@ footer p{margin:4px 0}
 
 <footer>
   <div class="wrap">
-    <nav class="xlinks ftx" aria-label="다른 페이지"><a href="https://suhye-park.github.io/usd-rate/home/">첫 화면</a><a href="https://suhye-park.github.io/usd-rate/drug/">의약품 검색</a></nav>
+    <nav class="xlinks ftx" aria-label="다른 페이지"><a href="https://suhye-park.github.io/usd-rate/home/?v=20261214a">첫 화면</a><a href="https://suhye-park.github.io/usd-rate/drug/">의약품 검색</a></nav>
     <p id="src"></p>
     <p>환율·금리는 평일 업무시간(09시~18시)에 1시간마다, 주말에는 하루 한 번(09:30 무렵) 자동으로 업데이트됩니다.</p>
     <p>금리와 공식 자료는 자동 업데이트됩니다 (금리: 뉴욕 연준·FRED, 한국은행 ECOS / 자료: 미국 연준·한국은행이 공개한 RSS, 최근 45일). 언론 기사는 '최신 기사 더 보기'를 누르면 검색 결과로 이동해요.</p>
