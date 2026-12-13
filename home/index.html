@@ -4,17 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>수혜의 첫 화면</title>
+<title>바로가기</title>
+<meta name="description" content="달러 송금환율과 의약품 원료·완제 통합 검색으로 바로 가는 첫 화면">
+<meta property="og:type" content="website">
+<meta property="og:title" content="바로가기 · 달러 송금환율 / 의약품 검색">
+<meta property="og:description" content="Created by 박수혜 | 누르면 바로 열려요 · 두 사이트 모두 자동 업데이트">
+<meta property="og:url" content="https://suhye-park.github.io/usd-rate/home/">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://suhye-park.github.io/usd-rate/home/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="Cache-Control" content="no-cache">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--navy:#2F4A7A;--soft:#EEF2F8;--ink:#1d2433;--sub:#5d6778}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;min-height:100svh;display:flex;flex-direction:column}
+body{margin:0;word-break:keep-all;overflow-wrap:break-word;background:#fff;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
 main{flex:1;width:100%;max-width:880px;margin:0 auto;padding:clamp(28px,6vh,64px) clamp(16px,4vw,32px) 32px;display:flex;flex-direction:column}
 h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.1;font-weight:800;color:var(--navy)}
 p.lead{margin:10px 0 0;color:var(--sub);font-size:clamp(14px,2.4vw,17px)}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,3vw,28px);margin-top:clamp(20px,4vh,40px);height:clamp(380px,62svh,600px)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,3vw,28px);margin-top:clamp(20px,4vh,40px);height:clamp(380px,62vh,600px);height:clamp(380px,62svh,600px)}
 a.card{display:flex;flex-direction:column;overflow:hidden;padding:0;border:1.5px solid #d9e0ec;border-radius:22px;background:#fff;color:inherit;text-decoration:none;text-align:center;box-shadow:0 6px 24px rgba(47,74,122,.08);transition:transform .15s,box-shadow .15s,border-color .15s}
 a.card:hover{transform:translateY(-4px);border-color:var(--navy);box-shadow:0 12px 32px rgba(47,74,122,.16)}
 a.card:active{transform:scale(.98)}
@@ -23,7 +34,7 @@ a.card:focus-visible{outline:3px solid var(--navy);outline-offset:3px}
 .pic svg{width:clamp(80px,60%,200px);height:auto}
 .txt{padding:clamp(16px,3vh,28px) 10px clamp(18px,3.5vh,32px)}
 .t{font-size:clamp(19px,4.2vw,28px);font-weight:800;color:var(--navy);line-height:1.2}
-.s{margin-top:6px;font-size:clamp(13px,2.4vw,15px);color:var(--sub)}
+.s{margin-top:6px;font-size:clamp(14px,2.4vw,16px);color:var(--sub)}
 .go{display:inline-block;margin-top:14px;padding:8px 18px;border-radius:999px;background:var(--navy);color:#fff;font-size:14px;font-weight:700}
 .t,.s{word-break:keep-all}.s{min-height:3.1em}
 @media(prefers-reduced-motion:reduce){a.card{transition:none}a.card:hover{transform:none}}
