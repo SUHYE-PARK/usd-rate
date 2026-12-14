@@ -216,9 +216,9 @@ table.res.dmfr th:nth-child(1){width:24%}table.res.dmfr th:nth-child(2){width:19
 .rbox *,.box *,.kds *{touch-action:pan-x pan-y}
 table.sm{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}
 table.sm th{position:sticky;top:0;z-index:1;background:var(--gray);text-align:left;font-size:13px;font-weight:600;color:var(--mute);padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
-table.sm th.no{width:3.4em;text-align:center}table.sm th.nm{width:34%}table.sm th.en{width:24%}table.sm th.pr{text-align:right;padding-right:3.5em}table.sm th.dd{width:7.4em}table.sm td.pr{padding-right:3.5em}
+table.sm th.no{width:3.4em;text-align:center}table.sm th.nm{width:34%}table.sm th.en{width:24%}table.sm th.pr{text-align:center}table.sm th.dd{width:7.4em}table.sm td.pr{padding-right:3.5em}
 table.sm td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere;word-break:keep-all}
-table.sm td.no{text-align:center;color:var(--mute);font-variant-numeric:tabular-nums}table.sm td.pr{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}table.sm td.pr small{color:var(--mute);font-size:12px}table.sm td.dd{white-space:nowrap;color:var(--mute);font-size:14px}
+table.sm td.no{text-align:center;color:var(--mute);font-variant-numeric:tabular-nums}table.sm td.pr{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}table.sm td.pr small{color:var(--mute);font-size:12px}table.sm td.dd{white-space:nowrap;color:var(--mute);font-size:14px}
 table.sm td.nm a{text-decoration:none}table.sm td.nm a:hover{text-decoration:underline}table.sm td.nm .tags{margin-top:3px}
 
 table.sm tr.own td{background:#fde3cc}table.sm tr.own td:first-child{box-shadow:inset 4px 0 0 #E2550F}
@@ -311,6 +311,9 @@ body.home footer .fc{display:none}
 footer .fc{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin-bottom:6px}
 footer details summary{cursor:pointer;min-height:36px}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
+/* 표 제목·내용 가운데 맞춤 (짧은 칸) */
+table.sm th.dd,table.sm td.dd{text-align:center}table.sm th.pr,table.sm td.pr{padding-left:10px!important;padding-right:10px!important}.ftab{margin-top:4px}.ftab>.kdc{padding:8px 0 0!important;background:none!important;box-shadow:none!important;border:0!important}
+@media(min-width:641px){table.res th:last-child,table.res td.dd{text-align:center}.exp th:nth-child(3),.exp th:nth-child(4),.exp td.pn,.exp td.ed{text-align:center;padding-left:12px;padding-right:12px}table.dt.kdm th:nth-child(2),table.dt.kdm td.cty,table.res.dmfr th:nth-child(3),table.res.dmfr td:nth-child(3){text-align:center}ul.hl2 .no,ul.hl2 .dd,.hlh span:nth-child(2),.hlh span:nth-child(3){text-align:center}}
 </style>
 <script>
 /* page version check: an old cached copy (e.g. KakaoTalk in-app browser) loads the newest page by itself, on open and when brought back to the screen */
@@ -496,7 +499,7 @@ function drawExp(){
   el.hidden=false;
   const groups=[];const gi={};for(const r of EXP.filter(r=>inForce(r[6]))){if(!(r[0] in gi)){gi[r[0]]=groups.length;groups.push({id:r[0],name:r[1],ingr:r[2],first:r[6],ps:[]})}groups[gi[r[0]]].ps.push(r)}
   const shown=expAll?groups:groups.slice(0,3);   // first 3 (soonest expiry); 전체 보기 → all, scrolling inside the panel
-  const body=shown.map(g=>g.ps.map((r,k)=>`<tr class="${k===g.ps.length-1?'end':'cont'}">${k===0?`<td rowspan="${g.ps.length}"><a href="${pS(g.id)}">${esc(g.name)}</a></td><td rowspan="${g.ps.length}" class="ig">${esc(g.ingr)}</td>`:''}<td>${r[4]?`<span class="pt">[${esc(r[4])}]</span>`:''}${esc(r[3])}</td><td><span class="xl">만료일 </span>${fdate(r[6])}</td></tr>`).join('')).join('');
+  const body=shown.map(g=>g.ps.map((r,k)=>`<tr class="${k===g.ps.length-1?'end':'cont'}">${k===0?`<td rowspan="${g.ps.length}"><a href="${pS(g.id)}">${esc(g.name)}</a></td><td rowspan="${g.ps.length}" class="ig">${esc(g.ingr)}</td>`:''}<td class="pn">${r[4]?`<span class="pt">[${esc(r[4])}]</span>`:''}${esc(r[3])}</td><td class="ed"><span class="xl">만료일 </span>${fdate(r[6])}</td></tr>`).join('')).join('');
   el.innerHTML=`<h2>국내 특허 만료 임박 (1년 이내)</h2><div class="${expAll?'all':''}"><table><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"></colgroup><thead><tr><th>완제품명</th><th>원료명</th><th>특허</th><th>만료일</th></tr></thead><tbody>${body}</tbody></table></div>
   <div class="ft"><span class="src">출처: 식약처 「의약품 특허정보」</span>${groups.length>3?`<button type="button" id="expmore">${expAll?'접기 ∧':'전체 보기 ('+groups.length.toLocaleString()+'개 제품) &gt;'}</button>`:''}</div>`;
   const b=$('expmore');if(b)b.addEventListener('click',()=>{expAll=!expAll;drawExp();if(!expAll)el.scrollIntoView({block:'nearest'})});
@@ -887,7 +890,21 @@ function sameTable(g,fams,selI,title,note){
   R.sort((a,b)=>((a.pr==null)-(b.pr==null))||((b.pr||0)-(a.pr||0))||String(a.date||'9').localeCompare(String(b.date||'9'))||a.name.localeCompare(b.name,'ko'));
   const head=`<h2 class="sec">${title} <span class="kc">${R.length.toLocaleString()}개</span></h2>${note?`<p class="note">${note}</p>`:''}`;
   if(!R.length)return head+'<p class="note">같은 성분의 국내 허가 품목이 없습니다.</p>';
-  return head+`<div class="rbox smb" data-rows="5"><table class="sm"><thead><tr><th class="no">No.</th><th class="nm">완제품명</th><th class="en">업체명</th><th class="pr">약가</th><th class="dd">허가일자</th></tr></thead><tbody>${R.map((r,k)=>{const c=[r.org?'org':'',r.own?'own':'',r.sel?'sel':''].filter(Boolean).join(' ');
+  // 제형별 탭: 정제·캡슐 / 주사제 / 점안액 / 기타 (식약처 품목명 기준). 한 가지뿐이면 탭 없이 표만
+  const FG=[['oral','정제·캡슐'],['inj','주사제'],['eye','점안액'],['etc','기타']];
+  const byF=new Map(FG.map(([k])=>[k,[]]));for(const r of R)byF.get(formOf(r.name)).push(r);
+  const tabs=FG.filter(([k])=>byF.get(k).length);
+  if(tabs.length<2)return head+smTable(R);
+  const selF=(R.find(r=>r.sel)&&formOf(R.find(r=>r.sel).name))||tabs[0][0];
+  return head+`<section class="kd ftab"><div class="kdt" role="tablist">${tabs.map(([k,l])=>`<button type="button" role="tab" class="kdb${k===selF?' on':''}" data-n="${k}" aria-selected="${k===selF}">${l}<span class="kc">${byF.get(k).length.toLocaleString()}</span></button>`).join('')}</div><div class="kdc">${tabs.map(([k])=>`<div class="kdp${k===selF?' on':''}" data-n="${k}"${k===selF?'':' hidden'}>${smTable(byF.get(k))}</div>`).join('')}</div></section>`}
+// 품목명(식약처)으로 제형 구분: 괄호 속 원료명은 빼고 봄
+function formOf(n){let b=String(n||'');for(let k=0;k<4;k++)b=b.replace(/\([^()]*\)|\[[^\[\]]*\]/g,'');b=b.trim();
+  if(/점안/.test(b))return 'eye';
+  if(/주사|주키트|주솔로스타|주펜|주(?=[\d\s.]|$)/.test(b))return 'inj';
+  if(/(정|캡슐|캅셀|캡셀)(?=[\d\s./]|$|[가-힣A-Za-z]{1,3}$)/.test(b))return 'oral';
+  return 'etc'}
+function smTable(R){
+  return `<div class="rbox smb" data-rows="5"><table class="sm"><thead><tr><th class="no">No.</th><th class="nm">완제품명</th><th class="en">업체명</th><th class="pr">약가</th><th class="dd">허가일자</th></tr></thead><tbody>${R.map((r,k)=>{const c=[r.org?'org':'',r.own?'own':'',r.sel?'sel':''].filter(Boolean).join(' ');
     return `<tr${c?` class="${c}"`:''}><td class="no">${k+1}</td><td class="nm"><a href="${r.h}">${smName(r.name)}</a>${r.org||r.own||r.sel?`<div class="tags">${r.org?'<span class="tg">[오리지널]</span>':''}${r.own?OWNB:''}${r.sel?'<span class="tg">조회 제품</span>':''}</div>`:''}</td><td>${esc(r.entp)}</td><td class="pr">${r.pr!=null?`${r.pr.toLocaleString()}원${r.unit?`<small>/${esc(r.unit)}</small>`:''}`:'-'}</td><td class="dd">${esc(String(r.date).replace(/-/g,'.'))}</td></tr>`}).join('')}</tbody></table></div>`}
 // 품목명 끝의 (원료명) 괄호는 작게: 같은 성분 표라 이름이 길어지지 않게 (수출용 표시는 그대로)
 const smName=n=>{const m=String(n).match(/^(.*?)(\((?!수출용)[^()]*\))$/);return m&&m[1]?esc(m[1])+`<small class="ig">${esc(m[2])}</small>`:esc(n)};
