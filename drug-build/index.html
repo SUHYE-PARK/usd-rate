@@ -632,7 +632,8 @@ function mkSub(){const lim={},flt={},ing={};
   const chip=(key,t,v,on,lab)=>`<button type="button" class="fp${on?' on':''}" data-k="${key}" data-t="${t}" data-v="${esc(v)}">${esc(lab)}</button>`;
   const sub=(key,title,L0)=>{if(!L0.length)return '';const m=lim[key]||300;
     // 원료가 여러 가지인 목록: 원료명 칩(가나다순)을 먼저 고르고, 그 원료의 함량 칩을 보여 줌. 원료가 하나면 함량 칩만.
-    const ings=[...new Set(L0.map(ingOf))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'ko'));const multi=ings.length>1;
+    const ownS=new Set(L0.filter(i=>isOwn(IDX[i][4])).map(ingOf));   // 자사 품목이 있는 원료명 칩을 맨 앞에
+    const ings=[...new Set(L0.map(ingOf))].filter(Boolean).sort((a,b)=>ownS.has(b)-ownS.has(a)||a.localeCompare(b,'ko'));const multi=ings.length>1;
     const iv=multi&&ings.includes(ing[key])?ing[key]:'';
     // 칩 이름: 그 묶음의 공식 원료명이 하나뿐이면 공식 원료명 그대로, 염이 여러 가지면 공통 성분명
     const offN=new Map();for(const i of L0){const k=ingOf(i);if(!offN.has(k))offN.set(k,new Set());offN.get(k).add(partsOf(i).join('+'))}
@@ -654,8 +655,10 @@ function saltView(el,hits,pick){
   const B=new Map();
   for(const i of hits){const parts=partsOf(i);const x=pick(parts);const bk=x?baseOf(x):OTHER,sk=x||OTHER;
     if(!B.has(bk))B.set(bk,new Map());const S=B.get(bk);if(!S.has(sk))S.set(sk,{s:[],c:[]});S.get(sk)[parts.length>1?'c':'s'].push(i)}
-  const tabs=[...B.entries()].map(([k,S])=>{const salts=[...S.entries()].sort((x,y)=>x[0].localeCompare(y[0],'ko'));salts.forEach(t=>{t[1].s.sort(ORD);t[1].c.sort(ORD)});return {k,salts,n:salts.reduce((a,t)=>a+cnt(t[1]),0)}})
-    .sort((x,y)=>(x.k===OTHER)-(y.k===OTHER)||x.k.localeCompare(y.k,'ko'));
+  // 자사 품목이 있는 원료(염)를 맨 앞에(처음부터 열림), 나머지는 가나다순
+  const hasOwn=o=>o.s.some(i=>isOwn(IDX[i][4]))||o.c.some(i=>isOwn(IDX[i][4]));
+  const tabs=[...B.entries()].map(([k,S])=>{const salts=[...S.entries()].sort((x,y)=>hasOwn(y[1])-hasOwn(x[1])||x[0].localeCompare(y[0],'ko'));salts.forEach(t=>{t[1].s.sort(ORD);t[1].c.sort(ORD)});return {k,salts,n:salts.reduce((a,t)=>a+cnt(t[1]),0),own:salts.some(t=>hasOwn(t[1]))}})
+    .sort((x,y)=>(x.k===OTHER)-(y.k===OTHER)||y.own-x.own||x.k.localeCompare(y.k,'ko'));
   const sp=(a,m)=>{const o=tabs[a].salts[m][1];return K.sub(a+'_'+m+'_s','단일제',o.s)+K.sub(a+'_'+m+'_c','복합제',o.c)};
   const panel=(a,sel)=>{const t=tabs[a];sel=sel||0;
     return (t.salts.length>1?`<div class="st2">${t.salts.map((x,m)=>`<button type="button" class="sb${m===sel?' on':''}" data-a="${a}" data-m="${m}">${esc(x[0])}<span class="kc">${cnt(x[1]).toLocaleString()}</span></button>`).join('')}</div>`:(t.k!==OTHER?`<p class="kdn">원료명(식약처 등록 표기): <b>${esc(t.salts[0][0])}</b></p>`:''))+
@@ -830,7 +833,7 @@ function ingredient(b){
   show('res');
   const hits=[];for(let i=0;i<IDX.length;i++){if(partsOf(i).some(y=>baseOf(y)===b))hits.push(i)}
   if(!hits.length){$('out').innerHTML=`<p class="empty">원료 "${esc(b)}"에 해당하는 국내 허가 의약품이 없습니다.</p>`;return}
-  $('out').innerHTML=`<p class="meta">원료 <b>${esc(b)}</b> · ${hits.length.toLocaleString()}개 제품 · 원료(염)별 (가나다순) · 단일제/복합제 구분 · ${esc(META_ORDER)}</p>${PAYNOTE}<div id="sv"></div>`;
+  $('out').innerHTML=`<p class="meta">원료 <b>${esc(b)}</b> · ${hits.length.toLocaleString()}개 제품 · 원료(염)별 (${OWN_COMPANY?'자사 원료 먼저, 이후 ':''}가나다순) · 단일제/복합제 구분 · ${esc(META_ORDER)}</p>${PAYNOTE}<div id="sv"></div>`;
   saltView($('sv'),hits,parts=>parts.find(y=>baseOf(y)===b));
 }
 
