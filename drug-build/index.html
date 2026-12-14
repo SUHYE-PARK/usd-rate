@@ -402,8 +402,9 @@ document.addEventListener('click',e=>{
     document.querySelectorAll('.fvs').forEach(b=>{if(b.dataset.fn===s.dataset.fn&&b.dataset.fe===s.dataset.fe){b.classList.toggle('on',r);b.setAttribute('aria-pressed',r);b.title=r?'즐겨찾기 해제':'즐겨찾기 설정'}});favDraw();return}
   const x=e.target.closest('.fvp .fx');if(x){e.preventDefault();e.stopPropagation();favToggle(x.dataset.fn,x.dataset.fe);favDraw();return}
   if(e.target.closest('#fvAdd')){fvOpen();return}
-  if(e.target.closest('#fvX')||e.target.id==='fvM'){fvClose();return}
+  if(e.target.closest('#fvX')||(e.target.id==='fvM'&&fvDown===e.target)){fvClose();return}
   const r=e.target.closest('#fvL .fvr');if(r){const i=+r.dataset.i;favToggle(IDX[i][2],IDX[i][4]);fvClose();favDraw();return}});
+let fvDown=null;document.addEventListener('pointerdown',e=>{fvDown=e.target},true);   // 바깥을 눌렀다 바깥에서 뗀 경우에만 닫음
 function fvOpen(){$('fvM').hidden=false;document.body.style.overflow='hidden';$('fvQ').value='';fvDraw();setTimeout(()=>$('fvQ').focus(),30)}
 function fvClose(){if($('fvM').hidden)return;$('fvM').hidden=true;document.body.style.overflow=''}
 function fvDraw(){const n=norm($('fvQ').value);const L=$('fvL');
@@ -495,7 +496,8 @@ $('coOk').addEventListener('click',()=>{if(coPick)coSet(coPick)});
 $('coL').addEventListener('dblclick',e=>{const b=e.target.closest('button[data-n]');if(b)coSet(b.dataset.n)});
 $('coNone').addEventListener('click',()=>coSet(''));
 $('coX').addEventListener('click',coClose);
-$('coM').addEventListener('click',e=>{if(e.target===$('coM'))coClose()});
+let coDown=null;$('coM').addEventListener('pointerdown',e=>{coDown=e.target});   // 바깥을 눌렀다 바깥에서 뗀 경우에만 닫음 (입력칸에서 드래그해 바깥에서 놓아도 닫히지 않게)
+$('coM').addEventListener('click',e=>{const d=coDown;coDown=null;if(e.target===$('coM')&&d===$('coM'))coClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')coClose()});
 document.addEventListener('click',e=>{if(e.target.closest('[data-co]'))coOpen()});
 coShow();
