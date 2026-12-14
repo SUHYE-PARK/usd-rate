@@ -62,7 +62,7 @@ main{padding:26px 0 40px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
 h2{font:700 24px/1.2 "Red Hat Display","Noto Sans KR",sans-serif;margin:0}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button,.btn{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:0;background:var(--panel);color:var(--ink);cursor:pointer}
+.seg button,.btn{touch-action:manipulation;font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:0;background:var(--panel);color:var(--ink);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--band);color:#fff}
 .btn{border:1px solid var(--line);border-radius:8px}
 button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -136,7 +136,13 @@ footer p{margin:4px 0}
   function stale() { return Date.now() - opened > 10 * 60 * 1000; }
   document.addEventListener('visibilitychange', function () { if (!document.hidden && stale()) location.reload(); });
   window.addEventListener('pageshow', function (e) { if (e.persisted && stale()) location.reload(); });
-  setInterval(function () { if (!document.hidden && stale()) location.reload(); }, 15 * 60 * 1000);
+  /* while the page stays open, refresh only when nobody is using it (no touch, typing or scrolling for 5 minutes, nothing selected) */
+  var used = Date.now();
+  ['pointerdown', 'touchstart', 'keydown', 'scroll', 'wheel'].forEach(function (t) { window.addEventListener(t, function () { used = Date.now(); }, {passive: true, capture: true}); });
+  setInterval(function () {
+    var sel = window.getSelection && String(window.getSelection());
+    if (!document.hidden && stale() && Date.now() - used > 5 * 60 * 1000 && !sel) location.reload();
+  }, 60 * 1000);
 })();
 </script>
 </head>
@@ -222,7 +228,7 @@ const now = new Date();
 const Y = now.getFullYear();
 const years = [Y, Y - 1, Y - 2];
 const cols = ['var(--y0)', 'var(--y1)', 'var(--y2)'];
-let kind = 'send';
+let kind = 'send', chartOutside = null;
 
 if (!H) {
   $('main').innerHTML = '<p class="empty">환율 데이터를 불러오지 못했어요. 잠시 후 새로고침해 주세요.</p>';
@@ -327,6 +333,7 @@ if (!H) {
     svg.innerHTML = s;
     const cross = svg.querySelector('#cross');
     const move = ev => {
+      if (ev.touches && !ev.touches.length) return;
       const r = svg.getBoundingClientRect();
       const px = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
       const m = Math.max(1, Math.min(12, Math.round((px - pad.l) / ((W - pad.l - pad.r) / 11)) + 1));
@@ -341,9 +348,15 @@ if (!H) {
       tip.style.top = pad.t + 'px';
     };
     const hit = svg.querySelector('#hit');
+    const hide = () => { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); };
     hit.addEventListener('mousemove', move);
+    hit.addEventListener('mouseleave', hide);
+    // phones: tap or slide a finger along the chart to read values (the page still scrolls normally); tap anywhere else to close
     hit.addEventListener('touchstart', move, {passive: true});
-    hit.addEventListener('mouseleave', () => { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); });
+    hit.addEventListener('touchmove', move, {passive: true});
+    if (chartOutside) document.removeEventListener('touchstart', chartOutside);
+    chartOutside = ev => { if (!svg.contains(ev.target)) hide(); };
+    document.addEventListener('touchstart', chartOutside, {passive: true});
   }
 
   // ---- 금리 · 기사 (live.js 는 매일 자동 업데이트) ----
@@ -420,10 +433,11 @@ if (!H) {
   $('tSend').addEventListener('click', () => setKind('send'));
   $('tBase').addEventListener('click', () => setKind('base'));
 
+  let copyT;
   $('copy').addEventListener('click', () => {
     const txt = [...$('tbl').rows].map(r => [...r.cells].map(c => c.textContent.replace('진행 중', '').replace(/\s+/g, ' ').trim()).join('\t')).join('\n');
-    const done = () => { $('copy').textContent = '복사됨 ✓'; setTimeout(() => $('copy').textContent = '표 복사 (엑셀 붙여넣기용)', 1500); };
-    const old = () => { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); done(); };
+    const done = () => { $('copy').textContent = '복사됨 ✓'; clearTimeout(copyT); copyT = setTimeout(() => $('copy').textContent = '표 복사 (엑셀 붙여넣기용)', 1500); };
+    const old = () => { const t = document.createElement('textarea'); t.value = txt; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e) {} t.remove(); done(); };
     if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, old); else old();
   });
 
