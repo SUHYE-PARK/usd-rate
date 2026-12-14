@@ -65,7 +65,7 @@ html::-webkit-scrollbar-track{background:#f4f5f6}
 .hist .pk .go2{display:block;width:100%;margin-top:10px;height:42px;border:0;border-radius:21px;background:var(--brand);color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
 .hist .pk .back{border:0;background:none;color:var(--mute);font-size:12.5px;cursor:pointer;padding:0 4px;margin-bottom:2px}
 
-.hist div{display:flex;align-items:center}.hist .pk,.hist .sg,.hist .pk .lst{display:block}.hist .pk .row{display:flex}
+.hist div{display:flex;align-items:center}.hist .pk,.hist .sg,.hist .pk .lst,.hist .sg .sgl{display:block}.hist .sg:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}.hist .sg .sgl{max-height:min(330px,48vh);overflow-y:auto;overscroll-behavior:contain}.hist .pk .row{display:flex}
 .hist button.q{flex:1;text-align:left;border:0;background:none;padding:10px 20px;cursor:pointer;min-height:44px}
 .hist button.x{border:0;background:none;color:var(--mute);padding:10px 16px;cursor:pointer;min-height:44px}
 .hist button:hover,.hist button:focus-visible{background:var(--gray);outline:none}
@@ -451,8 +451,8 @@ function pickCount(box){const pk=box.querySelector('.pk');if(!pk)return;const b=
 function showHist(box,input){
   const h=store.get(HK,[]);const v=norm(input.value);
   const list=v?h.filter(x=>norm(x).includes(v)):h;
-  let sg='';if(v.length>=2&&IDX.length){const L=[...ingIdx().entries()].filter(([b])=>norm(b).includes(v)).sort((a,c)=>(norm(a[0]).startsWith(v)?0:1)-(norm(c[0]).startsWith(v)?0:1)||(c[1].s+c[1].c.length)-(a[1].s+a[1].c.length)).slice(0,8);
-    if(L.length)sg=`<div class="sg"><div class="t"><span>원료 (누르면 단일제·복합제를 고를 수 있습니다)</span></div>${L.map(([b,o])=>`<button type="button" class="sgr" data-b="${esc(b)}"><b>${esc(b)}</b><small>단일제 ${o.s} · 복합제 ${o.c.length}</small></button>`).join('')}</div>`}
+  let sg='';if(v.length>=2&&IDX.length){const L=[...ingIdx().entries()].filter(([b])=>norm(b).includes(v)).sort((a,c)=>(norm(a[0]).startsWith(v)?0:1)-(norm(c[0]).startsWith(v)?0:1)||(c[1].s+c[1].c.length)-(a[1].s+a[1].c.length)).slice(0,300);
+    if(L.length)sg=`<div class="sg"><div class="t"><span>원료 (누르면 단일제·복합제를 고를 수 있습니다)</span></div><div class="sgl">${L.map(([b,o])=>`<button type="button" class="sgr" data-b="${esc(b)}"><b>${esc(b)}</b><small>단일제 ${o.s} · 복합제 ${o.c.length}</small></button>`).join('')}</div></div>`}
   if(!list.length&&!sg){box.classList.remove('on');return}
   box.innerHTML=sg+(list.length?'<div class="t"><span>최근 검색 (이 기기에만 저장)</span><button type="button" class="all">전체 삭제</button></div>':'')+list.map(x=>`<div><button type="button" class="q">${esc(x)}</button><button type="button" class="x" aria-label="삭제">✕</button></div>`).join('');
   const al=box.querySelector('.all');if(al)al.addEventListener('mousedown',e=>{e.preventDefault();store.set(HK,[]);box.classList.remove('on')});
@@ -473,12 +473,14 @@ function wirePick(box,input){const pk=box.querySelector('.pk');box.classList.add
   pickCount(box)}
 for(const [f,q,h] of [['f1','q1','h1'],['f2','q2','h2']]){
   const inp=$(q),box=$(h);
-  inp.addEventListener('focus',()=>{if(box.classList.contains('on')&&box.querySelector('.pk'))return;showHist(box,inp)});
-  inp.addEventListener('input',()=>showHist(box,inp));
-  inp.addEventListener('blur',()=>setTimeout(()=>{if(box.contains(document.activeElement)||box.matches(':hover')&&box.querySelector('.pk'))return;box.classList.remove('on')},150));
+  inp.addEventListener('focus',()=>{delete box.dataset.keep;if(box.classList.contains('on')&&box.querySelector('.pk'))return;showHist(box,inp)});
+  inp.addEventListener('input',()=>{delete box.dataset.keep;showHist(box,inp)});
+  inp.addEventListener('blur',()=>setTimeout(()=>{if(box.dataset.keep||box.contains(document.activeElement)||box.matches(':hover')&&box.querySelector('.pk'))return;box.classList.remove('on')},150));
   document.addEventListener('pointerdown',e=>{if(!box.contains(e.target)&&e.target!==inp)box.classList.remove('on')});
   inp.addEventListener('keydown',e=>{if(e.key==='Escape')box.classList.remove('on')});
-  $(f).addEventListener('submit',e=>{e.preventDefault();box.classList.remove('on');inp.blur();go(inp.value)});
+  // 엔터·돋보기·폰 키보드 검색 버튼: 입력한 글자가 든 원료가 있으면 넘어가지 않고 검색창 아래에 원료 목록을 펼침 (원료가 없으면 바로 검색)
+  $(f).addEventListener('submit',e=>{e.preventDefault();showHist(box,inp);if(box.classList.contains('on')&&box.querySelector('.sgr')){box.dataset.keep='1';inp.blur();return}
+    delete box.dataset.keep;box.classList.remove('on');inp.blur();go(inp.value)});
 }
 
 
