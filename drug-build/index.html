@@ -331,7 +331,7 @@ chk();document.addEventListener('visibilitychange',function(){if(!document.hidde
     <input id="q1" type="search" enterkeyhint="search" placeholder="원료명, 제품명, 업체명을 검색하십시오" aria-label="검색어">
     <button class="go" type="submit" aria-label="검색" title="검색"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button>
     <div class="hist" id="h1"></div>
-  </form><p class="qhint">국내 미허가 의약품은 영문명으로 검색하십시오.<br>원료명 일부를 입력하면 아래에 원료가 뜹니다. 복합제는 같이 든 성분을 여러 개 고를 수 있습니다.</p>
+  </form><p class="qhint">국내 미허가 의약품은 영문명으로 검색하십시오.<br>원료명 일부를 입력하면 아래에 원료가 뜹니다. 복합제는 성분을 여러 개 선택하여 조합할 수 있습니다.</p>
   <p class="myco"><span class="col">자사</span> <b class="con"></b> <button type="button" class="lnk" data-co>변경</button></p>
   <section class="fav" id="fav" aria-label="즐겨찾기"></section>
   <div class="updw" id="updw"></div>
@@ -433,7 +433,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clear
 /* ---------- history (this browser only) ---------- */
 const HK='dsearch.history.v1';
 function addHist(q){q=q.trim();if(!q)return;let h=store.get(HK,[]).filter(x=>x!==q);h.unshift(q);store.set(HK,h.slice(0,10))}
-// 검색창 아래 원료 목록: 원료명 일부만 쳐도 그 글자가 들어간 원료가 뜨고, 누르면 단일제 / 같이 든 성분(여러 개) 골라 복합제
+// 검색창 아래 원료 목록: 원료명 일부만 쳐도 그 글자가 들어간 원료가 뜨고, 누르면 단일제 / 복합제는 성분을 여러 개 선택하여 조합
 let ING2=null;
 function ingIdx(){if(ING2)return ING2;ING2=new Map();
   for(let i=0;i<IDX.length;i++){if(IDX[i][7])continue;const ps=[...new Set(partsOf(i).map(baseOf))].filter(Boolean);
@@ -443,7 +443,7 @@ function pickHtml(b){const o=ingIdx().get(b);const co=new Map();for(const [i,ps]
   const ks=[...co.entries()].sort((a,c)=>c[1]-a[1]||a[0].localeCompare(c[0],'ko'));
   return `<div class="pk" data-b="${esc(b)}"><button type="button" class="back">‹ 원료 다시 고르기</button><h4>${esc(b)}</h4>
    <div class="row">${o.s?`<button type="button" class="sb" data-act="s">단일제 ${o.s.toLocaleString()}개 보기</button>`:''}</div>
-   ${ks.length?`<p class="kdn" style="margin:2px 4px 6px">복합제: 같이 든 성분을 고르십시오. 여러 개 고를 수 있습니다.</p><div class="lst">${ks.map(([x,n])=>`<label><span><input type="checkbox" value="${esc(x)}">${esc(x)}</span><small>${n.toLocaleString()}개</small></label>`).join('')}</div>
+   ${ks.length?`<p class="kdn" style="margin:2px 4px 6px">복합제는 성분을 여러 개 선택하여 조합할 수 있습니다.</p><div class="lst">${ks.map(([x,n])=>`<label><span><input type="checkbox" value="${esc(x)}">${esc(x)}</span><small>${n.toLocaleString()}개</small></label>`).join('')}</div>
    <button type="button" class="go2" data-act="c">복합제 ${o.c.length.toLocaleString()}개 보기</button>`:'<p class="kdn">이 원료가 든 국내 복합제는 없습니다.</p>'}</div>`}
 function pickCount(box){const pk=box.querySelector('.pk');if(!pk)return;const b=pk.dataset.b;const sel=[...pk.querySelectorAll('input:checked')].map(x=>x.value);
   const n=ingIdx().get(b).c.filter(([i,ps])=>sel.every(x=>ps.includes(x))).length;pk.querySelectorAll('label').forEach(l=>{const c=l.querySelector('input');if(c.checked){l.style.display='';return}const k=ingIdx().get(b).c.filter(([i,ps])=>ps.includes(c.value)&&sel.every(x=>ps.includes(x))).length;l.style.display=k?'':'none';l.querySelector('small').textContent=k.toLocaleString()+'개'});
