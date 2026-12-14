@@ -85,9 +85,12 @@ html::-webkit-scrollbar-track{background:#f4f5f6}
 .mfn{font-weight:600;color:var(--ink);overflow-wrap:anywhere}.mfa{font-size:12px;color:var(--mute);margin-top:2px;line-height:1.4;overflow-wrap:anywhere}
 ul.hl2{list-style:none;margin:0;padding:0}ul.hl2 li{display:flex;flex-wrap:wrap;gap:2px 10px;padding:3px 0;line-height:1.45}ul.hl2 li+li{border-top:1px dashed var(--line)}
 ul.hl2 b{font-weight:500}ul.hl2 .hy{font-size:12.5px;color:var(--brand);background:#eef2f8;border-radius:6px;padding:0 6px}ul.hl2 .dd{color:var(--mute);font-size:13px}
+/* DMF 홀더 · 번호 · 등록일: 넓은 화면에서는 제목 줄과 같은 칸에 맞춰 세로로 줄을 맞춤 */
+.hlh{display:flex;gap:2px 10px;flex-wrap:wrap}ul.hl2 .hn{display:inline-flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
+@media(min-width:641px){ul.hl2 li,.hlh{display:grid;grid-template-columns:minmax(0,1fr) 176px 84px;column-gap:12px;align-items:baseline}ul.hl2 .no,ul.hl2 .dd{white-space:nowrap}table.dmfr ul.hl2 li,table.dmfr .hlh{grid-template-columns:minmax(0,1fr) 150px 78px;column-gap:10px}}
 table.dt.kdm td.mf{white-space:normal;max-width:none;min-width:200px;width:40%}table.dt.kdm td.cty{white-space:nowrap}table.dt.kdm td:last-child{min-width:240px}
 @media(max-width:640px){table.dt.kdm thead{display:none}table.dt.kdm,table.dt.kdm tbody{display:block;width:100%}table.dt.kdm tr{display:block;padding:10px 6px;border-bottom:1px solid var(--line)}table.dt.kdm td{display:block;border:0;padding:2px 4px;min-width:0!important;width:auto!important;white-space:normal}table.dt.kdm td.cty{font-size:13px;color:var(--mute)}table.dt.kdm td.cty::before{content:"국가 · "}table.dt.kdm td:last-child{margin-top:4px}}
-table.res.dmfr th:nth-child(1){width:34%!important}table.res.dmfr th:nth-child(2){width:18%!important}table.res.dmfr th:nth-child(3){width:10%!important}table.res.dmfr th:nth-child(4){width:38%!important}
+table.res.dmfr th:nth-child(1){width:28%!important}table.res.dmfr th:nth-child(2){width:17%!important}table.res.dmfr th:nth-child(3){width:8%!important}table.res.dmfr th:nth-child(4){width:47%!important}
 
 .myco{text-align:center;font-size:14px;color:var(--mute);margin:10px 0 0}.myco b{color:var(--ink)}
 .col[hidden]{display:none!important}
@@ -674,7 +677,7 @@ function mergeMf(L,get){
     else{const k=b===no?'B'+no:'S'+no;if(!m.has(k))m.set(k,{o:d,n:0});else m.get(k).o=d}}
   const R=[...m.values()].map(({o,n})=>({mf:o.mf,addr:o.addr,cty:o.cty,ingr:o.ingr,gid:o.gid,h:[{entp:o.entp,no:o.no,date:o.date,n}],last:o.date||''}));
   return R.sort((a,b)=>String(b.last).localeCompare(String(a.last)))}
-const holders=r=>`<ul class="hl2">${r.h.map(h=>`<li><b>${esc(h.entp)}</b>${h.n?`<span class="hy">허여 ${h.n}곳</span>`:''}<span>${tag(h.no,DMFURL(h.no))}</span><span class="dd">${esc(String(h.date).replace(/-/g,'.'))}</span></li>`).join('')}</ul>`;
+const holders=r=>`<ul class="hl2">${r.h.map(h=>`<li><span class="hn"><b>${esc(h.entp)}</b>${h.n?`<span class="hy">허여 ${h.n}곳</span>`:''}</span><span class="no">${tag(h.no,DMFURL(h.no))}</span><span class="dd">${esc(String(h.date).replace(/-/g,'.'))}</span></li>`).join('')}</ul>`;
 const mfCell=r=>`<div class="mfn">${esc(r.mf)}</div>${r.addr?`<div class="mfa">${esc(r.addr)}</div>`:''}`;
 let DMFR=null,DMFK=null,dmfP=null;
 function loadDmf(){if(!dmfP)dmfP=fetch('data/dmf.json?v='+encodeURIComponent(META.built||'')).then(r=>r.json()).then(d=>{DMFR=d;DMFK=d.map(r=>[norm(String(r[2]||'').replace(/\[[^\]]*\]/g,' ')),norm(r[4])])}).catch(()=>{dmfP=null});return dmfP}
@@ -783,7 +786,7 @@ function results(q){
   const K=mkSub();
   const ingTable=()=>`<p class="kdn">원료명${isEn?'(영문명 포함)':''}에 "${esc(q)}"이(가) 들어간 성분입니다. 누르면 제품 목록으로 이동합니다.</p><div class="rbox"><table class="res ing"><thead><tr><th>원료명 (성분)</th><th>식약처 등록 원료명</th><th>제품 수</th></tr></thead><tbody>${ings.map(([b,o])=>`<tr><td><a href="#i-${encodeHash(b)}">${esc(b)}</a></td><td>${[...o.forms].sort((x,y)=>x.localeCompare(y,'ko')).map(esc).join('<br>')}</td><td class="dd">단일제 ${o.s.size.toLocaleString()} · 복합제 ${o.c.size.toLocaleString()}</td></tr>`).join('')}</tbody></table></div>`;
   const dmfTable=(L,title,note)=>{if(!L.length)return '';const R=mergeMf(L,i=>{const r=DMFR[i];return {gid:r[0],ingr:r[1],ingrKey:r[1],mf:r[2],cty:r[3],entp:r[4],date:r[5],no:r[6],addr:r[7]}});
-    return `<h3 class="rsub">${title} <span class="kc">원 등록 ${R.length.toLocaleString()}건${L.length>R.length?` (허여 포함 ${L.length.toLocaleString()}건)`:''}</span></h3><p class="kdn">${note}</p><div class="rbox"><table class="res dmfr"><thead><tr><th>제조처 (제조소 주소)</th><th>원료명</th><th>국가</th><th>DMF 홀더 · DMF 번호 · 등록일</th></tr></thead><tbody>${R.map(r=>`<tr><td>${mfCell(r)}</td><td>${r.gid?`<a href="${pH(esc(r.gid),-1)}">${esc(r.ingr)}</a>`:esc(r.ingr)}</td><td>${esc(r.cty)}</td><td>${holders(r)}</td></tr>`).join('')}</tbody></table></div>`};
+    return `<h3 class="rsub">${title} <span class="kc">원 등록 ${R.length.toLocaleString()}건${L.length>R.length?` (허여 포함 ${L.length.toLocaleString()}건)`:''}</span></h3><p class="kdn">${note}</p><div class="rbox"><table class="res dmfr"><thead><tr><th>제조처 (제조소 주소)</th><th>원료명</th><th>국가</th><th><div class="hlh"><span>DMF 홀더</span><span>DMF 번호</span><span>등록일</span></div></th></tr></thead><tbody>${R.map(r=>`<tr><td>${mfCell(r)}</td><td>${r.gid?`<a href="${pH(esc(r.gid),-1)}">${esc(r.ingr)}</a>`:esc(r.ingr)}</td><td>${esc(r.cty)}</td><td>${holders(r)}</td></tr>`).join('')}</tbody></table></div>`};
   const mkBody=()=>(byEntp.length?`<h3 class="rsub">완제 허가사 <span class="kc">${byEntp.length.toLocaleString()}개</span></h3><p class="kdn">완제 허가사명${isEn?'(영문명 포함)':''}에 "${esc(q)}"이(가) 들어간 제품입니다.</p>`+K.sub('entp','',byEntp):'')+
     dmfTable(dmfM,'원료 제조처 <span class="subn">(KDMF 등록 기준)</span>',`식약처 원료의약품등록(KDMF)의 제조처명에 "${esc(q)}"이(가) 들어간 원료입니다. 원료명을 누르면 그 성분 페이지로 이동합니다.`);
   const body=c=>c==='name'?`<p class="kdn">완제품명 또는 원료명${isEn?'(영문명 포함)':''}에 "${esc(q)}"이(가) 들어간 제품입니다.</p>`+nameBlocks():c==='mk'?mkBody():ingTable();
@@ -986,7 +989,7 @@ async function detail(gid,fi,q,seq){
    tabs.forEach(t=>{t[2]=mergeMf(t[1],d=>d)});
    return `<section class="kd">${head}`+(D.length?
    `<div class="kdt" role="tablist">${tabs.map((t,n)=>`<button type="button" role="tab" class="kdb${n?'':' on'}" data-n="${n}" title="${esc(t[0])}" aria-selected="${!n}">${esc(lab(t[0]))}<span class="kc">${t[2].length}</span></button>`).join('')}</div>
-    <div class="kdc">${tabs.map((t,n)=>`<div class="kdp${n?'':' on'}" data-n="${n}"${n?' hidden':''}><p class="kdn">원료명(식약처 등록 표기): <b>${esc(t[0])}</b></p><div class="kds"><table class="dt kdm"><thead><tr><th>제조처 (제조소 주소)</th><th>국가</th><th>DMF 홀더 · DMF 번호 · 등록일</th></tr></thead><tbody>${t[2].map(r=>`<tr><td class="mf">${mfCell(r)}</td><td class="cty">${esc(r.cty)}</td><td>${holders(r)}</td></tr>`).join('')}</tbody></table></div></div>`).join('')}</div>`
+    <div class="kdc">${tabs.map((t,n)=>`<div class="kdp${n?'':' on'}" data-n="${n}"${n?' hidden':''}><p class="kdn">원료명(식약처 등록 표기): <b>${esc(t[0])}</b></p><div class="kds"><table class="dt kdm"><thead><tr><th>제조처 (제조소 주소)</th><th>국가</th><th><div class="hlh"><span>DMF 홀더</span><span>DMF 번호</span><span>등록일</span></div></th></tr></thead><tbody>${t[2].map(r=>`<tr><td class="mf">${mfCell(r)}</td><td class="cty">${esc(r.cty)}</td><td>${holders(r)}</td></tr>`).join('')}</tbody></table></div></div>`).join('')}</div>`
    :'<p class="note">이 성분의 국내 DMF 등록 원료가 없습니다.</p>')+`</section>`};
   const cnt=D=>{const n=mergeMf(D,d=>d).length;return `원 등록 ${n}건${D.length>n?` (허여 포함 전체 ${D.length}건)`:''}`};
   if(g.combo&&Array.isArray(g.dmfc)&&g.dmfc.length&&g.dmfc.some(c=>!c.dmf)){   // 성분별 KDMF: 같은 조각 파일의 _kd에서, 없으면 dmf.json에서
@@ -1089,6 +1092,7 @@ foot();load();
     all.add(el);upd(el)}
   // about 3 rows visible (plus a peek of the 4th), the rest behind the scrollbar
   function fit3(el){if(el.classList.contains('colist')||!el.offsetParent)return;const R=[...el.querySelectorAll('tbody>tr')].filter(r=>r.offsetHeight>0);
+    if(el.matches('.exp .all')&&window.innerWidth>640){el.style.maxHeight=Math.round(Math.max(320,window.innerHeight*0.62))+'px';return}   // 특허 만료 임박 전체 보기: 노트북·데스크톱에서는 화면 높이에 맞춰 세로로 길게
     const N=+el.dataset.rows||3;if(R.length<=N){el.style.maxHeight='';return}
     const top=el.getBoundingClientRect().top-el.scrollTop,b3=R[N-1].getBoundingClientRect().bottom-top,pk=Math.min(R[N].offsetHeight*0.45,28);
     el.style.maxHeight=Math.ceil(Math.min(b3+pk+2,Math.max(220,window.innerHeight*0.78)))+'px'}   // 화면의 78%를 넘지 않게: 상자 밖을 밀어 페이지도 움직일 수 있도록

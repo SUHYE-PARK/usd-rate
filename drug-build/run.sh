@@ -34,7 +34,15 @@ if subprocess.run(['git', '-C', R, 'fetch', '-q', '--depth', '1', 'origin', 'dru
 show = lambda f: subprocess.run(['git', '-C', R, 'show', 'FETCH_HEAD:' + f], capture_output=True, check=True).stdout
 last = json.loads(show('ob_status.json'))['last_ok']
 def key(t): return t.replace('.', '').replace(':', '').replace(' ', '')
-if ob.get('last_ok') and key(last) <= key(ob['last_ok']): print('Orange Book copy is not newer'); sys.exit(0)
+if ob.get('last_ok') and key(last) <= key(ob['last_ok']):
+    # the copy is the one already in use: it is still the latest official FDA download, so do not show a failure while it is recent (3 days)
+    import datetime
+    age = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) + datetime.timedelta(hours=9) - datetime.datetime.strptime(ob['last_ok'], '%Y.%m.%d %H:%M')
+    if age <= datetime.timedelta(days=3):
+        st['ob'] = dict(ob, ok=True); json.dump(st, open(f'{W}/status.json', 'w'), ensure_ascii=False, indent=1)
+        print('Orange Book copy of', ob['last_ok'], 'still current')
+    else: print('Orange Book copy is not newer')
+    sys.exit(0)
 os.makedirs(f'{W}/raw/ob', exist_ok=True)
 for f in ('products.txt', 'patent.txt', 'exclusivity.txt'): open(f'{W}/raw/ob/{f}', 'wb').write(show(f))
 st['ob'] = {'label': 'FDA Orange Book', 'ok': True, 'last_ok': last, 'rows': sum(1 for _ in open(f'{W}/raw/ob/products.txt', 'rb'))}
