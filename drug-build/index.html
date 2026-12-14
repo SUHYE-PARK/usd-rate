@@ -602,7 +602,16 @@ const baseOf=x=>{let t=String(x).replace(/\(.*?\)|\[.*?\]/g,'').replace(/\s/g,''
   for(const p of PRE)if(t.startsWith(p)&&t.length>p.length+1){t=t.slice(p.length);break}
   for(let k=0;k<6;k++){let ch=false;for(const r of SUF){const u=t.replace(r,'');if(u!==t&&u.length>1){t=u;ch=true}}if(!ch)break}
   return t};
-const partsOf=i=>String(IDX[i][3]).split('+').map(x=>x.trim()).filter(Boolean);
+// 원료명 표기 합치기 (사용자 확인): 띄어쓰기만 다른 이름, '장용과립'과 '장용성과립'은 같은 원료로 보고 더 많은 제품에 쓰인 표기 하나로 보여 줌.
+// 염·수화물 등 글자가 다른 이름은 합치지 않음. 자료가 바뀌어도 매번 새로 계산하므로 업데이트 때도 그대로 적용됨.
+let CAN=null,CANI=null;
+const canKey=x=>String(x).replace(/\s+/g,'').replace(/장용성과립/g,'장용과립');
+function canon(){if(CAN&&CANI===IDX)return CAN;const cnt=new Map();
+  for(let i=0;i<IDX.length;i++){if(IDX[i][7])continue;for(let x of String(IDX[i][3]).split('+')){x=x.trim();if(x)cnt.set(x,(cnt.get(x)||0)+1)}}
+  const best=new Map();for(const [x,c] of cnt){const k=canKey(x),o=best.get(k);const sp=(x.match(/\s/g)||[]).length;if(!o||c>o.c||(c===o.c&&(sp<o.sp||(sp===o.sp&&x.includes('장용성')&&!o.x.includes('장용성')))))best.set(k,{x,c,sp})}
+  CAN=new Map();for(let i=0;i<IDX.length;i++)for(let x of String(IDX[i][3]).split('+')){x=x.trim();const o=best.get(canKey(x));if(x&&o&&o.x!==x)CAN.set(x,o.x)}
+  CANI=IDX;return CAN}
+const partsOf=i=>{const C=canon();return String(IDX[i][3]).split('+').map(x=>x.trim()).filter(Boolean).map(x=>C.get(x)||x)};
 // 원료는 식약처 공식 원료명 그대로 구분 (염·수화물이 다르면 다른 원료). 띄어쓰기만 무시
 const OFN=x=>String(x||'').replace(/\s+/g,'');
 const rowOf=i=>{const r=IDX[i];return prow({h:pH(r[0],r[1]),name:r[2],type:r[5],cancel:r[7],entp:r[4],st:r[9],ingr:r[3],date:r[6],pay:r[10]})};
@@ -618,7 +627,7 @@ function mkSub(){const lim={},flt={},ing={};
     const ings=[...new Set(L0.map(ingOf))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'ko'));const multi=ings.length>1;
     const iv=multi&&ings.includes(ing[key])?ing[key]:'';
     // 칩 이름: 그 묶음의 공식 원료명이 하나뿐이면 공식 원료명 그대로, 염이 여러 가지면 공통 성분명
-    const offN=new Map();for(const i of L0){const k=ingOf(i);if(!offN.has(k))offN.set(k,new Set());offN.get(k).add(String(IDX[i][3]||'').trim())}
+    const offN=new Map();for(const i of L0){const k=ingOf(i);if(!offN.has(k))offN.set(k,new Set());offN.get(k).add(partsOf(i).join('+'))}
     const labI=v=>{const o=offN.get(v);return o&&o.size===1?[...o][0]:v};
     const L1=iv?L0.filter(i=>ingOf(i)===iv):L0;
     const all=(!multi||iv)?[...new Set(L1.flatMap(stOf))].sort(cmpNum):[];const fv=all.includes(flt[key])?flt[key]:'';
