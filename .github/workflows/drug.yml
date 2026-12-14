@@ -11,7 +11,8 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['drug-build/**', '.github/workflows/drug.yml']
+    # a page-only change goes live through update.yml within minutes; it does not need a new data download
+    paths: ['drug-build/**', '!drug-build/index.html', '.github/workflows/drug.yml']
 
 permissions:
   contents: write
