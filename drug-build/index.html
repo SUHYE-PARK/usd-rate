@@ -317,7 +317,7 @@ chk();document.addEventListener('visibilitychange',function(){if(!document.hidde
     <input id="q1" type="search" enterkeyhint="search" placeholder="원료명, 제품명, 업체명을 검색하십시오" aria-label="검색어">
     <button class="go" type="submit" aria-label="검색" title="검색"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button>
     <div class="hist" id="h1"></div>
-  </form><p class="qhint">국내 미허가 의약품은 영문명으로 검색하십시오.</p>
+  </form><p class="qhint">국내 미허가 의약품은 영문명으로 검색하십시오.<br>복합제는 성분 하나를 검색한 뒤 복합제 조합에서 성분을 누르십시오.</p>
   <p class="myco"><span class="col">자사</span> <b class="con"></b> <button type="button" class="lnk" data-co>변경</button></p>
   <section class="fav" id="fav" aria-label="즐겨찾기"></section>
   <div class="updw" id="updw"></div>
@@ -665,6 +665,10 @@ function results(q){
   const n=norm(q);
   if(!DMFR){const h0=location.hash;loadDmf().then(()=>{if(DMFR&&location.hash===h0)route()})}
   const hits=[];for(let i=0;i<IDX.length;i++)if(KEYS[i].includes(n))hits.push(i);
+  // 복합제 검색: 성분을 띄어쓰기·+·쉼표로 나눠 쓰면 그 성분을 모두 포함한 제품 (예: 암로디핀 발사르탄)
+  {const toks=[...new Set(String(q).split(/[\s+,，、&]+/).map(norm).filter(t=>t.length>=2))];
+   if(toks.length>=2){const ingN=i=>norm(IDX[i][3])+'|'+norm(IDX[i][8]);const all=[];for(let i=0;i<IDX.length;i++){const t=ingN(i);if(toks.every(x=>t.includes(x)))all.push(i)}
+    if(all.length&&all.length>hits.length){comboSearch(q,toks,all);return}}}
   // 영어 검색: 영문 성분명에 검색어가 들어간 국문 성분(예: amlo → 암로디핀, 에스암로디핀)
   const isEn=/[a-z]/.test(n),KOM=new Set(),KOX=new Set();if(isEn&&n){for(const [b,S] of enb())for(const e of S){if(e.includes(n))KOM.add(b);if(e===n)KOX.add(b)}}
   const pHit=p=>norm(p).includes(n)||KOM.has(baseOf(p));const kEx=k=>!k.includes('+')&&(norm(baseOf(k))===n||KOX.has(baseOf(k)));
@@ -710,7 +714,7 @@ function results(q){
   const ings=[...ING.entries()].sort((x,y)=>x[0].localeCompare(y[0],'ko'));
   const head=`<p class="meta">"${esc(q)}" 검색 결과 ${hits.length.toLocaleString()}개 제품${dmfN?` · KDMF 원료 ${dmfN.toLocaleString()}건`:''} · ${esc(META_ORDER)}</p>${PAYNOTE}`;
   if(!byNameOnly.length&&!byEntp.length&&!dmfM.length&&!dmfH.length){   // only ingredient names matched: ingredient → salt → 단일제/복합제
-    $('out').innerHTML=head+'<div id="sv"></div>';saltView($('sv'),hits,parts=>parts.find(pHit)||(parts.length===1?parts[0]:null));return}
+    $('out').innerHTML=head+coChips(q,[n],hits.filter(i=>partsOf(i).some(pHit)))+'<div id="sv"></div>';saltView($('sv'),hits,parts=>parts.find(pHit)||(parts.length===1?parts[0]:null));return}
   // 자사 제품이 검색에 걸리면(원료명·완제품명·업체명 어느 쪽이든) 탭 위에 먼저 보여 줌
   let ownHits=OWN_COMPANY?hits.filter(i=>isOwn(IDX[i][4])).sort(ORDN):[];if(ownHits.every(i=>norm(IDX[i][4]).includes(n)||norm(IDX[i][12]).includes(n)))ownHits=[];   // 회사명으로 찾은 경우는 업체명 탭과 같으므로 생략
   const ownBox=(()=>{if(!ownHits.length)return '';const m=grp(ownHits);const ks=[...m.keys()].sort(kOrd);
@@ -729,11 +733,28 @@ function results(q){
   const mkBody=()=>(byEntp.length?`<h3 class="rsub">완제 허가사 <span class="kc">${byEntp.length.toLocaleString()}개</span></h3><p class="kdn">완제 허가사명${isEn?'(영문명 포함)':''}에 "${esc(q)}"이(가) 들어간 제품입니다.</p>`+K.sub('entp','',byEntp):'')+
     dmfTable(dmfM,'원료 제조처 <span class="subn">(KDMF 등록 기준)</span>',`식약처 원료의약품등록(KDMF)의 제조처명에 "${esc(q)}"이(가) 들어간 원료입니다. 원료명을 누르면 그 성분 페이지로 이동합니다.`);
   const body=c=>c==='name'?`<p class="kdn">완제품명 또는 원료명${isEn?'(영문명 포함)':''}에 "${esc(q)}"이(가) 들어간 제품입니다.</p>`+nameBlocks():c==='mk'?mkBody():ingTable();
-  $('out').innerHTML=head+ownBox+`<section class="kd rk cat"><div class="kdt" role="tablist">${cats.map((c,k)=>`<button type="button" role="tab" class="kdb${k?'':' on'}" data-n="${k}" aria-selected="${!k}">${c.lab}<span class="kc">${c.n}</span></button>`).join('')}</div>
+  const coB=ings.length?coChips(q,[n],hits.filter(i=>partsOf(i).some(pHit))):'';
+  $('out').innerHTML=head+coB+ownBox+`<section class="kd rk cat"><div class="kdt" role="tablist">${cats.map((c,k)=>`<button type="button" role="tab" class="kdb${k?'':' on'}" data-n="${k}" aria-selected="${!k}">${c.lab}<span class="kc">${c.n}</span></button>`).join('')}</div>
    <div class="kdc">${cats.map((c,k)=>`<div class="kdp${k?'':' on'}" data-n="${k}" data-c="${c.k}"${k?' hidden':''}>${body(c.k)}</div>`).join('')}</div></section>`;
   const sec=$('out').querySelector('.cat');
   sec.addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('nb'))return;const j=+d.dataset.j;if(d.open){NB_OPEN.s.add(j);const b=d.querySelector('.nbb');if(b&&!b.innerHTML&&NBK[j])b.innerHTML=nbBody(NBK[j][0],j,NBK[j][1],NBK[j][2])}else NB_OPEN.s.delete(j)},true);
   sec.addEventListener('click',e=>{const k=K.click(e);if(k){const c=k==='entp'?'mk':k.split('_')[0];sec.querySelector(`.kdp[data-c="${c}"]`).innerHTML=body(c)}});
+}
+// 복합제 조합 칩: 검색 결과 복합제에 함께 들어 있는 다른 성분. 여러 개를 눌러 고를 수 있고(모두 든 제품만), 다시 누르면 해제
+function coChips(q,toks,L,sel){sel=sel||[];const c=new Map();
+  for(const i of L){const ps=partsOf(i);if(ps.length<2)continue;const seen=new Set();
+    for(const x of ps){const b=baseOf(x);if(!b||seen.has(b)||toks.some(t=>norm(x).includes(t)||norm(b).includes(t)))continue;seen.add(b);c.set(b,(c.get(b)||0)+1)}}
+  if(!c.size&&!sel.length)return '';const ks=[...c.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ko'));
+  const base=String(q).split(/[\s+,，、&]+/).filter(Boolean);const keep=base.filter(t=>!sel.includes(t));
+  return `<p class="kdn cohint">복합제 조합에서 성분을 누르면 그 성분까지 모두 든 완제품만 보입니다. 여러 개를 눌러 삼중·사중 복합제도 찾을 수 있고, 다시 누르면 해제됩니다.</p><div class="fpl co" role="group" aria-label="복합제 조합"><span class="fpt">복합제 조합</span>${sel.map(t=>`<button type="button" class="fp on" data-setq="${esc(base.filter(x=>x!==t).join(' '))}" aria-pressed="true">${esc(t)} ✕</button>`).join('')}${ks.map(([b,n])=>`<button type="button" class="fp" data-setq="${esc(base.concat(b).join(' '))}" aria-pressed="false">${esc(b)} <span class="kc">${n}</span></button>`).join('')}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-setq]');if(b){e.preventDefault();go(b.dataset.setq)}});
+function comboSearch(q,toks,L){
+  const K=mkSub();L=L.slice().sort(ORDN);
+  const head=`<p class="meta">성분 <b>${String(q).split(/[\s+,，、&]+/).filter(Boolean).map(esc).join(' + ')}</b> 모두 포함 · ${L.length.toLocaleString()}개 제품 · ${esc(META_ORDER)}</p>${PAYNOTE}`;
+  const body=()=>`<p class="kdn">입력한 성분이 모두 들어간 국내 허가 제품입니다. 원료 칩에서 정확한 성분 조합(식약처 공식 원료명)을 고를 수 있습니다.</p>`+K.sub('combo','',L);
+  $('out').innerHTML=head+coChips(q,toks,L,String(q).split(/[\s+,，、&]+/).filter(Boolean).slice(1))+`<section class="kd rk cat"><div class="kdc"><div class="kdp on" data-c="combo">${body()}</div></div></section>`;
+  const sec=$('out').querySelector('.cat');
+  sec.addEventListener('click',e=>{if(K.click(e))sec.querySelector('.kdp').innerHTML=body()});
 }
 // one ingredient (from the 원료명 list): all its salt forms, 단일제 / 복합제
 function ingredient(b){
