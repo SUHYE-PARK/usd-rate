@@ -53,7 +53,19 @@ html::-webkit-scrollbar-track{background:#f4f5f6}
 .sbox input::-webkit-search-cancel-button{display:none}
 .hist{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.14);z-index:20;padding:6px 0;display:none}
 .hist.on{display:block}
-.hist div{display:flex;align-items:center}
+.hist .sg{padding:2px 0 6px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.hist .sgr{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;border:0;background:none;text-align:left;padding:10px 20px;min-height:44px;cursor:pointer;font:inherit}
+.hist .sgr b{font-weight:600;color:var(--brand)}.hist .sgr small{color:var(--mute);font-size:12.5px;white-space:nowrap}
+.hist .pk{padding:4px 16px 10px}.hist .pk h4{margin:4px 4px 8px;font-size:16px;color:var(--brand)}
+.hist .pk .row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.hist .pk .sb{border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:18px;padding:7px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.hist .pk .lst{max-height:220px;overflow-y:auto;border:1px solid var(--line);border-radius:10px}
+.hist .pk label{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14.5px;cursor:pointer}
+.hist .pk label:last-child{border-bottom:0}.sbox .hist .pk label input{display:inline-block;width:18px;height:18px;padding:0;margin:0 10px 0 0;border:0;border-radius:0;box-shadow:none;background:none;-webkit-appearance:auto;appearance:auto;vertical-align:-3px;accent-color:#2F4A7A}.hist .pk label span{display:flex;align-items:center}.hist .pk label small{color:var(--brand)}
+.hist .pk .go2{display:block;width:100%;margin-top:10px;height:42px;border:0;border-radius:21px;background:var(--brand);color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.hist .pk .back{border:0;background:none;color:var(--mute);font-size:12.5px;cursor:pointer;padding:0 4px;margin-bottom:2px}
+
+.hist div{display:flex;align-items:center}.hist .pk,.hist .sg,.hist .pk .lst{display:block}.hist .pk .row{display:flex}
 .hist button.q{flex:1;text-align:left;border:0;background:none;padding:10px 20px;cursor:pointer;min-height:44px}
 .hist button.x{border:0;background:none;color:var(--mute);padding:10px 16px;cursor:pointer;min-height:44px}
 .hist button:hover,.hist button:focus-visible{background:var(--gray);outline:none}
@@ -317,7 +329,7 @@ chk();document.addEventListener('visibilitychange',function(){if(!document.hidde
     <input id="q1" type="search" enterkeyhint="search" placeholder="원료명, 제품명, 업체명을 검색하십시오" aria-label="검색어">
     <button class="go" type="submit" aria-label="검색" title="검색"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button>
     <div class="hist" id="h1"></div>
-  </form><p class="qhint">국내 미허가 의약품은 영문명으로 검색하십시오.<br>복합제는 성분 하나를 검색한 뒤 복합제 조합에서 성분을 누르십시오.</p>
+  </form><p class="qhint">국내 미허가 의약품은 영문명으로 검색하십시오.<br>원료명 일부를 입력하면 아래에 원료가 뜹니다. 복합제는 같이 든 성분을 여러 개 고를 수 있습니다.</p>
   <p class="myco"><span class="col">자사</span> <b class="con"></b> <button type="button" class="lnk" data-co>변경</button></p>
   <section class="fav" id="fav" aria-label="즐겨찾기"></section>
   <div class="updw" id="updw"></div>
@@ -419,23 +431,50 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clear
 /* ---------- history (this browser only) ---------- */
 const HK='dsearch.history.v1';
 function addHist(q){q=q.trim();if(!q)return;let h=store.get(HK,[]).filter(x=>x!==q);h.unshift(q);store.set(HK,h.slice(0,10))}
+// 검색창 아래 원료 목록: 원료명 일부만 쳐도 그 글자가 들어간 원료가 뜨고, 누르면 단일제 / 같이 든 성분(여러 개) 골라 복합제
+let ING2=null;
+function ingIdx(){if(ING2)return ING2;ING2=new Map();
+  for(let i=0;i<IDX.length;i++){if(IDX[i][7])continue;const ps=[...new Set(partsOf(i).map(baseOf))].filter(Boolean);
+    for(const b of ps){if(!ING2.has(b))ING2.set(b,{s:0,sl:[],c:[]});const o=ING2.get(b);if(ps.length>1)o.c.push([i,ps]);else{o.s++;o.sl.push(i)}}}
+  return ING2}
+function pickHtml(b){const o=ingIdx().get(b);const co=new Map();for(const [i,ps] of o.c)for(const x of ps)if(x!==b)co.set(x,(co.get(x)||0)+1);
+  const ks=[...co.entries()].sort((a,c)=>c[1]-a[1]||a[0].localeCompare(c[0],'ko'));
+  return `<div class="pk" data-b="${esc(b)}"><button type="button" class="back">‹ 원료 다시 고르기</button><h4>${esc(b)}</h4>
+   <div class="row">${o.s?`<button type="button" class="sb" data-act="s">단일제 ${o.s.toLocaleString()}개 보기</button>`:''}</div>
+   ${ks.length?`<p class="kdn" style="margin:2px 4px 6px">복합제: 같이 든 성분을 고르십시오. 여러 개 고를 수 있습니다.</p><div class="lst">${ks.map(([x,n])=>`<label><span><input type="checkbox" value="${esc(x)}">${esc(x)}</span><small>${n.toLocaleString()}개</small></label>`).join('')}</div>
+   <button type="button" class="go2" data-act="c">복합제 ${o.c.length.toLocaleString()}개 보기</button>`:'<p class="kdn">이 원료가 든 국내 복합제는 없습니다.</p>'}</div>`}
+function pickCount(box){const pk=box.querySelector('.pk');if(!pk)return;const b=pk.dataset.b;const sel=[...pk.querySelectorAll('input:checked')].map(x=>x.value);
+  const n=ingIdx().get(b).c.filter(([i,ps])=>sel.every(x=>ps.includes(x))).length;pk.querySelectorAll('label').forEach(l=>{const c=l.querySelector('input');if(c.checked){l.style.display='';return}const k=ingIdx().get(b).c.filter(([i,ps])=>ps.includes(c.value)&&sel.every(x=>ps.includes(x))).length;l.style.display=k?'':'none';l.querySelector('small').textContent=k.toLocaleString()+'개'});
+  const g=pk.querySelector('.go2');if(g)g.textContent=sel.length?`선택한 조합 ${n.toLocaleString()}개 보기`:`복합제 ${n.toLocaleString()}개 보기`}
 function showHist(box,input){
   const h=store.get(HK,[]);const v=norm(input.value);
   const list=v?h.filter(x=>norm(x).includes(v)):h;
-  if(!list.length){box.classList.remove('on');return}
-  box.innerHTML='<div class="t"><span>최근 검색 (이 기기에만 저장)</span><button type="button" class="all">전체 삭제</button></div>'+list.map(x=>`<div><button type="button" class="q">${esc(x)}</button><button type="button" class="x" aria-label="삭제">✕</button></div>`).join('');
-  box.querySelector('.all').addEventListener('mousedown',e=>{e.preventDefault();store.set(HK,[]);box.classList.remove('on')});
-  box.querySelectorAll('div:not(.t)').forEach((d,i)=>{
+  let sg='';if(v.length>=2&&IDX.length){const L=[...ingIdx().entries()].filter(([b])=>norm(b).includes(v)).sort((a,c)=>(norm(a[0]).startsWith(v)?0:1)-(norm(c[0]).startsWith(v)?0:1)||(c[1].s+c[1].c.length)-(a[1].s+a[1].c.length)).slice(0,8);
+    if(L.length)sg=`<div class="sg"><div class="t"><span>원료 (누르면 단일제·복합제를 고를 수 있습니다)</span></div>${L.map(([b,o])=>`<button type="button" class="sgr" data-b="${esc(b)}"><b>${esc(b)}</b><small>단일제 ${o.s} · 복합제 ${o.c.length}</small></button>`).join('')}</div>`}
+  if(!list.length&&!sg){box.classList.remove('on');return}
+  box.innerHTML=sg+(list.length?'<div class="t"><span>최근 검색 (이 기기에만 저장)</span><button type="button" class="all">전체 삭제</button></div>':'')+list.map(x=>`<div><button type="button" class="q">${esc(x)}</button><button type="button" class="x" aria-label="삭제">✕</button></div>`).join('');
+  const al=box.querySelector('.all');if(al)al.addEventListener('mousedown',e=>{e.preventDefault();store.set(HK,[]);box.classList.remove('on')});
+  box.querySelectorAll('.sgr').forEach(r=>r.addEventListener('mousedown',e=>{e.preventDefault();box.innerHTML=pickHtml(r.dataset.b);wirePick(box,input)}));
+  box.querySelectorAll(':scope>div:not(.t):not(.sg)').forEach((d,i)=>{
     d.querySelector('.q').addEventListener('mousedown',e=>{e.preventDefault();input.value=list[i];box.classList.remove('on');input.focus();try{input.setSelectionRange(input.value.length,input.value.length)}catch(_){}});   // 기록을 누르면 검색창에 채우기만, 검색은 엔터·돋보기로
     d.querySelector('.x').addEventListener('mousedown',e=>{e.preventDefault();store.set(HK,store.get(HK,[]).filter(x=>x!==list[i]));showHist(box,input)});
   });
   box.classList.add('on');
 }
+function wirePick(box,input){const pk=box.querySelector('.pk');box.classList.add('on');
+  pk.addEventListener('mousedown',e=>{if(e.target.closest('.lst'))return;e.preventDefault()});   // 목록 안 스크롤·체크는 그대로, 나머지는 검색창 포커스 유지
+  pk.querySelector('.back').addEventListener('click',()=>showHist(box,input));
+  pk.querySelectorAll('input').forEach(c=>c.addEventListener('change',()=>pickCount(box)));
+  pk.querySelectorAll('[data-act]').forEach(btn=>btn.addEventListener('click',()=>{const b=pk.dataset.b;box.classList.remove('on');input.blur();
+    if(btn.dataset.act==='s'){addHist(b);location.hash='#s-'+encodeHash(b);return}
+    const sel=[...pk.querySelectorAll('input:checked')].map(x=>x.value);if(!sel.length){location.hash='#i-'+encodeHash(b);return}const ls=[b].concat(sel);addHist(ls.join(' '));location.hash='#c-'+encodeHash(ls.join('|'))}));
+  pickCount(box)}
 for(const [f,q,h] of [['f1','q1','h1'],['f2','q2','h2']]){
   const inp=$(q),box=$(h);
-  inp.addEventListener('focus',()=>showHist(box,inp));
+  inp.addEventListener('focus',()=>{if(box.classList.contains('on')&&box.querySelector('.pk'))return;showHist(box,inp)});
   inp.addEventListener('input',()=>showHist(box,inp));
-  inp.addEventListener('blur',()=>setTimeout(()=>box.classList.remove('on'),120));
+  inp.addEventListener('blur',()=>setTimeout(()=>{if(box.contains(document.activeElement)||box.matches(':hover')&&box.querySelector('.pk'))return;box.classList.remove('on')},150));
+  document.addEventListener('pointerdown',e=>{if(!box.contains(e.target)&&e.target!==inp)box.classList.remove('on')});
   inp.addEventListener('keydown',e=>{if(e.key==='Escape')box.classList.remove('on')});
   $(f).addEventListener('submit',e=>{e.preventDefault();box.classList.remove('on');inp.blur();go(inp.value)});
 }
@@ -540,6 +579,8 @@ function route0(){
   if(!h){show('home');return}
   if(!IDX.length){return}
   if(h.startsWith('q-')){const q=decodeHash(h.slice(2));$('q2').value=q;$('now').textContent='';results(q);return}
+  if(h.startsWith('s-')){const b=decodeHash(h.slice(2));const o=ingIdx().get(b);if(o){show('res');$('q2').value=b;$('now').textContent='';singleSearch(b,o.sl);return}}
+  if(h.startsWith('c-')){const ls=decodeHash(h.slice(2)).split('|').filter(Boolean);const o=ingIdx().get(ls[0]);if(o){show('res');$('q2').value=ls.join(' ');$('now').textContent='';const sel=ls.slice(1);comboSearch(ls.join(' + '),ls.map(norm),o.c.filter(([i,ps])=>sel.every(x=>ps.includes(x))).map(x=>x[0]));return}}
   if(h.startsWith('i-')){const b=decodeHash(h.slice(2));$('q2').value=b;$('now').textContent='';ingredient(b);return}
   if(h.startsWith('p-')){const m=h.slice(2).match(/^([0-9a-f]+)(?:[-_](g|-?\d+))?(?:-s(\d+))?$/);if(m){detail(m[1],m[2]==='g'?-1:(+m[2]||0),null,m[3]||'');return}}
   show('home');
@@ -748,6 +789,13 @@ function coChips(q,toks,L,sel){sel=sel||[];const c=new Map();
   const base=String(q).split(/[\s+,，、&]+/).filter(Boolean);const keep=base.filter(t=>!sel.includes(t));
   return `<p class="kdn cohint">복합제 조합에서 성분을 누르면 그 성분까지 모두 든 완제품만 보입니다. 여러 개를 눌러 삼중·사중 복합제도 찾을 수 있고, 다시 누르면 해제됩니다.</p><div class="fpl co" role="group" aria-label="복합제 조합"><span class="fpt">복합제 조합</span>${sel.map(t=>`<button type="button" class="fp on" data-setq="${esc(base.filter(x=>x!==t).join(' '))}" aria-pressed="true">${esc(t)} ✕</button>`).join('')}${ks.map(([b,n])=>`<button type="button" class="fp" data-setq="${esc(base.concat(b).join(' '))}" aria-pressed="false">${esc(b)} <span class="kc">${n}</span></button>`).join('')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-setq]');if(b){e.preventDefault();go(b.dataset.setq)}});
+function singleSearch(b,L){   // 원료 목록에서 고른 원료의 단일제만 (염·수화물별 칩은 식약처 공식 원료명 그대로)
+  const K=mkSub();L=L.slice().sort(ORDN);
+  const body=()=>K.sub('single','',L);
+  $('out').innerHTML=`<p class="meta">원료 <b>${esc(b)}</b> 단일제 · ${L.length.toLocaleString()}개 제품 · ${esc(META_ORDER)}</p>${PAYNOTE}<section class="kd rk cat"><div class="kdc"><div class="kdp on" data-c="single">${body()}</div></div></section>`;
+  const sec=$('out').querySelector('.cat');
+  sec.addEventListener('click',e=>{if(K.click(e))sec.querySelector('.kdp').innerHTML=body()});
+}
 function comboSearch(q,toks,L){
   const K=mkSub();L=L.slice().sort(ORDN);
   const head=`<p class="meta">성분 <b>${String(q).split(/[\s+,，、&]+/).filter(Boolean).map(esc).join(' + ')}</b> 모두 포함 · ${L.length.toLocaleString()}개 제품 · ${esc(META_ORDER)}</p>${PAYNOTE}`;
