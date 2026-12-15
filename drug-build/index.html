@@ -447,8 +447,13 @@ function ingIdx(){if(ING2)return ING2;ING2=new Map();
   for(let i=0;i<IDX.length;i++){if(IDX[i][7])continue;const ps=[...new Set(partsOf(i).map(baseOf))].filter(Boolean);
     for(const b of ps){if(!ING2.has(b))ING2.set(b,{s:0,sl:[],c:[]});const o=ING2.get(b);if(ps.length>1)o.c.push([i,ps]);else{o.s++;o.sl.push(i)}}}
   return ING2}
-function pickHtml(b){const o=ingIdx().get(b);const co=new Map();for(const [i,ps] of o.c)for(const x of ps)if(x!==b)co.set(x,(co.get(x)||0)+1);
-  const ks=[...co.entries()].sort((a,c)=>c[1]-a[1]||a[0].localeCompare(c[0],'ko'));
+// 자사 품목이 있는 원료(성분명 기준) 모음: 원료 목록은 어디서든 자사 원료를 맨 앞에(여러 개면 그 안에서 기존 순서)
+let OWNSET=null,OWNSETK=null;function ownBases(){const key=OWN_COMPANY+'|'+IDX.length;if(OWNSETK===key&&OWNSET)return OWNSET;OWNSETK=key;OWNSET=new Set();
+  if(OWN_COMPANY)for(let i=0;i<IDX.length;i++)if(isOwn(IDX[i][4]))for(const x of partsOf(i)){OWNSET.add(x);const b=baseOf(x);if(b)OWNSET.add(b)}
+  return OWNSET}
+const ownFirst=(x,y)=>ownBases().has(y)-ownBases().has(x);
+function pickHtml(b){const o=ingIdx().get(b);const co=new Map(),oc=new Set();for(const [i,ps] of o.c){const me=isOwn(IDX[i][4]);for(const x of ps)if(x!==b){co.set(x,(co.get(x)||0)+1);if(me)oc.add(x)}}
+  const ks=[...co.entries()].sort((a,c)=>oc.has(c[0])-oc.has(a[0])||c[1]-a[1]||a[0].localeCompare(c[0],'ko'));
   return `<div class="pk" data-b="${esc(b)}"><button type="button" class="back">‹ 원료 다시 고르기</button><h4>${esc(b)}</h4>
    <div class="row">${o.s?`<button type="button" class="sb" data-act="s">단일제 ${o.s.toLocaleString()}개 보기</button>`:''}</div>
    ${ks.length?`<p class="kdn" style="margin:2px 4px 6px">복합제는 성분을 여러 개 선택하여 조합할 수 있습니다.</p><div class="lst">${ks.map(([x,n])=>`<label><span><input type="checkbox" value="${esc(x)}">${esc(x)}</span><small>${n.toLocaleString()}개</small></label>`).join('')}</div>
@@ -459,7 +464,7 @@ function pickCount(box){const pk=box.querySelector('.pk');if(!pk)return;const b=
 function showHist(box,input){
   const h=store.get(HK,[]);const v=norm(input.value);
   const list=v?h.filter(x=>norm(x).includes(v)):h;
-  let sg='';if(v.length>=2&&IDX.length){const L=[...ingIdx().entries()].filter(([b])=>norm(b).includes(v)).sort((a,c)=>(norm(a[0]).startsWith(v)?0:1)-(norm(c[0]).startsWith(v)?0:1)||(c[1].s+c[1].c.length)-(a[1].s+a[1].c.length)).slice(0,300);
+  let sg='';if(v.length>=2&&IDX.length){const L=[...ingIdx().entries()].filter(([b])=>norm(b).includes(v)).sort((a,c)=>ownFirst(a[0],c[0])||(norm(a[0]).startsWith(v)?0:1)-(norm(c[0]).startsWith(v)?0:1)||(c[1].s+c[1].c.length)-(a[1].s+a[1].c.length)).slice(0,300);
     if(L.length)sg=`<div class="sg"><div class="t"><span>원료 (누르면 단일제·복합제를 고를 수 있습니다)</span></div><div class="sgl">${L.map(([b,o])=>`<button type="button" class="sgr" data-b="${esc(b)}"><b>${esc(b)}</b><small>단일제 ${o.s} · 복합제 ${o.c.length}</small></button>`).join('')}</div></div>`}
   if(!list.length&&!sg){box.classList.remove('on');return}
   box.innerHTML=sg+(list.length?'<div class="t"><span>최근 검색 (이 기기에만 저장)</span><button type="button" class="all">전체 삭제</button></div>':'')+list.map(x=>`<div><button type="button" class="q">${esc(x)}</button><button type="button" class="x" aria-label="삭제">✕</button></div>`).join('');
@@ -641,7 +646,7 @@ function mkSub(){const lim={},flt={},ing={};
     const L1=iv?L0.filter(i=>ingOf(i)===iv):L0;
     const all=(!multi||iv)?[...new Set(L1.flatMap(stOf))].sort(cmpNum):[];const fv=all.includes(flt[key])?flt[key]:'';
     const L=fv?L1.filter(i=>stOf(i).includes(fv)):L1;
-    const ipills=multi?`<div class="fpl ing" role="group" aria-label="원료명 필터"><span class="fpt">원료</span>${chip(key,'i','',!iv,'전체')}${ings.slice().sort((a,b)=>labI(a).localeCompare(labI(b),'ko')).map(v=>chip(key,'i',v,v===iv,labI(v))).join('')}</div>`:'';
+    const ipills=multi?`<div class="fpl ing" role="group" aria-label="원료명 필터"><span class="fpt">원료</span>${chip(key,'i','',!iv,'전체')}${ings.slice().sort((a,b)=>ownS.has(b)-ownS.has(a)||labI(a).localeCompare(labI(b),'ko')).map(v=>chip(key,'i',v,v===iv,labI(v))).join('')}</div>`:'';
     const spills=all.length>1&&all.length<=30?`<div class="fpl" role="group" aria-label="함량 필터">${multi?'<span class="fpt">함량</span>':''}${chip(key,'s','',!fv,'전체')}${all.map(v=>chip(key,'s',v,v===fv,v)).join('')}</div>`:'';
     return `${title?`<h3 class="rsub">${title} <span class="kc">${L.length.toLocaleString()}개</span></h3>`:((fv||iv)?`<p class="kdn">${iv?esc(iv)+' ':''}${fv?'함량 '+esc(fv):''}: ${L.length.toLocaleString()}개</p>`:'')}${ipills}${spills}<div class="rbox"><table class="res">${THEAD}<tbody>${L.slice(0,m).map(rowOf).join('')}</tbody></table>${L.length>m?`<div class="more"><button class="btn rmore" type="button" data-k="${key}">더 보기 (${(L.length-m).toLocaleString()}개 남음)</button></div>`:''}</div>`};
   // handles a click on a filter chip / 더 보기; returns the key to redraw, or null
@@ -760,7 +765,7 @@ function results(q){
   const nameS=byName.filter(i=>!isCombo(i)).sort(ordSt),nameC=byName.filter(isCombo).sort(ordSt);
   // 성분이 다르면(예: 암로디핀 / 에스암로디핀) 한 목록에 섞지 않고 성분별 묶음으로 나눔. 검색어와 성분명이 같은 묶음이 먼저.
   const keyOf=i=>{const ps=partsOf(i).map(OFN);const hit=ps.filter(b=>norm(b).includes(n)||KOM.has(baseOf(b)));if(hit.length)return hit.sort((a,b)=>kEx(b)-kEx(a)||a.length-b.length)[0];return [...new Set(ps)].sort((a,b)=>a.localeCompare(b,'ko')).join('+')};
-  const kIn=k=>k.split('+').some(b=>norm(b).includes(n)||KOM.has(baseOf(b)));const kOrd=(x,y)=>kEx(y)-kEx(x)||kIn(y)-kIn(x)||(x===''?1:0)-(y===''?1:0)||x.localeCompare(y,'ko');
+  const kIn=k=>k.split('+').some(b=>norm(b).includes(n)||KOM.has(baseOf(b)));const kOrd=(x,y)=>kEx(y)-kEx(x)||kIn(y)-kIn(x)||ownFirst(x,y)||(x===''?1:0)-(y===''?1:0)||x.localeCompare(y,'ko');
   const grp=L=>{const m=new Map();for(const i of L){const k=keyOf(i);if(!m.has(k))m.set(k,[]);m.get(k).push(i)}return m};
   const NB_OPEN=window.__nbOpen=window.__nbOpen&&window.__nbOpen.q===q?window.__nbOpen:{q,s:new Set()};
   // 성분이 다르면(예: 암로디핀 / 에스암로디핀) 한 목록에 섞지 않고 성분별 묶음으로 나눔. 검색어와 성분명이 같은 묶음이 먼저. 묶음이 많으면 앞의 5개만 펼침
@@ -776,7 +781,8 @@ function results(q){
   for(const i of hits){const parts=partsOf(i);let xs=parts.filter(pHit);
     if(!xs.length&&norm(IDX[i][8]).includes(n))xs=parts.length===1?parts:[];
     for(const x of xs){const b=baseOf(x);if(!ING.has(b))ING.set(b,{forms:new Set(),s:new Set(),c:new Set()});const o=ING.get(b);o.forms.add(x);o[parts.length>1?'c':'s'].add(i)}}
-  const ings=[...ING.entries()].sort((x,y)=>x[0].localeCompare(y[0],'ko'));
+  const oI=o=>[...o.s,...o.c].some(i=>isOwn(IDX[i][4]));
+  const ings=[...ING.entries()].sort((x,y)=>oI(y[1])-oI(x[1])||x[0].localeCompare(y[0],'ko'));
   const head=`<p class="meta">"${esc(q)}" 검색 결과 ${hits.length.toLocaleString()}개 제품${dmfN?` · KDMF 원료 ${dmfN.toLocaleString()}건`:''} · ${esc(META_ORDER)}</p>${PAYNOTE}`;
   if(!byNameOnly.length&&!byEntp.length&&!dmfM.length&&!dmfH.length){   // only ingredient names matched: ingredient → salt → 단일제/복합제
     $('out').innerHTML=head+coChips(q,[n],hits.filter(i=>partsOf(i).some(pHit)))+'<div id="sv"></div>';saltView($('sv'),hits,parts=>parts.find(pHit)||(parts.length===1?parts[0]:null));return}
@@ -809,7 +815,8 @@ function results(q){
 function coChips(q,toks,L,sel){sel=sel||[];const c=new Map();
   for(const i of L){const ps=partsOf(i);if(ps.length<2)continue;const seen=new Set();
     for(const x of ps){const b=baseOf(x);if(!b||seen.has(b)||toks.some(t=>norm(x).includes(t)||norm(b).includes(t)))continue;seen.add(b);c.set(b,(c.get(b)||0)+1)}}
-  if(!c.size&&!sel.length)return '';const ks=[...c.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ko'));
+  if(!c.size&&!sel.length)return '';const oc=new Set();for(const i of L){if(!isOwn(IDX[i][4]))continue;for(const x of partsOf(i)){const b=baseOf(x);if(c.has(b))oc.add(b)}}
+  const ks=[...c.entries()].sort((a,b)=>oc.has(b[0])-oc.has(a[0])||b[1]-a[1]||a[0].localeCompare(b[0],'ko'));
   const base=String(q).split(/[\s+,，、&]+/).filter(Boolean);const keep=base.filter(t=>!sel.includes(t));
   return `<p class="kdn cohint">복합제 조합에서 성분을 누르면 그 성분까지 모두 든 완제품만 보입니다. 여러 개를 눌러 삼중·사중 복합제도 찾을 수 있고, 다시 누르면 해제됩니다.</p><div class="fpl co" role="group" aria-label="복합제 조합"><span class="fpt">복합제 조합</span>${sel.map(t=>`<button type="button" class="fp on" data-setq="${esc(base.filter(x=>x!==t).join(' '))}" aria-pressed="true">${esc(t)} ✕</button>`).join('')}${ks.map(([b,n])=>`<button type="button" class="fp" data-setq="${esc(base.concat(b).join(' '))}" aria-pressed="false">${esc(b)} <span class="kc">${n}</span></button>`).join('')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-setq]');if(b){e.preventDefault();go(b.dataset.setq)}});
@@ -943,7 +950,7 @@ function comboTabs(rows,base){
   const m=new Map();for(const r of rows){const ps=[...new Set(String(r[2]).split('+').map(x=>OFN(x)).filter(Boolean))];
     const mine=ps.filter(x=>baseOf(x)===base),others=ps.filter(x=>baseOf(x)!==base).sort((a,b)=>a.localeCompare(b,'ko'));const k=mine.concat(others).join('+');
     if(!m.has(k))m.set(k,{o:(mine.length?mine.join(' + ')+' + ':'')+others.join(' + '),n:ps.length,L:[]});m.get(k).L.push(r)}
-  const id='c'+(++ctSeq);CT[id]=[...m.entries()].sort((a,b)=>a[1].n-b[1].n||a[1].o.localeCompare(b[1].o,'ko'));
+  const id='c'+(++ctSeq);CT[id]=[...m.entries()].sort((a,b)=>a[1].n-b[1].n||(b[1].L.some(r=>isOwn(r[3]))-a[1].L.some(r=>isOwn(r[3])))||a[1].o.localeCompare(b[1].o,'ko'));
   const ns=[...new Set(CT[id].map(x=>x[1].n))];
   const panel=(n)=>{const L=CT[id].map((x,j)=>[x,j]).filter(([x])=>x[1].n===n);const own=L.findIndex(([x])=>x[1].L.some(r=>isOwn(r[3])));const d=own>=0?own:0;
     return `<p class="cth">원료 조합을 고르십시오 (공식 원료명 기준).</p><div class="fpl ing ctc">${L.map(([x,j],q)=>`<button type="button" class="cfp${q===d?' on':''}" data-ct="${id}" data-j="${j}">${esc(x[1].o||x[0])}<span class="kc">${x[1].L.length}</span></button>`).join('')}</div><div class="ctl">${clist(L[d][0][1].L,'')}</div>`};
