@@ -1,11 +1,11 @@
 window.LIVE = {
- "fetched": "2026-12-15 15:09",
+ "fetched": "2026-12-15 17:16",
  "us": {
   "rate": 4.25,
   "changed": "2026-12-10",
   "prev": 4.0,
   "source": "NY Fed",
-  "checked": "2026-12-15 15:09",
+  "checked": "2026-12-15 17:16",
   "low": 4.0,
   "prevLow": 3.75
  },
@@ -14,7 +14,7 @@ window.LIVE = {
   "changed": "2026-11-26",
   "prev": 3.0,
   "source": "ECOS",
-  "checked": "2026-12-15 15:09"
+  "checked": "2026-12-15 17:16"
  },
  "news": {
   "us": [
@@ -37,20 +37,20 @@ window.LIVE = {
   ],
   "kr": [
    {
+    "title": "금융통화위원회 의사록(2026년 제23차)(2026.11.26)",
+    "press": "한국은행",
+    "date": "2026-12-15",
+    "ts": "2026-12-15 16:00",
+    "site": "bok.or.kr",
+    "url": "https://www.bok.or.kr/portal/bbs/P0000559/view.do?nttId=11067843&menuNo=200690"
+   },
+   {
     "title": "통화정책방향(2026.11.26)",
     "press": "한국은행",
     "date": "2026-11-26",
     "ts": "2026-11-26 10:30",
     "site": "bok.or.kr",
     "url": "https://www.bok.or.kr/portal/bbs/P0000559/view.do?nttId=11067084&menuNo=200690"
-   },
-   {
-    "title": "금융통화위원회 의사록(2026년 제20차)(2026.10.22)",
-    "press": "한국은행",
-    "date": "2026-11-10",
-    "ts": "2026-11-10 16:00",
-    "site": "bok.or.kr",
-    "url": "https://www.bok.or.kr/portal/bbs/P0000559/view.do?nttId=11066447&menuNo=200690"
    }
   ],
   "gap": [
