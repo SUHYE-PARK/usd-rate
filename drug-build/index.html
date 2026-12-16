@@ -907,12 +907,14 @@ function sameTable(g,fams,selI,title,note){
   {const ss=[...new Set(R.filter(r=>r.sel).map(r=>r.st))];SELST=ss.length===1&&stL(ss[0]).length===1?ss[0]:''}
   const head=`<h2 class="sec">${title} <span class="kc">${R.length.toLocaleString()}개</span></h2>${note?`<p class="note">${note}</p>`:''}`;
   if(!R.length)return head+'<p class="note">같은 성분의 국내 허가 품목이 없습니다.</p>';
-  // 제형별 탭: 정제 / 서방정 / 캡슐 / 서방캡슐 / 주사제 / 점안액 / 기타 (식약처 품목명 기준). 있는 제형만 탭, 한 가지뿐이면 탭 없이 표만
+  // 제형별 탭: 전체 / 정제 / 서방정 / 캡슐 / 서방캡슐 / 주사제 / 점안액 / 기타 (식약처 품목명 기준). 있는 제형만 탭, 한 가지뿐이면 탭 없이 표만
   const FG=[['tab','정제'],['srt','서방정'],['cap','캡슐'],['src','서방캡슐'],['inj','주사제'],['eye','점안액'],['etc','기타']];
   const byF=new Map(FG.map(([k])=>[k,[]]));for(const r of R)byF.get(formOf(r.name)).push(r);
   const tabs=FG.filter(([k])=>byF.get(k).length);
   if(tabs.length<2)return head+smTable(R);
-  const selF=(R.find(r=>r.sel)&&formOf(R.find(r=>r.sel).name))||tabs[0][0];
+  // 제형이 둘 이상이면 맨 앞에 '전체' 탭 (조회 제품이 있으면 그 제형 탭이 먼저 열림)
+  byF.set('all',R);tabs.unshift(['all','전체']);
+  const selF=(R.find(r=>r.sel)&&formOf(R.find(r=>r.sel).name))||'all';
   return head+`<section class="kd ftab"><div class="kdt" role="tablist">${tabs.map(([k,l])=>`<button type="button" role="tab" class="kdb${k===selF?' on':''}" data-n="${k}" aria-selected="${k===selF}">${l}<span class="kc">${byF.get(k).length.toLocaleString()}</span></button>`).join('')}</div><div class="kdc">${tabs.map(([k])=>`<div class="kdp${k===selF?' on':''}" data-n="${k}"${k===selF?'':' hidden'}>${smTable(byF.get(k))}</div>`).join('')}</div></section>`}
 // 품목명(식약처)으로 제형 구분: 괄호 속 원료명은 빼고 봄
 function formOf(n){let b=String(n||'');for(let k=0;k<4;k++)b=b.replace(/\([^()]*\)|\[[^\[\]]*\]/g,'');b=b.trim();
