@@ -390,7 +390,6 @@ if (!H) {
 
   function story(us, kr, gap) {
     const won = v => Math.round(v).toLocaleString('ko-KR') + '원';
-    const man = v => { const m = Math.round(v / 1e4), e = Math.floor(m / 1e4), r = m % 1e4; return (e ? e + '억' + (r ? ' ' : '') : '') + (r ? r.toLocaleString('ko-KR') + '만' : '') + ' 원'; };
     const verb = r => r.prev == null ? '바꿨어요.' : r.rate > r.prev ? '올렸어요.' : r.rate < r.prev ? '내렸어요.' : '그대로 뒀어요.';
     const usR = `${(+us.low).toFixed(2)}~${pct(us.rate)}`;
     const P = [];
@@ -411,13 +410,6 @@ if (!H) {
     }
     P.push(a);
 
-    // 2. 구매 업무로 보면
-    if (T) {
-      const usd = 100000;
-      P.push(h('② 구매 업무로 보면') +
-        `원료 대금 <b>10만 달러</b>를 오늘 환율로 보내면 약 <b>${man(usd * T.send)}</b>이에요. 환율이 50원 오르면 <b>${man(usd * 50)}</b>을 더 내고, 50원 내리면 그만큼 아껴요. `
-        + `환율은 미국 금리 결정이나 국제 정세에 따라 자주 바뀌니, 위 카드의 공식 자료와 '최신 기사 더 보기'를 함께 확인해 보세요.`);
-    }
     return P.map(t => `<p>${t}</p>`).join('');
   }
 
