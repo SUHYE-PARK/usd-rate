@@ -907,8 +907,8 @@ function sameTable(g,fams,selI,title,note){
   {const ss=[...new Set(R.filter(r=>r.sel).map(r=>r.st))];SELST=ss.length===1&&stL(ss[0]).length===1?ss[0]:''}
   const head=`<h2 class="sec">${title} <span class="kc">${R.length.toLocaleString()}개</span></h2>${note?`<p class="note">${note}</p>`:''}`;
   if(!R.length)return head+'<p class="note">같은 성분의 국내 허가 품목이 없습니다.</p>';
-  // 제형별 탭: 정제·캡슐 / 주사제 / 점안액 / 기타 (식약처 품목명 기준). 한 가지뿐이면 탭 없이 표만
-  const FG=[['oral','정제·캡슐'],['inj','주사제'],['eye','점안액'],['etc','기타']];
+  // 제형별 탭: 정제 / 서방정 / 캡슐 / 서방캡슐 / 주사제 / 점안액 / 기타 (식약처 품목명 기준). 있는 제형만 탭, 한 가지뿐이면 탭 없이 표만
+  const FG=[['tab','정제'],['srt','서방정'],['cap','캡슐'],['src','서방캡슐'],['inj','주사제'],['eye','점안액'],['etc','기타']];
   const byF=new Map(FG.map(([k])=>[k,[]]));for(const r of R)byF.get(formOf(r.name)).push(r);
   const tabs=FG.filter(([k])=>byF.get(k).length);
   if(tabs.length<2)return head+smTable(R);
@@ -918,7 +918,9 @@ function sameTable(g,fams,selI,title,note){
 function formOf(n){let b=String(n||'');for(let k=0;k<4;k++)b=b.replace(/\([^()]*\)|\[[^\[\]]*\]/g,'');b=b.trim();
   if(/점안/.test(b))return 'eye';
   if(/주사|주키트|주솔로스타|주펜|주(?=[\d\s.]|$)/.test(b))return 'inj';
-  if(/(정|캡슐|캅셀|캡셀)(?=[\d\s./]|$|[가-힣A-Za-z]{1,3}$)/.test(b))return 'oral';
+  if(/(정|캡슐|캅셀|캡셀)(?=[\d\s./]|$|[가-힣A-Za-z]{1,3}$)/.test(b)){
+    const sr=/서방|지속(정|성|형)|(^|[^아브])이알\s*(서방|세미|정|캡슐|캅셀)|[^\s](씨알|에스알|엑스알)\s*(서방|세미|정|캡슐|캅셀)|(CR|SR|XR|ER)\s*(서방|세미|정|캡슐|캅셀)/.test(b),cap=/캡슐|캅셀|캡셀/.test(b);
+    return (sr?'sr':'')+(cap?(sr?'c':'cap'):(sr?'t':'tab'))}
   return 'etc'}
 let SELST='';
 // 함량 표기: 괄호 속 원료명은 빼고, 같은 함량을 '/'로 되풀이한 표기(예: 100mg/100mg)는 하나로. 숫자·단위가 다른 표기는 합치지 않음
