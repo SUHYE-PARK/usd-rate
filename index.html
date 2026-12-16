@@ -393,10 +393,9 @@ if (!H) {
     const verb = r => r.prev == null ? '바꿨어요.' : r.rate > r.prev ? '올렸어요.' : r.rate < r.prev ? '내렸어요.' : '그대로 뒀어요.';
     const usR = `${(+us.low).toFixed(2)}~${pct(us.rate)}`;
     const P = [];
-    const h = t => `<h4>${t}</h4>`;
 
     // 1. 지금
-    let a = h('① 지금은');
+    let a = '';
     a += `미국 중앙은행인 <b>연준</b>은 ${mdKo(us.changed)}(한국 시간)에 기준금리를 <b>${usR}</b>로 ${verb(us)} `
        + `우리나라 <b>한국은행</b>은 ${mdKo(kr.changed)}에 <b>${pct(kr.rate)}</b>로 ${verb(kr)} `
        + (gap > 0 ? `그래서 지금은 <b>미국 금리가 ${gap.toFixed(2)}%p 더 높아요.</b> 금리는 '돈을 맡기면 받는 이자'라서, 미국 이자가 더 높으면 돈이 달러 쪽으로 몰리고 달러 값(환율)이 오르기 쉬워요.`
