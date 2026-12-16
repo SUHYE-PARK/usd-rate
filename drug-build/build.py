@@ -100,13 +100,26 @@ def _num(x):
 def mat_strength(m):
     # official 원료약품 분량 (MATERIAL_NAME): per active ingredient, "성분정보: ○○으로서 5.0밀리그램" if given, else 분량+단위
     if not m: return ''
-    out = []
+    ents = []
     for ent in str(m).split(';'):
         kv = {}
         for part in ent.split('|'):
             if ':' in part:
                 k, v = part.split(':', 1); kv[k.strip()] = v.strip()
-        if not kv.get('성분명'): continue
+        if kv.get('성분명'): ents.append(kv)
+    # 식약처 원료약품 분량은 같은 처방을 여러 번 적기도 함(내수용/수출용, 포장 단위별, 1형/2형, 층별 등): 같은 성분이 다시 나오면 다음 묶음.
+    # 묶음이 모두 같으면 하나만 쓰고(예: 370밀리그램/370밀리그램 -> 370밀리그램), 서로 다르면 하나의 함량으로 단정하지 않고 비워 둠(허가사항 링크로 확인)
+    blocks = [[]]
+    for kv in ents:
+        n = re.sub(r'\s', '', kv['성분명'])
+        if any(re.sub(r'\s', '', x['성분명']) == n for x in blocks[-1]): blocks.append([])
+        blocks[-1].append(kv)
+    if len(blocks) > 1:
+        sig = lambda b: sorted((re.sub(r'\s', '', x['성분명']), _num(x.get('분량', '')), x.get('단위', '')) for x in b)
+        if any(sig(b) != sig(blocks[0]) for b in blocks[1:]): return ''
+        ents = max(blocks, key=lambda b: sum(1 for x in b if x.get('성분정보')))   # 같은 처방 중 성분정보(○○으로서)가 더 많이 적힌 묶음
+    out = []
+    for kv in ents:
         info = kv.get('성분정보', '')
         mm = re.search(r'(?:으로서|으로써|로서|으로)\s*([\d.]+)\s*([A-Za-z가-힣μ㎎㎍%]+)', info)
         if mm: out.append(_num(mm.group(1)) + mm.group(2))
@@ -226,7 +239,8 @@ def main():
     for it in dtl:
         if (it.get('MAKE_MATERIAL_FLAG') or '') != '완제의약품': continue
         mains = parse_main(it.get('MAIN_ITEM_INGR'))
-        seen=set(); mains=[m for m in mains if not (m[1] in seen or seen.add(m[1]))]
+        seen=set(); _mk=lambda x: re.sub(r'\s', '', x).replace('->', '→')   # 띄어쓰기·화살표 표기만 다른 같은 성분은 하나 (예: 타크로리무스수화물 / 타크로리무스 수화물)
+        mains=[m for m in mains if not (_mk(m[1]) in seen or seen.add(_mk(m[1])))]
         if len(mains) != 1:  # single-ingredient products only for salt grouping; combos get their own key
             kname = '+'.join(m[1] for m in mains) or ''
             ename = (it.get('MAIN_INGR_ENG') or '').lower()
@@ -257,7 +271,17 @@ def main():
             'kp': sorted(kp_by.get(str(seq), []), key=lambda p: p['end'] or '9999'),
             'pt': [{'no': p.get('PTNT_NO'), 'holder': p.get('PTHD_NM'), 'reg': p.get('PTNT_REG_DT')} for p in pt_by_item.get(str(seq), []) if re.sub(r'-\d{4}$', '', p.get('PTNT_NO') or '') not in dead_no],
         })
-        _it = f['items'][-1]; _st = unit_norm(item_strength(_it)); _it['st'] = re.sub(r'^([\d.]+)(mg|μg|g|mL)/([\d.]+)\2$', r'\1/\3\2', _st)
+        _it = f['items'][-1]; _st = unit_norm(item_strength(_it))
+        if len(mains) == 1:   # 단일제: 품목명에 같은 함량이 여러 번 적힌 경우(1회용·수출명 병기 등) 하나로. 서로 다른 함량은 그대로 둠
+            _p = [x.strip() for x in _st.split('/')]
+            _u = [re.fullmatch(r'[\d.,]+\s*([A-Za-zμ%가-힣]+)', x) for x in _p]
+            if len(_p) > 1 and all(_u) and not any(m.group(1).lower() in ('ml', 'l') for m in _u):   # 한 허가에 여러 함량(5mg, 10mg / 500mg, 1g). 20mg/0.2mL 같은 농도 표기는 그대로
+                _q = []
+                for x in _p:
+                    if x.lower() not in [y.lower() for y in _q]: _q.append(x)
+                _st = _q[0] if len(_q) == 1 else ', '.join(_q)   # 복합제(5/80mg)와 헷갈리지 않게 쉼표로
+            elif len(_p) > 1 and len(set(_p)) == 1: _st = _p[0]
+        _it['st'] = re.sub(r'^([\d.]+)(mg|μg|g|mL)/([\d.]+)\2$', r'\1/\3\2', _st)
 
     # DMF by base
     dmf_by = collections.defaultdict(list)
