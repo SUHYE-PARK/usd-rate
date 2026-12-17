@@ -167,7 +167,7 @@ table.res.intl .iv{display:flex;flex-direction:column;gap:2px;margin-top:4px;fon
 .ilinks{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.ilinks a{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:18px;padding:6px 12px;font-size:14px;text-decoration:none;color:var(--ink);background:#fff}
 .ilinks a:hover,.ilinks a:focus-visible{background:#eef2f8;outline:0}.note.warn{color:var(--warn)}
 .qhint{margin:8px 4px 0;font-size:12.5px;line-height:1.5;color:var(--brand);text-align:center;word-break:keep-all}
-.xlinks{display:flex;justify-content:center;gap:8px;margin:0 0 14px}.xlinks.ftx{justify-content:center;margin:0 0 12px}.xlinks a{font-size:13px;font-weight:600;color:var(--brand);text-decoration:none;border:1px solid #c9d3e3;border-radius:16px;padding:5px 12px;background:#fff}.xlinks a:hover,.xlinks a:focus-visible{background:#eef2f8;outline:0}
+.xlinks{display:flex;justify-content:center;gap:8px;margin:0 0 14px}.xlinks.ftx{justify-content:center;margin:0 auto 12px}.xlinks a{font-size:13px;font-weight:600;color:var(--brand);text-decoration:none;border:1px solid #c9d3e3;border-radius:16px;padding:5px 12px;background:#fff}.xlinks a:hover,.xlinks a:focus-visible{background:#eef2f8;outline:0}
 ul.pl{list-style:none;margin:0;padding:0}
 
 table.res tr.own td{background:#fde3cc}table.res tr.own td:first-child{box-shadow:inset 4px 0 0 #E2550F;padding-left:12px}
@@ -1159,7 +1159,12 @@ foot();load();
     if(el.matches('.exp .all')&&window.innerWidth>640){el.style.maxHeight=Math.round(Math.max(320,window.innerHeight*0.62))+'px';return}   // 특허 만료 임박 전체 보기: 노트북·데스크톱에서는 화면 높이에 맞춰 세로로 길게
     const N=+el.dataset.rows||3;if(R.length<=N){el.style.maxHeight='';return}
     const top=el.getBoundingClientRect().top-el.scrollTop,b3=R[N-1].getBoundingClientRect().bottom-top,pk=Math.min(R[N].offsetHeight*0.45,28);
-    el.style.maxHeight=Math.ceil(Math.min(b3+pk+2,Math.max(220,window.innerHeight*0.78)))+'px'}   // 화면의 78%를 넘지 않게: 상자 밖을 밀어 페이지도 움직일 수 있도록
+    let mh=Math.ceil(Math.min(b3+pk+2,Math.max(220,window.innerHeight*0.78)));
+    // 검색 결과 목록(원료·완제품·업체 목록)의 첫 표는 화면 아래까지 채움: 넓고 긴 화면에서 표가 짧게 잘리고 아래가 비지 않게
+    if(/^#[qsci]-/.test(location.hash)&&el.closest('#out')&&[...document.querySelectorAll('#out .rbox')].find(x=>x.offsetParent)===el){
+      const docTop=el.getBoundingClientRect().top+window.scrollY,fill=Math.floor(window.innerHeight-docTop-16);
+      if(fill>mh)mh=Math.min(fill,el.scrollHeight+2)}
+    el.style.maxHeight=mh+'px'}   // 화면의 78%를 넘지 않게: 상자 밖을 밀어 페이지도 움직일 수 있도록
   // long lists load more rows by themselves when scrolled near the bottom (no button)
   function autoMore(el){if(el._ld)return;const mm=el.querySelector('.rmore');if(!mm)return;if(el.scrollTop+el.clientHeight<el.scrollHeight-150)return;
     el._ld=1;const ix=[...document.querySelectorAll('.rbox')].indexOf(el),st=el.scrollTop;mm.click();
