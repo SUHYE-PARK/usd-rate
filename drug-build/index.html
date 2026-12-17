@@ -319,6 +319,13 @@ table.sm th.dd,table.sm td.dd{text-align:center}table.sm th.pr,table.sm td.pr{pa
 @media(min-width:641px){table.res th:last-child,table.res td.dd{text-align:center}.exp th:nth-child(3),.exp th:nth-child(4),.exp td.pn,.exp td.ed{text-align:center;padding-left:12px;padding-right:12px}table.dt.kdm th:nth-child(2),table.dt.kdm td.cty,table.res.dmfr th:nth-child(3),table.res.dmfr td:nth-child(3){text-align:center}ul.hl2 .no,ul.hl2 .dd,.hlh span:nth-child(2),.hlh span:nth-child(3){text-align:center}}
 .smw .sst{margin:2px 2px 8px}
 .pl li .usst{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin-top:2px}.pl li .usst .chip small{color:var(--mute);font-size:11.5px}
+/* 결과·상세 화면 상단: 첫 화면처럼 여유 있게. 버튼 → 제목 → 검색창, 아래 결과와 넉넉히 띄움 (상단은 고정하지 않고 함께 스크롤) */
+#bar{position:static}
+#bar .wrap{padding-top:30px;padding-bottom:28px;row-gap:12px}
+#bar .logo{display:block;flex-basis:100%;text-align:center;font-size:25px;font-weight:800;letter-spacing:-.8px;line-height:1.3;color:var(--ink);margin:8px 0 6px;word-break:keep-all;white-space:normal}
+#bar .logo:hover{color:var(--brand)}
+#out.wrap{padding-top:44px}
+@media(max-width:640px){#bar .wrap{padding-top:16px;padding-bottom:18px;row-gap:8px}#bar .logo{font-size:20px;margin:4px 0 2px}#out.wrap{padding-top:24px}}
 </style>
 <script>
 /* page version check: an old cached copy (e.g. KakaoTalk in-app browser) loads the newest page by itself, on open and when brought back to the screen */
