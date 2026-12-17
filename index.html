@@ -162,23 +162,26 @@ footer p{margin:4px 0}
 </header>
 
 <main class="wrap" id="main">
-  <section>
+  <section id="month">
     <div class="bar">
-      <h2 id="chartTitle">월평균 환율</h2>
+      <h2 id="mTitle">최근 한 달 추이</h2>
       <div class="seg" role="group" aria-label="환율 종류">
         <button id="tSend" aria-pressed="true">송금 보낼 때</button>
         <button id="tBase" aria-pressed="false">매매기준율</button>
       </div>
     </div>
+    <p class="msum" id="mSum"></p>
+    <div class="chartbox"><svg id="mchart" role="img" aria-label="최근 한 달 영업일별 환율 꺾은선 그래프"></svg><div class="tip" id="mtip"></div></div>
+  </section>
+
+  <section>
+    <div class="bar">
+      <h2 id="chartTitle">월평균 환율</h2>
+    </div>
     <div class="legend" id="legend"></div>
     <div class="chartbox"><svg id="chart" role="img" aria-label="3개년 월평균 환율 꺾은선 그래프"></svg><div class="tip" id="tip"></div></div>
   </section>
 
-  <section id="month" hidden>
-    <div class="bar"><h2 id="mTitle">최근 한 달 추이</h2></div>
-    <p class="msum" id="mSum"></p>
-    <div class="chartbox"><svg id="mchart" role="img" aria-label="최근 한 달 영업일별 환율 꺾은선 그래프"></svg><div class="tip" id="mtip"></div></div>
-  </section>
 
 
   <section>
@@ -302,7 +305,7 @@ if (!H) {
 
   function drawLegend() {
     $('legend').innerHTML = years.map((y, i) => `<span><i style="background:${cols[i]}"></i>${y}년</span>`).join('');
-    $('chartTitle').textContent = (kind === 'send' ? '송금 보낼 때' : '매매기준율') + ' 월평균';
+    $('chartTitle').textContent = '3년 월평균 비교';
   }
 
   const svg = $('chart'), tip = $('tip');
@@ -445,7 +448,7 @@ if (!H) {
     const md = k => +k.slice(5, 7) + '/' + +k.slice(8);
     const a = vs[0], b = vs[vs.length - 1], d = b - a;
     const hiV = Math.max(...vs), loV = Math.min(...vs), hiI = vs.indexOf(hiV), loI = vs.indexOf(loV);
-    $('mSum').innerHTML = `${kind === 'send' ? '송금 보낼 때' : '매매기준율'} · 영업일별 고시<br>`
+    $('mSum').innerHTML = `영업일별 고시<br>`
       + `<span class="nw">${md(ks[0])} <b>${fmt(a)}원</b></span> → <span class="nw">${md(ks[ks.length - 1])} <b>${fmt(b)}원</b></span> `
       + (Math.abs(d) < 0.005 ? '<span class="nw">(변동 없음)</span>' : `<b class="nw ${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲' : '▼'} ${fmt(Math.abs(d))}원</b>`)
       + `<br><span class="nw">최고 ${fmt(hiV)}원 (${md(ks[hiI])})</span> · <span class="nw">최저 ${fmt(loV)}원 (${md(ks[loI])})</span>`;
