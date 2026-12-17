@@ -97,7 +97,7 @@ def _num(x):
         v = float(x); return ('%g' % v)
     except Exception: return x
 
-def mat_strength(m):
+def mat_strength(m, drop=()):
     # official 원료약품 분량 (MATERIAL_NAME): per active ingredient, "성분정보: ○○으로서 5.0밀리그램" if given, else 분량+단위
     if not m: return ''
     ents = []
@@ -106,7 +106,7 @@ def mat_strength(m):
         for part in ent.split('|'):
             if ':' in part:
                 k, v = part.split(':', 1); kv[k.strip()] = v.strip()
-        if kv.get('성분명'): ents.append(kv)
+        if kv.get('성분명') and re.sub(r'\s', '', kv['성분명']) not in drop: ents.append(kv)
     # 식약처 원료약품 분량은 같은 처방을 여러 번 적기도 함(내수용/수출용, 포장 단위별, 1형/2형, 층별 등): 같은 성분이 다시 나오면 다음 묶음.
     # 묶음이 모두 같으면 하나만 쓰고(예: 370밀리그램/370밀리그램 -> 370밀리그램), 서로 다르면 하나의 함량으로 단정하지 않고 비워 둠(허가사항 링크로 확인)
     blocks = [[]]
@@ -177,6 +177,94 @@ def parse_main(s):
         elif part.strip(): out.append(('', part.strip()))
     return out
 
+# 같은 원료를 두 가지 규격으로 나란히 적은 경우(내수용/수출용, KP/JP, 미분화 등) 하나로 봄. 서로 다른 염·짝이온(나트륨/칼륨 등)이나 괄호로 구분된 다른 균주·성분은 합치지 않음
+_ALT_TAG = re.compile(r'\((수출용\d*|내수용|미분화|미세화|멸균|무균|유상|분말형|[\d.]+%)\)')
+# 원료를 완충제와 미리 섞은 혼합 원료(예: 세프타지딤수화물·건조탄산나트륨). 완충제는 유효성분이 아님
+_BUFFER = {'건조탄산나트륨', '탄산나트륨', '무수탄산나트륨', '탄산수소나트륨', 'L-아르기닌', '아르기닌', '시트르산', '무수시트르산'}
+_MIX_SPLIT = re.compile(r'[·ㆍ*,]|(?<=[가-힣])[.\-](?=[가-힣])')
+_HYD = re.compile(r'(무수물|세스퀴수화물|반수화물|일수화물|이수화물|삼수화물|사수화물|오수화물|육수화물|칠수화물|수화물)$')
+_PRE2SUF = {'말레인산': '말레산염', '초산': '아세트산염', '구연산': '시트르산염', '주석산': '타르타르산염'}
+def alt_moiety(n):
+    n = _ALT_TAG.sub('', re.sub(r'\s', '', n or ''))
+    for _ in range(3):
+        m = KO_FORM.sub('', n)
+        if m == n or len(m) < 2: break
+        n = m
+    for p in sorted(KO_PREFIX, key=len, reverse=True):
+        if n.startswith(p) and len(n) > len(p) + 1:
+            n = n[len(p):] + _PRE2SUF.get(p, p + '염'); break
+    if n.startswith('무수') and len(n) > 4: n = n[2:]
+    for _ in range(2):
+        m = _HYD.sub('', n)
+        if m == n or len(m) < 2: break
+        n = m
+    return n
+
+def _mat_amounts(m):
+    # 원료약품 분량에서 성분명별로 적힌 양(분량+단위, '○○으로서' 양)을 모음
+    out = collections.defaultdict(set)
+    for ent in str(m or '').split(';'):
+        kv = {}
+        for part in ent.split('|'):
+            if ':' in part:
+                k, v = part.split(':', 1); kv[k.strip()] = v.strip()
+        n = re.sub(r'\s', '', kv.get('성분명', ''))
+        if not n: continue
+        if kv.get('분량') and kv.get('단위'): out[n].add(unit_norm(_num(kv['분량']) + kv['단위']))
+        mm = re.search(r'(?:으로서|으로써|로서)\s*([\d.]+)\s*([A-Za-z가-힣μ㎎㎍%]+)', kv.get('성분정보', ''))
+        if mm: out[n].add(unit_norm(_num(mm.group(1)) + mm.group(2)))
+    return out
+
+def merge_alt_mains(mains, it):
+    # 반환: (남길 성분 목록, 뺀 성분명 집합). 같은 원료로 보이고 원료약품 분량의 양까지 같을 때만 합침(양이 다르면 실제 복합 처방일 수 있어 그대로)
+    if len(mains) < 2: return mains, set()
+    grp = collections.OrderedDict()
+    _k = lambda n: (lambda x: re.sub(r'이(나트륨|칼륨)', r'\1', x) if len(x) >= 8 else x)(alt_moiety(n))   # 덱사메타손포스페이트이나트륨 = 덱사메타손포스페이트나트륨 (짧은 무기염 이름은 제외)
+    for m in mains: grp.setdefault(_k(m[1]), []).append(m)
+    # 혼합 원료: 이름을 나눈 각 부분이 이미 따로 적힌 성분이거나 완충제뿐이면, 같은 성분을 한 번 더 적은 것이므로 뺌 (정보 손실 없음)
+    drop0 = set()
+    for m in mains:
+        nm = re.sub(r'\s', '', m[1]); parts = [x for x in _MIX_SPLIT.split(re.sub(r'\(?\d+:\d+\)?$', '', _ALT_TAG.sub('', nm))) if x]
+        if len(parts) < 2: continue
+        others = {k for k, v in grp.items() for o in v if o is not m}
+        pk = [_k(re.sub(r'\d+:\d+$', '', x)) for x in parts]
+        if any(x in others for x in pk) and all(x in others or p in _BUFFER for x, p in zip(pk, parts)):
+            drop0.add(nm)
+    if drop0:
+        mains = [m for m in mains if re.sub(r'\s', '', m[1]) not in drop0]
+        grp = collections.OrderedDict()
+        for m in mains: grp.setdefault(_k(m[1]), []).append(m)
+    if all(len(v) == 1 for v in grp.values()): return mains, drop0
+    am = _mat_amounts(it.get('MATERIAL_NAME'))
+    iname = re.sub(r'\s', '', it.get('ITEM_NAME') or '')
+    keep, drop = [], set(drop0)
+    for v in grp.values():
+        if len(v) == 1: keep.append(v[0]); continue
+        sets = [am.get(re.sub(r'\s', '', m[1]), set()) for m in v]
+        if not all(sets) or not set.intersection(*sets): keep.extend(v); continue
+        kps = re.findall(r'성분명\s*:\s*([^|]+)\|[^;]*?규격\s*:\s*KP', str(it.get('MATERIAL_NAME') or ''))
+        kps = {re.sub(r'\s', '', x) for x in kps}
+        best = next((m for m in v if '(' + re.sub(r'\s', '', m[1]) + ')' in iname), None) \
+            or next((m for m in v if re.sub(r'\s', '', m[1]) in kps), None) \
+            or next((m for m in v if not _ALT_TAG.search(m[1])), v[0])
+        keep.append(best); drop.update(re.sub(r'\s', '', m[1]) for m in v if m is not best)
+    keep.sort(key=lambda m: mains.index(m))
+    return keep, drop
+
+_EN_ALTW = {'export', 'for', 'oil', 'powder', 'granules', 'granule', 'micronized', 'micronised', 'solid', 'dispersion', 'dispersions', 'concentrate',
+            'hydrate', 'monohydrate', 'dihydrate', 'trihydrate', 'anhydrous'}
+def _eng_dedupe(eng, n):
+    # 영문 성분명에서 같은 원료의 다른 규격·혼합 원료 표기를 빼고 n개가 남으면 그것을, 아니면 '' (추측하지 않음)
+    ps = [x.strip() for x in (eng or '').split('/') if x.strip()]
+    key = lambda x: ' '.join(w for w in re.sub(r'[()\d.%]', ' ', x.lower()).split() if w not in _EN_ALTW)
+    out, seen = [], set()
+    for x in ps:
+        if '·' in x or 'dried sodium carbonate' in x.lower() or 'arginine' in x.lower() and len(ps) > n: continue
+        k = key(x)
+        if k in seen: continue
+        seen.add(k); out.append(x)
+    return '/'.join(out) if len(out) == n else ''
+
 def d8(s):
     s = (s or '').strip()
     if re.fullmatch(r'\d{8}', s): return f'{s[:4]}-{s[4:6]}-{s[6:]}'
@@ -236,18 +324,30 @@ def main():
     groups = {}  # base key -> group
     def gkey(kb, eb):
         return (eb or kb or '').lower()
+    code_eng = {}   # 성분코드 -> 영문 성분명 (단일 성분 허가에서)
+    _ce = collections.defaultdict(collections.Counter)
+    for it in dtl:
+        _mm = parse_main(it.get('MAIN_ITEM_INGR'))
+        if len(_mm) == 1 and _mm[0][0] and (it.get('MAIN_INGR_ENG') or '').strip() and '/' not in it['MAIN_INGR_ENG']:
+            _ce[_mm[0][0]][it['MAIN_INGR_ENG'].strip()] += 1
+    code_eng = {k: v.most_common(1)[0][0] for k, v in _ce.items()}
     for it in dtl:
         if (it.get('MAKE_MATERIAL_FLAG') or '') != '완제의약품': continue
         mains = parse_main(it.get('MAIN_ITEM_INGR'))
         seen=set(); _mk=lambda x: re.sub(r'\s', '', x).replace('->', '→')   # 띄어쓰기·화살표 표기만 다른 같은 성분은 하나 (예: 타크로리무스수화물 / 타크로리무스 수화물)
         mains=[m for m in mains if not (_mk(m[1]) in seen or seen.add(_mk(m[1])))]
+        _m0 = list(mains); mains, _drop = merge_alt_mains(mains, it)   # 같은 원료의 두 규격 병기(예: 세파클러/세파클러수화물 각 250mg)는 단일제
+        _eng = it.get('MAIN_INGR_ENG') or ''
+        if _drop:   # 영문 성분명은 식약처가 알파벳순으로 적어 한글 순서와 맞지 않음: 남긴 성분의 코드로, 그 성분 하나만 든 다른 허가의 영문명을 씀
+            _ee = [code_eng.get(m[0]) for m in mains]
+            _eng = '/'.join(sorted(_ee)) if all(_ee) else _eng_dedupe(_eng, len(mains))
         if len(mains) != 1:  # single-ingredient products only for salt grouping; combos get their own key
             kname = '+'.join(m[1] for m in mains) or ''
-            ename = (it.get('MAIN_INGR_ENG') or '').lower()
+            ename = _eng.lower()
             kb, eb = kname, ename
         else:
             kname = mains[0][1]
-            ename = it.get('MAIN_INGR_ENG') or ''
+            ename = _eng
             kb, eb = ko_base(kname), en_base(ename)
         if not kb and not eb: continue
         key = gkey(kb, eb) if len(mains) == 1 else 'combo:' + (eb or kb)
@@ -266,7 +366,7 @@ def main():
             'reexam': it.get('REEXAM_DATE') or '', 'dp': [d8(it.get('DATA_PROTECT_START_DATE')), d8(it.get('DATA_PROTECT_END_DATE'))],
             'imp': '수입' in (it.get('INDUTY_TYPE') or ''), 'cnsgn': it.get('CNSGN_MANUF') if it.get('CNSGN_MANUF') not in (None, 'None') else '',
             'price': ({'p': pr.get('mxCprc'), 'd': d8(str(pr.get('adtStaDd'))), 'unit': pr.get('unit'), 'pay': pr.get('payTpNm')} if pr else None),
-            'mst': mat_strength(it.get('MATERIAL_NAME')),
+            'mst': mat_strength(it.get('MATERIAL_NAME'), _drop),
             'img': img.get(str(seq), ''),
             'kp': sorted(kp_by.get(str(seq), []), key=lambda p: p['end'] or '9999'),
             'pt': [{'no': p.get('PTNT_NO'), 'holder': p.get('PTHD_NM'), 'reg': p.get('PTNT_REG_DT')} for p in pt_by_item.get(str(seq), []) if re.sub(r'-\d{4}$', '', p.get('PTNT_NO') or '') not in dead_no],
