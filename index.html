@@ -129,6 +129,25 @@ footer p{margin:4px 0}
 @media(prefers-reduced-motion:no-preference){.tip{transition:opacity .1s}}
 .xlinks{display:flex;flex-wrap:wrap;gap:8px;max-width:1240px;margin:0 auto;padding:14px 20px 0}.xlinks.ftx{padding:0 0 12px}.xlinks a{font-size:13px;font-weight:600;color:#2F4A7A;text-decoration:none;border:1px solid #c9d3e3;border-radius:16px;padding:5px 12px;background:#fff}.xlinks a:hover,.xlinks a:focus-visible{background:#eef2f8;outline:0}
 details.finfo{margin-top:4px}details.finfo>summary{cursor:pointer;list-style:none;color:var(--mute);font-size:14px;padding:8px 0;min-height:40px;display:flex;align-items:center;gap:6px;touch-action:manipulation}details.finfo>summary::-webkit-details-marker{display:none}details.finfo>summary::before{content:"▶";font-size:10px;transition:transform .15s}details.finfo[open]>summary::before{transform:rotate(90deg)}details.finfo[open]>summary{color:var(--ink)}.fsrc{word-break:keep-all;text-align:center;color:var(--mute);font-size:13px;margin:10px 0 0}
+/* wide PC screens: bigger, fills the screen (phones unchanged) */
+@media(min-width:1400px){.wrap,.xlinks{max-width:min(1680px,88vw);padding-left:32px;padding-right:32px}
+body{font-size:17px}h1{font-size:clamp(46px,3vw,58px)}.sub{font-size:17px}.by{font-size:15px}
+.hero{gap:20px}.years{gap:16px}.today{padding:26px 30px}.today .k,.today .meta{font-size:15.5px}.today .v{font-size:clamp(56px,3.8vw,72px)}.today .v small{font-size:23px}.today dl{font-size:17px}
+.yr{padding:20px 24px}.yr .n{font-size:18px}.yr .a{font-size:clamp(32px,2.2vw,42px)}.yr .s{font-size:15.5px}
+h2{font-size:clamp(26px,1.7vw,32px)}.seg button,.btn{font-size:16px;min-height:48px;padding:0 20px}
+.msum{font-size:17px}.legend{font-size:16px}svg#mchart{height:clamp(300px,34vh,400px)}svg#chart{height:clamp(380px,42vh,500px)}
+svg text[font-size="12"]{font-size:14px}svg text[font-size="13"]{font-size:15px}.tip{font-size:15.5px}
+table{font-size:17px}thead th{font-size:15px}th,td{padding:12px 14px}
+.rc{padding:20px 24px}.rc .k,.rc .s{font-size:15.5px}.rc .v{font-size:clamp(30px,2vw,38px)}.rc .d{font-size:14px}
+.how{font-size:17px}.how h3{font-size:20px}.news{font-size:15.5px}.news span,.news .t{font-size:13px}.more{font-size:15px}
+.note{font-size:14px}footer{font-size:15px}.xlinks a{font-size:14px}}@media(min-width:2200px){.wrap,.xlinks{max-width:min(2200px,88vw)}
+body{font-size:20px}h1{font-size:68px}.sub{font-size:20px}.by{font-size:18px}.xlinks a{font-size:17px;padding:7px 16px}
+.today .k,.today .meta{font-size:18px}.today .v{font-size:88px}.today .v small{font-size:28px}.today dl{font-size:20px}
+.yr .n{font-size:21px}.yr .a{font-size:50px}.yr .s{font-size:18px}h2{font-size:38px}.seg button,.btn{font-size:19px;min-height:54px;padding:0 24px}
+.msum,.legend{font-size:20px}svg#mchart{height:480px}svg#chart{height:600px}
+svg text[font-size="12"]{font-size:17px}svg text[font-size="13"]{font-size:18px}.tip{font-size:18px}
+table{font-size:20px}thead th{font-size:18px}.rc .k,.rc .s{font-size:18px}.rc .v{font-size:44px}.rc .d{font-size:16px}
+.how{font-size:20px}.how h3{font-size:24px}.news{font-size:18px}.news span,.news .t{font-size:15px}.more{font-size:18px}.note{font-size:16px}footer{font-size:18px}}
 </style>
 <script>
 /* load the newest data every time (skip phone/browser caches), and keep the page fresh while open */
