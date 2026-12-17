@@ -467,9 +467,9 @@ if (!H) {
     g += `<polygon points="${x(0)},${y(lo)} ${pts} ${x(ks.length - 1)},${y(lo)}" fill="#2F4A7A" opacity=".08"/>`;
     g += `<polyline points="${pts}" fill="none" stroke="#2F4A7A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
     g += vs.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="${i === ks.length - 1 ? 4.5 : 2.5}" fill="#2F4A7A" stroke="var(--bg)" stroke-width="1.5"/>`).join('');
-    const lab = (i, txt, col, up) => { const tx = Math.min(Math.max(x(i), pad.l + 30), W - pad.r - 30); return `<text x="${tx}" y="${y(vs[i]) + (up ? -9 : 17)}" text-anchor="middle" font-size="12" font-weight="700" fill="${col}">${txt}</text>`; };
-    if (hiI !== ks.length - 1) g += lab(hiI, '최고 ' + fmt(hiV), '#d6105a', true);
-    if (loI !== ks.length - 1 && loI !== hiI) g += lab(loI, '최저 ' + fmt(loV), '#1f4fc4', false);
+    const lab = (i, txt, col, up) => { const tx = Math.min(Math.max(x(i), pad.l + 45), W - pad.r - 45); return `<text x="${tx}" y="${y(vs[i]) + (up ? -9 : 17)}" text-anchor="middle" font-size="12" font-weight="700" fill="${col}">${txt}</text>`; };
+    g += lab(hiI, '최고 ' + fmt(hiV), '#d6105a', true);
+    if (loI !== hiI) g += lab(loI, '최저 ' + fmt(loV), '#1f4fc4', false);
     g += `<line id="mcross" y1="${pad.t}" y2="${Ht - pad.b}" stroke="var(--mute)" stroke-dasharray="3 3" visibility="hidden"/>`;
     g += `<rect id="mhit" x="${pad.l - 10}" y="0" width="${W - pad.l - pad.r + 20}" height="${Ht}" fill="transparent"/>`;
     msvg.innerHTML = g;
