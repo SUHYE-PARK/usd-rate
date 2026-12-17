@@ -56,9 +56,9 @@ FEEDS = {
              re.compile(r'기준금리|통화정책|금융통화위원회|금통위'))],
     # Bank of Japan and European Central Bank: their own official English feeds, monetary-policy items only
     'jp':  [('https://www.boj.or.jp/en/rss/whatsnew.xml', '일본은행', 'boj.or.jp',
-             re.compile(r'(?i)monetary policy|policy rate|statement on|outlook for economic'))],
+             re.compile(r'(?i)monetary policy|policy rate|statement on|outlook for economic|summary of opinions|minutes of the|economic activity and prices'))],
     'ea':  [('https://www.ecb.europa.eu/rss/press.html', '유럽중앙은행', 'ecb.europa.eu',
-             re.compile(r'(?i)monetary policy|interest rate|policy statement'))],
+             re.compile(r'(?i)monetary policy|interest rate|policy statement|governing council|press conference|account of the|economic bulletin|macroeconomic projections'))],
     'gap': [('https://www.bok.or.kr/portal/bbs/P0002017/news.rss?menuNo=200365', '한국은행', 'bok.or.kr', None),
             ('https://www.bok.or.kr/portal/bbs/P0000559/news.rss?menuNo=200690', '한국은행', 'bok.or.kr',
              re.compile(r'환율|외환|국제수지|외화'))],
