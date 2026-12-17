@@ -1,11 +1,11 @@
 window.LIVE = {
- "fetched": "2026-12-17 15:08",
+ "fetched": "2026-12-17 15:14",
  "us": {
   "rate": 4.25,
   "changed": "2026-12-10",
   "prev": 4.0,
   "source": "NY Fed",
-  "checked": "2026-12-17 15:08",
+  "checked": "2026-12-17 15:14",
   "low": 4.0,
   "prevLow": 3.75
  },
@@ -14,28 +14,28 @@ window.LIVE = {
   "changed": "2026-11-26",
   "prev": 3.0,
   "source": "ECOS",
-  "checked": "2026-12-17 15:08"
+  "checked": "2026-12-17 15:14"
  },
  "jp": {
   "rate": 1.25,
   "changed": "2026-09-24",
   "prev": 1.0,
   "source": "BIS",
-  "checked": "2026-12-17 15:08"
+  "checked": "2026-12-17 15:14"
  },
  "ea": {
   "rate": 2.5,
   "changed": "2026-09-16",
   "prev": 2.25,
   "source": "BIS",
-  "checked": "2026-12-17 15:08"
+  "checked": "2026-12-17 15:14"
  },
  "cn": {
   "rate": 3.0,
   "changed": "2025-05-20",
   "prev": 3.1,
   "source": "BIS",
-  "checked": "2026-12-17 15:08"
+  "checked": "2026-12-17 15:14"
  },
  "news": {
   "us": [
@@ -74,7 +74,16 @@ window.LIVE = {
     "url": "https://www.bok.or.kr/portal/bbs/P0000559/view.do?nttId=11067084&menuNo=200690"
    }
   ],
-  "jp": [],
+  "jp": [
+   {
+    "title": "Highlights of the Outlook for Economic Activity and Prices (October 2026)",
+    "press": "일본은행",
+    "date": "2026-11-16",
+    "ts": "2026-11-16 17:00",
+    "site": "boj.or.jp",
+    "url": "https://www.boj.or.jp/en/mopo/outlook/highlight/ten202610.htm"
+   }
+  ],
   "ea": [],
   "gap": [
    {
