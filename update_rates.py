@@ -45,8 +45,13 @@ def num(v):
 opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 
 
-def fetch(key, day):
-    """[tts, ttb, base] for USD on that day, None if no notice that day."""
+OTHER = ('JPY(100)', 'EUR', 'CNH')   # also kept for the last month: yen (per 100), euro, yuan
+FX_DAYS = 35
+
+
+def fetch(key, day, extra=None):
+    """[tts, ttb, base] for USD on that day, None if no notice that day.
+    If extra is a dict, the other currencies of the same answer are put into it."""
     url = f'{API}?authkey={key}&searchdate={day:%Y%m%d}&data=AP01'
     for i in range(3):
         try:
@@ -58,15 +63,23 @@ def fetch(key, day):
                 raise
             print('  retry', day, e)
             time.sleep(3 * (i + 1))
+    usd = None
     for row in rows or []:
         res = row.get('result')
         if res == 3:
             raise SystemExit('EXIM_KEY is not valid (result 3). data.js unchanged.')
         if res == 4:
             raise StopIteration('daily limit reached')
-        if row.get('cur_unit') == 'USD':
-            return [num(row['tts']), num(row['ttb']), num(row['deal_bas_r'])]
-    return None
+        cur = row.get('cur_unit')
+        try:
+            v = [num(row['tts']), num(row['ttb']), num(row['deal_bas_r'])]
+        except Exception:
+            continue
+        if cur == 'USD':
+            usd = v
+        elif extra is not None and cur in OTHER:
+            extra[cur] = v
+    return usd
 
 
 def avg(rows):
@@ -90,6 +103,7 @@ def main():
     today = NOW.date()
     tkey = today.isoformat()
     calls = {tkey: calls.get(tkey, 0)}
+    fx = {k: v for k, v in (old.get('fx') or {}).items() if k >= (today - dt.timedelta(days=FX_DAYS)).isoformat()}
     start = dt.date(today.year - 2, 1, 1)
 
     # newest first: recheck the last few days, then fill any gaps going back
@@ -101,12 +115,18 @@ def main():
             want.append(d)
         d -= dt.timedelta(days=1)
 
+    # other currencies: only the last month, asked once per day (today and the recheck days are refreshed below)
+    fxwant = [today - dt.timedelta(days=i) for i in range(FX_DAYS + 1)]
+    fxwant = [d for d in fxwant if d.weekday() < 5 and d.isoformat() not in fx and d not in want]
+    want = want + fxwant
+
     asked = 0
     for d in want:
         if asked >= PER_RUN or calls[tkey] >= PER_DAY:
             break
+        extra = {}
         try:
-            v = fetch(key, d)
+            v = fetch(key, d, extra)
         except StopIteration:
             print('  daily limit reached')
             break
@@ -118,6 +138,10 @@ def main():
             days.pop(k, None)
         else:
             days[k] = v
+        if extra:
+            fx[k] = extra
+        elif v is None and d != today and (today - d).days <= FX_DAYS:
+            fx[k] = {}
     print(f'asked {asked} days ({calls[tkey]} today)')
 
     have = {k: v for k, v in days.items() if v}
@@ -140,11 +164,11 @@ def main():
             'currency': 'USD', 'source': 'Korea Exim Bank open API', 'bank': '한국수출입은행',
             'fetched': NOW.strftime('%Y-%m-%d %H:%M'),
             'today': {'send': tts, 'receive': ttb, 'base': base, 'noticed': last},
-            'rates': rates, 'exim': ex,
+            'rates': rates, 'exim': ex, 'fx': dict(sorted(fx.items())),
         }
         print('  latest', last, 'send', tts)
     else:
-        payload = dict(old, exim=ex)         # keep showing the old numbers while filling in
+        payload = dict(old, exim=ex, fx=dict(sorted(fx.items())))         # keep showing the old numbers while filling in
 
     tmp = OUT + '.tmp'
     with open(tmp, 'w', encoding='utf-8') as f:
