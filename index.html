@@ -215,7 +215,7 @@ details.finfo{margin-top:4px}details.finfo>summary{cursor:pointer;list-style:non
     <details class="finfo"><summary>출처 · 업데이트 안내</summary>
     <p id="src"></p>
     <p>환율·금리는 평일 업무시간(09시~19시)에 15~30분마다, 주말에는 하루 한 번(09:30 무렵) 자동으로 업데이트됩니다.</p>
-    <p>금리와 공식 자료는 자동 업데이트됩니다 (금리: 뉴욕 연준·FRED, 한국은행 ECOS / 자료: 미국 연준·한국은행이 공개한 RSS, 최근 45일). 언론 기사는 '최신 기사 더 보기'를 누르면 검색 결과로 이동해요.</p>
+    <p id="autonote">금리와 공식 자료는 자동 업데이트됩니다 (금리: 뉴욕 연준·FRED, 한국은행 ECOS / 자료: 미국 연준·한국은행이 공개한 RSS, 최근 45일). 언론 기사는 '최신 기사 더 보기'를 누르면 검색 결과로 이동해요.</p>
     <p>표시되는 해는 오늘 날짜 기준으로 자동으로 정해집니다 (올해 · 작년 · 재작년). 올해는 지난 달까지 + 이번 달 진행분만 나옵니다.</p>
     </details>
   </div>
@@ -234,7 +234,7 @@ if (!window.HANA) {
 <script>
 {
 /* which currency: ?c=JPY / EUR / CNH, anything else is the dollar (old links keep working) */
-const CUR = ({JPY: 'JPY(100)', EUR: 'EUR', CNH: 'CNH', CNY: 'CNH'})[(new URLSearchParams(location.search).get('c') || '').toUpperCase()] || 'USD';
+const CUR = ({JPY: 'JPY(100)', EUR: 'EUR', CNH: 'CNH', CNY: 'CNH'})[(new URLSearchParams(location.search).get('c') || window.__CUR || '').toUpperCase()] || 'USD';
 const CI = {USD: ['달러', '미국 USD'], 'JPY(100)': ['엔화', '일본 JPY · 100엔 기준'], EUR: ['유로', '유럽 EUR'], CNH: ['위안화', '중국 CNH']}[CUR];
 const H = (() => {
   const h = window.HANA;
@@ -246,6 +246,7 @@ const H = (() => {
   return Object.assign({}, h, c, {exim: {days}});
 })();
 if (CUR !== 'USD') {
+  try { var an = document.getElementById('autonote'); if (an) an.textContent = '금리와 공식 자료는 자동 업데이트됩니다 (금리: 국제결제은행(BIS), 한국은행 ECOS / 자료: ' + ({'JPY(100)': '일본은행·한국은행', EUR: '유럽중앙은행·한국은행', CNH: '한국은행'})[CUR] + '이 공개한 공식 자료, 최근 45일). 언론 기사는 \'최신 기사 더 보기\'를 누르면 검색 결과로 이동해요.'; } catch (e) {}
   document.title = CI[0] + ' 송금환율';
   document.querySelector('h1').textContent = CI[0] + ' 송금환율';
   const fs = document.getElementById('fsrc'); if (fs) fs.textContent = '한국수출입은행 · 한국은행 · ' + {'JPY(100)': '일본은행', EUR: '유럽중앙은행', CNH: '중국 인민은행'}[CUR] + ' · BIS 공식 자료 기반';

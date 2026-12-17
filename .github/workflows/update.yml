@@ -87,6 +87,8 @@ jobs:
               echo "$p -> $v"
             fi
           done
+          # yen, euro and yuan pages: copies of the stamped rate page with their own title and link preview
+          python3 make_cur_pages.py || echo "currency pages not rebuilt; the committed copies stay"
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
