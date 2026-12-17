@@ -79,17 +79,29 @@ def when(txt):
 
 
 def official_feed(url, press, site, only):
-    out = []
-    for it in ET.fromstring(get(url).strip().encode('utf-8')).iter('item'):
-        title = re.sub(r'\s+', ' ', html.unescape(it.findtext('title') or '')).strip()
-        link = (it.findtext('link') or '').strip()
+    """RSS 2.0 or RSS 1.0 (RDF, used by the Bank of Japan): tags are matched whatever their namespace."""
+    def kid(el, name):
+        for c in el:
+            if c.tag.rsplit('}', 1)[-1] == name:
+                return (c.text or '').strip()
+        return ''
+    out, seen = [], 0
+    for it in ET.fromstring(get(url).strip().encode('utf-8')).iter():
+        if it.tag.rsplit('}', 1)[-1] != 'item':
+            continue
+        seen += 1
+        title = re.sub(r'\s+', ' ', html.unescape(kid(it, 'title'))).strip()
+        link = kid(it, 'link') or it.get('{http://www.w3.org/1999/02/22-rdf-syntax-ns#}about', '')
+        if link.startswith('http://'):
+            link = 'https://' + link[7:]
         if not title or not link.startswith('https://') or (only and not only.search(title)):
             continue
-        dt = when(it.findtext('pubDate') or it.findtext('{http://purl.org/dc/elements/1.1/}date'))
+        dt = when(kid(it, 'pubDate') or kid(it, 'date'))
         if not dt:
             continue
         out.append({'title': title, 'press': press, 'date': dt.strftime('%Y-%m-%d'),
                     'ts': dt.strftime('%Y-%m-%d %H:%M'), 'site': site, 'url': link})
+    print(f'  {site}: {seen} items, {len(out)} matching')
     return out
 
 
@@ -245,7 +257,7 @@ def norm(t):
     return re.sub(r'[^0-9A-Za-z가-힣]', '', t)[:24]
 
 
-def update_news(old_list, queries):
+def update_news(old_list, queries, max_age=None):
     found = []
     for f in queries:
         try:
@@ -254,7 +266,7 @@ def update_news(old_list, queries):
             print(f'  feed {f[0]} failed:', e)
     if not found:
         print('  no fresh articles; keeping only stored ones still inside the window')
-    cutoff = (NOW - timedelta(days=MAX_AGE)).strftime('%Y-%m-%d')
+    cutoff = (NOW - timedelta(days=max_age or MAX_AGE)).strftime('%Y-%m-%d')
     pool, seen = [], set()
     for a in sorted(found + (old_list or []), key=lambda a: a.get('ts', a['date']), reverse=True):
         k = norm(a['title'])
@@ -301,7 +313,7 @@ def main():
     print('news')
     news = {}
     for k, feeds in FEEDS.items():
-        news[k] = update_news(old.get('news', {}).get(k), feeds)
+        news[k] = update_news(old.get('news', {}).get(k), feeds, 120 if k in ('jp', 'ea') else None)
         for a in news[k]:
             print(f'  [{k}] {a["date"]} {a["press"]} | {a["title"][:50]}')
     data = {'fetched': NOW.strftime('%Y-%m-%d %H:%M'), 'us': us, 'kr': kr, 'jp': jp, 'ea': ea, 'cn': cn, 'news': news}
