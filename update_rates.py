@@ -45,8 +45,7 @@ def num(v):
 opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 
 
-OTHER = ('JPY(100)', 'EUR', 'CNH')   # also kept for the last month: yen (per 100), euro, yuan
-FX_DAYS = 35
+OTHER = ('JPY(100)', 'EUR', 'CNH')   # also kept: yen (per 100), euro, yuan, same three years as the dollar
 
 
 def fetch(key, day, extra=None):
@@ -103,7 +102,7 @@ def main():
     today = NOW.date()
     tkey = today.isoformat()
     calls = {tkey: calls.get(tkey, 0)}
-    fx = {k: v for k, v in (old.get('fx') or {}).items() if k >= (today - dt.timedelta(days=FX_DAYS)).isoformat()}
+    fx = {k: v for k, v in (old.get('fx') or {}).items() if k >= dt.date(today.year - 2, 1, 1).isoformat()}
     start = dt.date(today.year - 2, 1, 1)
 
     # newest first: recheck the last few days, then fill any gaps going back
@@ -115,8 +114,8 @@ def main():
             want.append(d)
         d -= dt.timedelta(days=1)
 
-    # other currencies: only the last month, asked once per day (today and the recheck days are refreshed below)
-    fxwant = [today - dt.timedelta(days=i) for i in range(FX_DAYS + 1)]
+    # other currencies: every business day of the same three years, asked once per day (newest first)
+    fxwant = [today - dt.timedelta(days=i) for i in range((today - start).days + 1)]
     fxwant = [d for d in fxwant if d.weekday() < 5 and d.isoformat() not in fx and d not in want]
     want = want + fxwant
 
@@ -140,7 +139,7 @@ def main():
             days[k] = v
         if extra:
             fx[k] = extra
-        elif v is None and d != today and (today - d).days <= FX_DAYS:
+        elif v is None and d != today:
             fx[k] = {}
     print(f'asked {asked} days ({calls[tkey]} today)')
 
@@ -149,6 +148,8 @@ def main():
     ready = bool(have) and not missing
     ex = {'days': dict(sorted(days.items())), 'calls': calls, 'ready': ready}
     print(f'days with a notice: {len(have)}, still to fetch: {len(missing)}, ready: {ready}')
+    fxmissing = [d for d in fxwant if d != today and d.isoformat() not in fx]
+    print(f'other currencies: {len(fx)} days kept, still to fetch: {len(fxmissing)}')
 
     if ready:
         rates = {}
@@ -166,6 +167,22 @@ def main():
             'today': {'send': tts, 'receive': ttb, 'base': base, 'noticed': last},
             'rates': rates, 'exim': ex, 'fx': dict(sorted(fx.items())),
         }
+        if not fxmissing:                    # each other currency gets the same summary as the dollar
+            cur = {}
+            for c in OTHER:
+                ch = {k: v[c] for k, v in fx.items() if v and c in v}
+                if not ch:
+                    continue
+                r2 = {}
+                for n in (7, 4):
+                    groups = {}
+                    for k in ch:
+                        groups.setdefault(k[:n], {})[k] = ch[k]
+                    for g in sorted(groups):
+                        r2[g] = avg(groups[g])
+                lk = max(ch)
+                cur[c] = {'today': {'send': ch[lk][0], 'receive': ch[lk][1], 'base': ch[lk][2], 'noticed': lk}, 'rates': r2}
+            payload['cur'] = cur
         print('  latest', last, 'send', tts)
     else:
         payload = dict(old, exim=ex, fx=dict(sorted(fx.items())))         # keep showing the old numbers while filling in
