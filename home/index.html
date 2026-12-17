@@ -53,6 +53,7 @@ a.card:focus-visible{outline:3px solid var(--navy);outline-offset:3px}
 .t,.s{word-break:keep-all}.s{min-height:1.6em}
 @media(max-width:480px){.s{min-height:3.1em}}
 footer{width:100%;max-width:880px;margin:0 auto;padding:0 clamp(16px,4vw,32px) 20px;text-align:right;font-size:13px;color:#7a8396}
+.nw{white-space:nowrap}
 @media(prefers-reduced-motion:reduce){a.card{transition:none}a.card:hover{transform:none}}
 </style>
 </head>
@@ -61,7 +62,7 @@ footer{width:100%;max-width:880px;margin:0 auto;padding:0 clamp(16px,4vw,32px) 2
   <h1>Pharma Market Hub</h1>
   <p class="lead">의약품 원료·환율 정보</p>
   <div class="cards">
-    <a class="card" href="https://suhye-park.github.io/usd-rate/?v=20261214a">
+    <a class="card" href="https://suhye-park.github.io/usd-rate/fx/">
       <div class="pic" aria-hidden="true">
         <svg viewBox="0 0 64 64" fill="none" stroke="#2F4A7A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="24" cy="26" r="15" fill="#fff"/>
@@ -73,8 +74,8 @@ footer{width:100%;max-width:880px;margin:0 auto;padding:0 clamp(16px,4vw,32px) 2
         </svg>
       </div>
       <div class="txt">
-        <div class="t">달러 송금환율</div>
-        <div class="s">한국수출입은행 고시</div>
+        <div class="t">주요 통화 송금환율</div>
+        <div class="s"><span class="nw">$ 달러</span> · <span class="nw">¥ 엔화</span> · <span class="nw">€ 유로</span> · <span class="nw">元 위안화</span></div>
         <span class="go">들어가기</span>
       </div>
     </a>

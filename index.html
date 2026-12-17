@@ -150,7 +150,7 @@ details.finfo{margin-top:4px}details.finfo>summary{cursor:pointer;list-style:non
 </script>
 </head>
 <body>
-<nav class="xlinks" aria-label="다른 페이지"><a href="https://suhye-park.github.io/usd-rate/home/?v=20261214a">첫 화면</a><a href="https://suhye-park.github.io/usd-rate/drug/">의약품 검색</a></nav>
+<nav class="xlinks" aria-label="다른 페이지"><a href="https://suhye-park.github.io/usd-rate/home/">첫 화면</a><a href="https://suhye-park.github.io/usd-rate/fx/">통화 선택</a><a href="https://suhye-park.github.io/usd-rate/drug/">의약품 검색</a></nav>
 <header>
   <div class="wrap">
     <div class="top"><h1>달러 송금환율</h1><span class="by">Created by 박수혜 | Dec 12, 2026</span></div>
@@ -210,8 +210,8 @@ details.finfo{margin-top:4px}details.finfo>summary{cursor:pointer;list-style:non
 
 <footer>
   <div class="wrap">
-    <nav class="xlinks ftx" aria-label="다른 페이지"><a href="https://suhye-park.github.io/usd-rate/home/?v=20261214a">첫 화면</a><a href="https://suhye-park.github.io/usd-rate/drug/">의약품 검색</a></nav>
-    <p class="fsrc">한국수출입은행 · 한국은행 · 미국 연준 공식 자료 기반</p>
+    <nav class="xlinks ftx" aria-label="다른 페이지"><a href="https://suhye-park.github.io/usd-rate/home/">첫 화면</a><a href="https://suhye-park.github.io/usd-rate/fx/">통화 선택</a><a href="https://suhye-park.github.io/usd-rate/drug/">의약품 검색</a></nav>
+    <p class="fsrc" id="fsrc">한국수출입은행 · 한국은행 · 미국 연준 공식 자료 기반</p>
     <details class="finfo"><summary>출처 · 업데이트 안내</summary>
     <p id="src"></p>
     <p>환율·금리는 평일 업무시간(09시~19시)에 15~30분마다, 주말에는 하루 한 번(09:30 무렵) 자동으로 업데이트됩니다.</p>
@@ -233,7 +233,23 @@ if (!window.HANA) {
 </script>
 <script>
 {
-const H = window.HANA;
+/* which currency: ?c=JPY / EUR / CNH, anything else is the dollar (old links keep working) */
+const CUR = ({JPY: 'JPY(100)', EUR: 'EUR', CNH: 'CNH', CNY: 'CNH'})[(new URLSearchParams(location.search).get('c') || '').toUpperCase()] || 'USD';
+const CI = {USD: ['달러', '미국 USD'], 'JPY(100)': ['엔화', '일본 JPY · 100엔 기준'], EUR: ['유로', '유럽 EUR'], CNH: ['위안화', '중국 CNH']}[CUR];
+const H = (() => {
+  const h = window.HANA;
+  if (CUR === 'USD' || !h) return h;
+  const c = h.cur && h.cur[CUR];
+  if (!c) return null;                          // not collected yet: shown as a notice below
+  const days = {};
+  Object.keys(h.fx || {}).forEach(k => { const v = h.fx[k]; if (v && v[CUR]) days[k] = v[CUR]; });
+  return Object.assign({}, h, c, {exim: {days}});
+})();
+if (CUR !== 'USD') {
+  document.title = CI[0] + ' 송금환율';
+  document.querySelector('h1').textContent = CI[0] + ' 송금환율';
+  const fs = document.getElementById('fsrc'); if (fs) fs.textContent = '한국수출입은행 · 한국은행 · ' + {'JPY(100)': '일본은행', EUR: '유럽중앙은행', CNH: '중국 인민은행'}[CUR] + ' · BIS 공식 자료 기반';
+}
 const BANK = (H && H.bank) || '한국수출입은행', EXIM = true;
 const $ = id => document.getElementById(id);
 const fmt = v => v == null ? '–' : v.toLocaleString('ko-KR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -246,7 +262,7 @@ const cols = ['var(--y0)', 'var(--y1)', 'var(--y2)'];
 let kind = 'send', chartOutside = null;
 
 if (!H) {
-  $('main').innerHTML = '<p class="empty">환율 데이터를 불러오지 못했어요. 잠시 후 새로고침해 주세요.</p>';
+  $('main').innerHTML = CUR !== 'USD' && window.HANA ? `<p class="empty">${CI[0]} 자료를 모으는 중이에요. 잠시 후 다시 열어 주세요.</p>` : '<p class="empty">환율 데이터를 불러오지 못했어요. 잠시 후 새로고침해 주세요.</p>';
   $('today').textContent = '';
 } else {
   const R = H.rates || {};
@@ -381,7 +397,11 @@ if (!H) {
   const fresh = list => (list || []).filter(a => a && (!a.date || ageDays(a.date + ' 23:59') <= 45));
 
   function drawRates() {
-    if (!O || !L || !L.us || !L.kr) { $('outlook').style.display = 'none'; return; }
+    // which central bank goes with this page's currency (wording and links follow it; the layout stays the same)
+    const FB = {USD: ['us', '미국', '한미', '미국 중앙은행인 <b>연준</b>'], 'JPY(100)': ['jp', '일본', '한일', '일본 중앙은행인 <b>일본은행</b>'],
+                EUR: ['ea', '유로존', '한·유로존', '유럽 중앙은행인 <b>유럽중앙은행(ECB)</b>'], CNH: ['cn', '중국', '한중', '중국 중앙은행인 <b>인민은행</b>']}[CUR];
+    const fk = FB[0];
+    if (!O || !L || !L[fk] || !L.kr || !O[fk]) { $('outlook').style.display = 'none'; return; }
     $('oAsOf').textContent = `금리 업데이트 ${L.fetched}`;
     const move = r => {
       if (r.prev == null || !r.changed) return '';
@@ -391,36 +411,37 @@ if (!H) {
     const warn = r => ageDays(r.checked) > STALE ? `<span class="warn">⚠ 최신 금리 확인이 안 되고 있어요 (마지막 확인 ${r.checked || '없음'})</span>` : '';
     const card = (c, r, list, rateText) => `<div class="rc"><div class="k">${c.name}</div><div class="v">${rateText}</div>
         <div class="s">${move(r)}</div>${warn(r)}${news([...fresh(list), c.official], true)}</div>`;
-    const us = L.us, kr = L.kr, N = L.news || {};
-    const gap = us.rate - kr.rate;
+    const us = L[fk], kr = L.kr, N = L.news || {};
+    const gap = Math.round((us.rate - kr.rate) * 100) / 100;
     $('rates').innerHTML =
-      card(O.us, us, N.us, us.low != null ? `${(+us.low).toFixed(2)}~${pct(us.rate)}` : pct(us.rate)) +
+      card(O[fk], us, N[fk], us.low != null ? `${(+us.low).toFixed(2)}~${pct(us.rate)}` : pct(us.rate)) +
       card(O.kr, kr, N.kr, pct(kr.rate)) +
-      `<div class="rc"><div class="k">한미 금리 차이</div>
-      <div class="v">${gap === 0 ? '같음' : (gap > 0 ? '미국이 ' : '한국이 ') + Math.abs(gap).toFixed(2) + '%p ↑'}</div>
-      <div class="s">미국은 범위 위쪽 기준 · 차이가 벌어질수록 달러로 돈이 몰려 환율이 오르기 쉬움</div>${news(fresh(N.gap), false)}</div>`;
-    $('more').href = O.more;
-    $('oStory').innerHTML = story(us, kr, gap);
+      `<div class="rc"><div class="k">${FB[2]} 금리 차이</div>
+      <div class="v">${gap === 0 ? '같음' : (gap > 0 ? FB[1] + '이 ' : '한국이 ') + Math.abs(gap).toFixed(2) + '%p ↑'}</div>
+      <div class="s">${CUR === 'USD' ? '미국은 범위 위쪽 기준 · ' : ''}금리가 높은 쪽으로 돈이 몰리기 쉬움</div>${news(fresh(N.gap), false)}</div>`;
+    $('more').href = (O.moreBy && O.moreBy[CUR]) || O.more;
+    $('oStory').innerHTML = story(us, kr, gap, FB);
   }
 
-  function story(us, kr, gap) {
+  function story(us, kr, gap, FB) {
     const won = v => Math.round(v).toLocaleString('ko-KR') + '원';
     const verb = r => r.prev == null ? '바꿨어요.' : r.rate > r.prev ? '올렸어요.' : r.rate < r.prev ? '내렸어요.' : '그대로 뒀어요.';
-    const usR = `${(+us.low).toFixed(2)}~${pct(us.rate)}`;
+    const usR = us.low != null ? `${(+us.low).toFixed(2)}~${pct(us.rate)}` : pct(us.rate);
+    const cn = CI[0], unit = CUR === 'JPY(100)' ? '100엔당 ' : '';
     const P = [];
 
     // 1. 지금
     let a = '';
-    a += `미국 중앙은행인 <b>연준</b>은 ${mdKo(us.changed)}(한국 시간)에 기준금리를 <b>${usR}</b>로 ${verb(us)} `
+    a += `${FB[3]}은 ${mdKo(us.changed)}${CUR === 'USD' ? '(한국 시간)' : ''}에 ${CUR === 'USD' ? '기준금리' : '정책금리'}를 <b>${usR}</b>로 ${verb(us)} `
        + `우리나라 <b>한국은행</b>은 ${mdKo(kr.changed)}에 <b>${pct(kr.rate)}</b>로 ${verb(kr)} `
-       + (gap > 0 ? `그래서 지금은 <b>미국 금리가 ${gap.toFixed(2)}%p 더 높아요.</b> 금리는 '돈을 맡기면 받는 이자'라서, 미국 이자가 더 높으면 돈이 달러 쪽으로 몰리고 달러 값(환율)이 오르기 쉬워요.`
-          : gap < 0 ? `그래서 지금은 <b>한국 금리가 ${(-gap).toFixed(2)}%p 더 높아요.</b> 돈이 원화 쪽으로 오기 쉬워 환율이 내려가기 쉬운 상태예요.`
+       + (gap > 0 ? `그래서 지금은 <b>${FB[1]} 금리가 ${gap.toFixed(2)}%p 더 높아요.</b> 금리는 '돈을 맡기면 받는 이자'라서, ${FB[1]} 이자가 더 높으면 돈이 ${cn} 쪽으로 몰리고 ${cn} 값(환율)이 오르기 쉬워요.`
+          : gap < 0 ? `그래서 지금은 <b>한국 금리가 ${(-gap).toFixed(2)}%p 더 높아요.</b> 금리는 '돈을 맡기면 받는 이자'라서, 돈이 원화 쪽으로 오기 쉬워 ${cn} 값(환율)이 오르기 어려운 쪽이에요.`
           : '지금은 두 나라 금리가 같아요.');
     const ks = Object.keys(R).filter(k => k.length === 7).sort();
     if (T && ks.length >= 4) {
       const cur = R[ks[ks.length - 1]].send, ago = R[ks[ks.length - 4]].send, d = cur - ago;
-      a += ` 오늘 ${BANK} <b>송금 보낼 때 환율은 ${fmt(T.send)}원</b>이고, 석 달 전(${+ks[ks.length - 4].slice(5)}월 평균 ${won(ago)})보다 `
-         + (Math.abs(d) < 10 ? '비슷한 수준이에요.' : `<b>${won(Math.abs(d))} ${d > 0 ? '올랐어요' : '내려왔어요'}</b>.`);
+      a += ` 오늘 ${BANK} <b>${cn} 송금 보낼 때 환율은 ${unit}${fmt(T.send)}원</b>이고, 석 달 전(${+ks[ks.length - 4].slice(5)}월 평균 ${won(ago)})보다 `
+         + (Math.abs(d) < cur * 0.007 ? '비슷한 수준이에요.' : `<b>${won(Math.abs(d))} ${d > 0 ? '올랐어요' : '내려왔어요'}</b>.`);
     }
     P.push(a);
 
@@ -528,7 +549,7 @@ if (!H) {
   });
 
   $('src').textContent = `출처: 한국수출입은행 고시 환율 (공식 Open API) · 마지막 업데이트 ${H.fetched}`;
-  $('sub').textContent = `출처: ${BANK} 고시 환율 · 미국 USD · 월평균${EXIM ? '' : ' (최종 고시 기준)'}`;
+  $('sub').textContent = `출처: ${BANK} 고시 환율 · ${CI[1]} · 월평균${EXIM ? '' : ' (최종 고시 기준)'}`;
   if (window.ResizeObserver) { new ResizeObserver(drawChart).observe(svg); new ResizeObserver(drawMonth).observe(msvg); } else window.addEventListener('resize', () => { drawChart(); drawMonth(); });
   drawRates();
   render();
