@@ -71,6 +71,8 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .legend i{width:18px;height:3px;border-radius:2px;display:inline-block}
 .chartbox{position:relative}
 svg#chart{width:100%;height:340px;display:block}
+svg#mchart{width:100%;height:260px;display:block}
+.msum{margin:6px 0 10px;font-size:15px;color:var(--mute);line-height:1.6;word-break:keep-all}.msum b{color:var(--ink)}.msum .up{color:#d6105a}.msum .dn{color:#1f4fc4}
 .tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:none;white-space:nowrap}
 .tip b{display:block;margin-bottom:2px}
 .tip div{display:flex;gap:8px;align-items:center;font-variant-numeric:tabular-nums}
@@ -170,6 +172,12 @@ footer p{margin:4px 0}
     </div>
     <div class="legend" id="legend"></div>
     <div class="chartbox"><svg id="chart" role="img" aria-label="3개년 월평균 환율 꺾은선 그래프"></svg><div class="tip" id="tip"></div></div>
+  </section>
+
+  <section id="month" hidden>
+    <div class="bar"><h2 id="mTitle">최근 한 달 추이</h2></div>
+    <p class="msum" id="mSum"></p>
+    <div class="chartbox"><svg id="mchart" role="img" aria-label="최근 한 달 영업일별 환율 꺾은선 그래프"></svg><div class="tip" id="mtip"></div></div>
   </section>
 
 
@@ -419,7 +427,75 @@ if (!H) {
       `<li><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a><span>${esc(a.press)}${a.date ? ' · ' + esc(a.date) : ''}</span></li>`).join('') + '</ul>';
   }
 
-  function render() { drawYears(); drawLegend(); drawTable(); drawChart(); }
+  // ---- 최근 한 달: 영업일별 고시 환율 ----
+  const msvg = $('mchart'), mtip = $('mtip');
+  let mOutside = null;
+  function drawMonth() {
+    const D = H && H.exim && H.exim.days;
+    if (!D) return;
+    const idx = kind === 'send' ? 0 : 2;
+    const last = Object.keys(D).filter(k => Array.isArray(D[k]) && D[k][idx] != null).sort();
+    if (last.length < 2) return;
+    const end = new Date(last[last.length - 1] + 'T00:00:00'); const from = new Date(end); from.setMonth(from.getMonth() - 1);
+    const fk = from.getFullYear() + '-' + String(from.getMonth() + 1).padStart(2, '0') + '-' + String(from.getDate()).padStart(2, '0');
+    const ks = last.filter(k => k >= fk);
+    if (ks.length < 2) return;
+    $('month').hidden = false;
+    const vs = ks.map(k => D[k][idx]);
+    const md = k => +k.slice(5, 7) + '/' + +k.slice(8);
+    const a = vs[0], b = vs[vs.length - 1], d = b - a;
+    const hiV = Math.max(...vs), loV = Math.min(...vs), hiI = vs.indexOf(hiV), loI = vs.indexOf(loV);
+    $('mSum').innerHTML = `${kind === 'send' ? '송금 보낼 때' : '매매기준율'} · 영업일별 고시<br>`
+      + `<span class="nw">${md(ks[0])} <b>${fmt(a)}원</b></span> → <span class="nw">${md(ks[ks.length - 1])} <b>${fmt(b)}원</b></span> `
+      + (Math.abs(d) < 0.005 ? '<span class="nw">(변동 없음)</span>' : `<b class="nw ${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲' : '▼'} ${fmt(Math.abs(d))}원</b>`)
+      + `<br><span class="nw">최고 ${fmt(hiV)}원 (${md(ks[hiI])})</span> · <span class="nw">최저 ${fmt(loV)}원 (${md(ks[loI])})</span>`;
+    const W = msvg.clientWidth, Ht = msvg.clientHeight;
+    const pad = {l: 56, r: 20, t: 18, b: 30};
+    const span = Math.max(hiV - loV, 10), step = span > 60 ? 20 : span > 25 ? 10 : 5;
+    const lo = Math.floor((loV - span * .15) / step) * step, hi = Math.ceil((hiV + span * .15) / step) * step;
+    const x = i => pad.l + i * (W - pad.l - pad.r) / (ks.length - 1);
+    const y = v => pad.t + (hi - v) * (Ht - pad.t - pad.b) / (hi - lo);
+    let g = '';
+    for (let v = lo; v <= hi; v += step)
+      g += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pad.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${v.toLocaleString('ko-KR')}</text>`;
+    const every = Math.ceil(ks.length / (W < 480 ? 4 : 8));
+    ks.forEach((k, i) => { if ((ks.length - 1 - i) % every === 0) g += `<text x="${x(i)}" y="${Ht - 8}" text-anchor="middle" font-size="12" fill="var(--mute)">${md(k)}</text>`; });
+    const pts = vs.map((v, i) => x(i) + ',' + y(v)).join(' ');
+    g += `<polygon points="${x(0)},${y(lo)} ${pts} ${x(ks.length - 1)},${y(lo)}" fill="#2F4A7A" opacity=".08"/>`;
+    g += `<polyline points="${pts}" fill="none" stroke="#2F4A7A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    g += vs.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="${i === ks.length - 1 ? 4.5 : 2.5}" fill="#2F4A7A" stroke="var(--bg)" stroke-width="1.5"/>`).join('');
+    const lab = (i, txt, col, up) => { const tx = Math.min(Math.max(x(i), pad.l + 30), W - pad.r - 30); return `<text x="${tx}" y="${y(vs[i]) + (up ? -9 : 17)}" text-anchor="middle" font-size="12" font-weight="700" fill="${col}">${txt}</text>`; };
+    if (hiI !== ks.length - 1) g += lab(hiI, '최고 ' + fmt(hiV), '#d6105a', true);
+    if (loI !== ks.length - 1 && loI !== hiI) g += lab(loI, '최저 ' + fmt(loV), '#1f4fc4', false);
+    g += `<line id="mcross" y1="${pad.t}" y2="${Ht - pad.b}" stroke="var(--mute)" stroke-dasharray="3 3" visibility="hidden"/>`;
+    g += `<rect id="mhit" x="${pad.l - 10}" y="0" width="${W - pad.l - pad.r + 20}" height="${Ht}" fill="transparent"/>`;
+    msvg.innerHTML = g;
+    const cross = msvg.querySelector('#mcross');
+    const hide = () => { mtip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); };
+    const move = ev => {
+      if (ev.touches && !ev.touches.length) return;
+      const r = msvg.getBoundingClientRect();
+      const px = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
+      const i = Math.max(0, Math.min(ks.length - 1, Math.round((px - pad.l) / ((W - pad.l - pad.r) / (ks.length - 1)))));
+      cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('visibility', 'visible');
+      const dd = vs[i] - (i ? vs[i - 1] : vs[i]);
+      mtip.innerHTML = `<b>${+ks[i].slice(5, 7)}월 ${+ks[i].slice(8)}일</b><div>${fmt(vs[i])}원</div>` + (i ? `<div style="color:var(--mute)">전 영업일보다 ${dd > 0 ? '▲' : dd < 0 ? '▼' : ''} ${fmt(Math.abs(dd))}</div>` : '');
+      mtip.style.display = 'block';
+      const tw = mtip.offsetWidth;
+      mtip.style.left = (x(i) + 14 + tw > W ? x(i) - 14 - tw : x(i) + 14) + 'px';
+      mtip.style.top = pad.t + 'px';
+    };
+    const hit = msvg.querySelector('#mhit');
+    hit.addEventListener('mousemove', move);
+    hit.addEventListener('mouseleave', hide);
+    hit.addEventListener('touchstart', move, {passive: true});
+    hit.addEventListener('touchmove', move, {passive: true});
+    if (mOutside) document.removeEventListener('touchstart', mOutside);
+    mOutside = ev => { if (!msvg.contains(ev.target)) hide(); };
+    document.addEventListener('touchstart', mOutside, {passive: true});
+  }
+
+  function render() { drawYears(); drawLegend(); drawTable(); drawChart(); drawMonth(); }
   const setKind = k => { kind = k; $('tSend').setAttribute('aria-pressed', k === 'send'); $('tBase').setAttribute('aria-pressed', k === 'base'); render(); };
   $('tSend').addEventListener('click', () => setKind('send'));
   $('tBase').addEventListener('click', () => setKind('base'));
@@ -434,7 +510,7 @@ if (!H) {
 
   $('src').textContent = `출처: 한국수출입은행 고시 환율 (공식 Open API) · 마지막 업데이트 ${H.fetched}`;
   $('sub').textContent = `출처: ${BANK} 고시 환율 · 미국 USD · 월평균${EXIM ? '' : ' (최종 고시 기준)'}`;
-  if (window.ResizeObserver) new ResizeObserver(drawChart).observe(svg); else window.addEventListener('resize', drawChart);
+  if (window.ResizeObserver) { new ResizeObserver(drawChart).observe(svg); new ResizeObserver(drawMonth).observe(msvg); } else window.addEventListener('resize', () => { drawChart(); drawMonth(); });
   drawRates();
   render();
 }
