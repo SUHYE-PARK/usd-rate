@@ -322,10 +322,11 @@ table.sm th.dd,table.sm td.dd{text-align:center}table.sm th.pr,table.sm td.pr{pa
 /* 결과·상세 화면 상단: 첫 화면처럼 여유 있게. 버튼 → 제목 → 검색창, 아래 결과와 넉넉히 띄움 (상단은 고정하지 않고 함께 스크롤) */
 #bar{position:static}
 #bar .wrap{padding-top:30px;padding-bottom:28px;row-gap:12px}
-#bar .logo{display:block;flex-basis:100%;text-align:center;font-size:25px;font-weight:800;letter-spacing:-.8px;line-height:1.3;color:var(--ink);margin:8px 0 6px;word-break:keep-all;white-space:normal}
-#bar .logo:hover{color:var(--brand)}
+#bar .logo{display:block;flex-basis:100%;cursor:default;text-align:center;font-size:25px;font-weight:800;letter-spacing:-.8px;line-height:1.3;color:var(--ink);margin:8px 0 6px;word-break:keep-all;white-space:normal}
+
 #out.wrap{padding-top:44px}
 @media(max-width:640px){#bar .wrap{padding-top:16px;padding-bottom:18px;row-gap:8px}#bar .logo{font-size:20px;margin:4px 0 2px}#out.wrap{padding-top:24px}}
+.xlinks a{display:inline-flex;align-items:center;gap:4px}.xlinks a svg{flex:none}
 </style>
 <script>
 /* page version check: an old cached copy (e.g. KakaoTalk in-app browser) loads the newest page by itself, on open and when brought back to the screen */
@@ -339,7 +340,7 @@ chk();document.addEventListener('visibilitychange',function(){if(!document.hidde
 </head>
 <body>
 <section id="home">
-  <nav class="xlinks" aria-label="다른 페이지"><a href="https://suhye-park.github.io/usd-rate/home/" rel="noopener">첫 화면</a><a href="https://suhye-park.github.io/usd-rate/fx/" rel="noopener">환율 보기</a></nav>
+  <nav class="xlinks" aria-label="다른 페이지"><a href="https://suhye-park.github.io/usd-rate/home/" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg>첫 화면</a><a href="https://suhye-park.github.io/usd-rate/fx/" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15"/><path d="M15 4l4 4-4 4"/><path d="M20 16H5"/><path d="M9 12l-4 4 4 4"/></svg>환율 보기</a></nav>
   <div class="hero">
     <h1><span>의약품 원료·완제</span> <span>통합 검색</span></h1>
     <p class="eng">PHARMACEUTICAL API &amp; PRODUCT SEARCH</p>
@@ -358,7 +359,7 @@ chk();document.addEventListener('visibilitychange',function(){if(!document.hidde
 </section>
 <header id="bar"><div class="wrap">
   <div class="nav"><button type="button" id="back" aria-label="뒤로" title="뒤로"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>뒤로</span></button><button type="button" id="tohome" aria-label="처음으로" title="처음으로"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg><span>처음으로</span></button><a class="fx" href="https://suhye-park.github.io/usd-rate/fx/" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15"/><path d="M15 4l4 4-4 4"/><path d="M20 16H5"/><path d="M9 12l-4 4 4 4"/></svg><span>환율 보기</span></a></div>
-  <a class="logo" href="#" id="logo">의약품 원료·완제 통합 검색</a>
+  <p class="logo" id="logo">의약품 원료·완제 통합 검색</p>
   <form class="sbox" id="f2" role="search" autocomplete="off">
     <input id="q2" type="search" enterkeyhint="search" aria-label="검색어">
     <button class="go" type="submit" aria-label="검색" title="검색"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button>
@@ -1104,7 +1105,7 @@ function statusWarn(){
 }
 
 function foot(){
-  $('foot').innerHTML=`<nav class="xlinks ftx" aria-label="다른 페이지"><a href="https://suhye-park.github.io/usd-rate/home/" rel="noopener">첫 화면</a><a href="https://suhye-park.github.io/usd-rate/fx/" rel="noopener">환율 보기</a></nav><p class="srcline">식약처 · 심평원 · FDA 등 정부기관 공식 자료 기반</p><div class="fc"><span id="upd2"></span><span>Created by 박수혜 | Dec 13, 2026</span></div><details><summary>출처 · 이용허락 · 분류 기준</summary>
+  $('foot').innerHTML=`<nav class="xlinks ftx" aria-label="다른 페이지"><a href="https://suhye-park.github.io/usd-rate/home/" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg>첫 화면</a><a href="https://suhye-park.github.io/usd-rate/fx/" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15"/><path d="M15 4l4 4-4 4"/><path d="M20 16H5"/><path d="M9 12l-4 4 4 4"/></svg>환율 보기</a></nav><p class="srcline">식약처 · 심평원 · FDA 등 정부기관 공식 자료 기반</p><div class="fc"><span id="upd2"></span><span>Created by 박수혜 | Dec 13, 2026</span></div><details><summary>출처 · 이용허락 · 분류 기준</summary>
   <p>국내 (공공데이터포털 OpenAPI): 식품의약품안전처 <a href="https://www.data.go.kr/data/15095677/openapi.do" rel="noopener noreferrer">의약품 제품 허가정보</a> · <a href="https://www.data.go.kr/data/15057075/openapi.do" rel="noopener noreferrer">원료의약품등록(DMF)현황</a> · <a href="https://www.data.go.kr/data/15117409/openapi.do" rel="noopener noreferrer">의약품 국내 특허현황</a> (이용허락범위 제한 없음), 건강보험심사평가원 <a href="https://www.data.go.kr/data/15054445/openapi.do" rel="noopener noreferrer">약가기준정보조회서비스</a> (공공누리 제1유형: 출처표시). 미국: FDA <a href="https://www.fda.gov/drugs/drug-approvals-and-databases/orange-book-data-files" rel="noopener noreferrer">Orange Book data files</a> (미국 연방정부 공개자료), <a href="https://www.fda.gov/drugs/drug-approvals-and-databases/drugsfda-data-files" rel="noopener noreferrer">Drugs@FDA</a>·<a href="https://open.fda.gov/" rel="noopener noreferrer">openFDA</a> (공개자료). 유럽: <a href="https://www.ema.europa.eu/en/medicines" rel="noopener noreferrer">EMA Medicines</a> (출처 표시 조건 재사용). 해외 기관 소식: EMA·WHO 공식 뉴스 제목·링크. 관련 기사: 데일리팜·약업신문·약사공론·메디파나뉴스 기사 목록의 제목·링크만 표시(본문 미저장, 저작권은 각 언론사), 공식 자료 아님. 각 값 옆 출처 태그는 해당 품목·등록번호의 원문 화면으로 연결됩니다. 매일 10:00·15:00(KST)에 전체를 다시 받아 교체하며, 현재 유효한 허가·등록·특허만 표시합니다.</p>
   <p>[오리지널] 식약처 신약 또는 FDA 최초 승인 상품과 같은 국내 품목 · [제네릭] 오리지널과 주성분명이 같은 품목 · [다른 염] 염 표기만 다른 품목</p>
   <p>모든 값은 위 기관의 공식 데이터를 그대로 옮긴 것이며, 업무 판단 전에는 출처 링크의 원문을 확인하십시오.</p></details>`;
@@ -1131,7 +1132,6 @@ async function load(){
   }catch(e){console.error(e);L.textContent='데이터를 불러오지 못했습니다. 새로고침해 주십시오.'}
   route();
 }
-$('logo').addEventListener('click',e=>{e.preventDefault();location.hash=''});
 $('tohome').addEventListener('click',()=>{location.hash=''});
 $('back').addEventListener('click',goBack);
 window.addEventListener('hashchange',route);
