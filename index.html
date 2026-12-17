@@ -128,6 +128,7 @@ footer p{margin:4px 0}
 @media(max-width:360px){#tbl{font-size:12px}#tbl th,#tbl td{padding:8px 3px}}
 @media(prefers-reduced-motion:no-preference){.tip{transition:opacity .1s}}
 .xlinks{display:flex;flex-wrap:wrap;gap:8px;max-width:1240px;margin:0 auto;padding:14px 20px 0}.xlinks.ftx{padding:0 0 12px}.xlinks a{font-size:13px;font-weight:600;color:#2F4A7A;text-decoration:none;border:1px solid #c9d3e3;border-radius:16px;padding:5px 12px;background:#fff}.xlinks a:hover,.xlinks a:focus-visible{background:#eef2f8;outline:0}
+details.finfo{margin-top:4px}details.finfo>summary{cursor:pointer;list-style:none;color:var(--mute);font-size:14px;padding:8px 0;min-height:40px;display:flex;align-items:center;gap:6px;touch-action:manipulation}details.finfo>summary::-webkit-details-marker{display:none}details.finfo>summary::before{content:"▶";font-size:10px;transition:transform .15s}details.finfo[open]>summary::before{transform:rotate(90deg)}details.finfo[open]>summary{color:var(--ink)}.fsrc{word-break:keep-all;text-align:center;color:var(--mute);font-size:13px;margin:10px 0 0}
 </style>
 <script>
 /* load the newest data every time (skip phone/browser caches), and keep the page fresh while open */
@@ -210,10 +211,13 @@ footer p{margin:4px 0}
 <footer>
   <div class="wrap">
     <nav class="xlinks ftx" aria-label="다른 페이지"><a href="https://suhye-park.github.io/usd-rate/home/?v=20261214a">첫 화면</a><a href="https://suhye-park.github.io/usd-rate/drug/">의약품 검색</a></nav>
+    <p class="fsrc">한국수출입은행 · 한국은행 · 미국 연준 공식 자료 기반</p>
+    <details class="finfo"><summary>출처 · 업데이트 안내</summary>
     <p id="src"></p>
     <p>환율·금리는 평일 업무시간(09시~19시)에 15~30분마다, 주말에는 하루 한 번(09:30 무렵) 자동으로 업데이트됩니다.</p>
     <p>금리와 공식 자료는 자동 업데이트됩니다 (금리: 뉴욕 연준·FRED, 한국은행 ECOS / 자료: 미국 연준·한국은행이 공개한 RSS, 최근 45일). 언론 기사는 '최신 기사 더 보기'를 누르면 검색 결과로 이동해요.</p>
     <p>표시되는 해는 오늘 날짜 기준으로 자동으로 정해집니다 (올해 · 작년 · 재작년). 올해는 지난 달까지 + 이번 달 진행분만 나옵니다.</p>
+    </details>
   </div>
 </footer>
 
@@ -466,10 +470,22 @@ if (!H) {
     const pts = vs.map((v, i) => x(i) + ',' + y(v)).join(' ');
     g += `<polygon points="${x(0)},${y(lo)} ${pts} ${x(ks.length - 1)},${y(lo)}" fill="#2F4A7A" opacity=".08"/>`;
     g += `<polyline points="${pts}" fill="none" stroke="#2F4A7A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
-    g += vs.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="${i === ks.length - 1 ? 4.5 : 2.5}" fill="#2F4A7A" stroke="var(--bg)" stroke-width="1.5"/>`).join('');
-    const lab = (i, txt, col, up) => { const tx = Math.min(Math.max(x(i), pad.l + 45), W - pad.r - 45); return `<text x="${tx}" y="${y(vs[i]) + (up ? -9 : 17)}" text-anchor="middle" font-size="12" font-weight="700" fill="${col}">${txt}</text>`; };
-    g += lab(hiI, '최고 ' + fmt(hiV), '#d6105a', true);
-    if (loI !== hiI) g += lab(loI, '최저 ' + fmt(loV), '#1f4fc4', false);
+    // every business day a small dot; high (red), low (blue) and today (navy ring) stand out with their amounts
+    const n = ks.length - 1, RED = '#d6105a', BLUE = '#1f4fc4', NAVY = '#2F4A7A';
+    g += vs.map((v, i) => (i === hiI || i === loI || i === n) ? '' : `<circle cx="${x(i)}" cy="${y(v)}" r="2.5" fill="${NAVY}" stroke="var(--bg)" stroke-width="1.5"/>`).join('');
+    const lab = (i, txt, col, up) => { const tx = Math.min(Math.max(x(i), pad.l + 55), W - pad.r - 55); return `<text x="${tx}" y="${y(vs[i]) + (up ? -14 : 24)}" text-anchor="middle" font-size="13" font-weight="800" fill="${col}" stroke="var(--bg)" stroke-width="4" paint-order="stroke">${txt}</text>`; };
+    const big = (i, col) => `<circle cx="${x(i)}" cy="${y(vs[i])}" r="6" fill="${col}" stroke="var(--bg)" stroke-width="2"/>`;
+    const ring = i => `<circle cx="${x(i)}" cy="${y(vs[i])}" r="10" fill="none" stroke="${NAVY}" stroke-width="2.5"/>`;
+    const tag = i => [i === n ? '오늘' : '', i === hiI ? '최고' : '', i === loI && loI !== hiI ? '최저' : ''].filter(Boolean).join('·');
+    const done = new Set();
+    [[hiI, RED, true], [loI, BLUE, false], [n, NAVY, vs[n] >= (hiV + loV) / 2]].forEach(([i, col, up]) => {
+      if (done.has(i)) return; done.add(i);
+      const c = i === hiI ? RED : i === loI ? BLUE : col, u = i === hiI ? true : i === loI ? false : up;
+      const side = i === n && i !== hiI && i !== loI   // today alone: label sits to the left of the ring, clear of the line
+        ? `<text x="${x(i) - 16}" y="${y(vs[i]) + 5}" text-anchor="end" font-size="13" font-weight="800" fill="${c}" stroke="var(--bg)" stroke-width="4" paint-order="stroke">${tag(i)} ${fmt(vs[i])}</text>`
+        : lab(i, `${tag(i)} ${fmt(vs[i])}`, c, u);
+      g += big(i, c) + (i === n ? ring(i) : '') + side;
+    });
     g += `<line id="mcross" y1="${pad.t}" y2="${Ht - pad.b}" stroke="var(--mute)" stroke-dasharray="3 3" visibility="hidden"/>`;
     g += `<rect id="mhit" x="${pad.l - 10}" y="0" width="${W - pad.l - pad.r + 20}" height="${Ht}" fill="transparent"/>`;
     msvg.innerHTML = g;
