@@ -152,7 +152,7 @@ footer p{margin:4px 0}
 <nav class="xlinks" aria-label="다른 페이지"><a href="https://suhye-park.github.io/usd-rate/home/?v=20261214a">첫 화면</a><a href="https://suhye-park.github.io/usd-rate/drug/">의약품 검색</a></nav>
 <header>
   <div class="wrap">
-    <div class="top"><h1>달러 송금환율 3년 비교</h1><span class="by">Created by 박수혜 | Dec 12, 2026</span></div>
+    <div class="top"><h1>달러 송금환율</h1><span class="by">Created by 박수혜 | Dec 12, 2026</span></div>
     <p class="sub" id="sub">출처: 은행 고시 환율 · 미국 USD · 월평균</p>
     <div class="hero">
       <div class="today" id="today"></div>
@@ -305,7 +305,7 @@ if (!H) {
 
   function drawLegend() {
     $('legend').innerHTML = years.map((y, i) => `<span><i style="background:${cols[i]}"></i>${y}년</span>`).join('');
-    $('chartTitle').textContent = '3년 월평균 비교';
+    $('chartTitle').textContent = '3개년 월평균 비교';
   }
 
   const svg = $('chart'), tip = $('tip');
