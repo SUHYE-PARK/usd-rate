@@ -3,6 +3,7 @@
 Rates
   US  : FRED (DFEDTARL / DFEDTARU), fallback BIS policy rates
   KR  : Bank of Korea ECOS (base rate 722Y001 / 0101000), fallback BIS
+  JP / euro area / CN : BIS central bank policy rates (official statistics)
 News
   Only official public feeds that may be shown elsewhere with a link back:
   US Federal Reserve monetary-policy press releases (US government, public domain)
@@ -31,6 +32,7 @@ TRUSTED = {
     # official bodies
     'bok.or.kr': '한국은행', 'moef.go.kr': '기획재정부', 'korea.kr': '대한민국 정책브리핑',
     'kostat.go.kr': '국가데이터처', 'federalreserve.gov': '미국 연준',
+    'boj.or.jp': '일본은행', 'ecb.europa.eu': '유럽중앙은행',
     # news agencies
     'yna.co.kr': '연합뉴스', 'einfomax.co.kr': '연합인포맥스', 'news1.kr': '뉴스1', 'newsis.com': '뉴시스',
     # economic / financial dailies
@@ -52,6 +54,11 @@ FEEDS = {
     'us':  [('https://www.federalreserve.gov/feeds/press_monetary.xml', '미국 연준', 'federalreserve.gov', None)],
     'kr':  [('https://www.bok.or.kr/portal/bbs/P0000559/news.rss?menuNo=200690', '한국은행', 'bok.or.kr',
              re.compile(r'기준금리|통화정책|금융통화위원회|금통위'))],
+    # Bank of Japan and European Central Bank: their own official English feeds, monetary-policy items only
+    'jp':  [('https://www.boj.or.jp/en/rss/whatsnew.xml', '일본은행', 'boj.or.jp',
+             re.compile(r'(?i)monetary policy|policy rate|statement on|outlook for economic'))],
+    'ea':  [('https://www.ecb.europa.eu/rss/press.html', '유럽중앙은행', 'ecb.europa.eu',
+             re.compile(r'(?i)monetary policy|interest rate|policy statement'))],
     'gap': [('https://www.bok.or.kr/portal/bbs/P0002017/news.rss?menuNo=200365', '한국은행', 'bok.or.kr', None),
             ('https://www.bok.or.kr/portal/bbs/P0000559/news.rss?menuNo=200690', '한국은행', 'bok.or.kr',
              re.compile(r'환율|외환|국제수지|외화'))],
@@ -271,19 +278,33 @@ def update_news(old_list, queries):
     return pick
 
 
+def update_bis_rate(old, country):
+    """Other central banks' policy rates from the Bank for International Settlements (official statistics)."""
+    try:
+        s = bis(country)
+        return merge_rate(old, *last_change(s), 'BIS', s[-1][0])
+    except Exception as e:
+        print(f'  BIS {country} failed:', e)
+    return old
+
+
 def main():
     old = load_old()
     print('rates')
     us = update_us(old.get('us'))
     kr = update_kr(old.get('kr'))
     print('  US', us and us.get('rate'), us and us.get('source'), '| KR', kr and kr.get('rate'), kr and kr.get('source'))
+    jp = update_bis_rate(old.get('jp'), 'JP')
+    ea = update_bis_rate(old.get('ea'), 'XM')
+    cn = update_bis_rate(old.get('cn'), 'CN')
+    print('  JP', jp and jp.get('rate'), '| EA', ea and ea.get('rate'), '| CN', cn and cn.get('rate'))
     print('news')
     news = {}
     for k, feeds in FEEDS.items():
         news[k] = update_news(old.get('news', {}).get(k), feeds)
         for a in news[k]:
             print(f'  [{k}] {a["date"]} {a["press"]} | {a["title"][:50]}')
-    data = {'fetched': NOW.strftime('%Y-%m-%d %H:%M'), 'us': us, 'kr': kr, 'news': news}
+    data = {'fetched': NOW.strftime('%Y-%m-%d %H:%M'), 'us': us, 'kr': kr, 'jp': jp, 'ea': ea, 'cn': cn, 'news': news}
     with open(OUT, 'w', encoding='utf-8') as f:
         f.write('window.LIVE = ' + json.dumps(data, ensure_ascii=False, indent=1) + ';\n')
     print('saved live.js')
