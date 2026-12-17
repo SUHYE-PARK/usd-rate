@@ -131,6 +131,8 @@ h3.kdh{font-size:18px;margin:18px 0 8px;color:var(--brand)}h3.kdh a{color:var(--
 @media(max-width:640px){#bar .nav{flex-basis:100%;order:-1}#bar .nav button,#bar .nav a.fx{height:36px;font-size:13.5px}}
 #bar .logo{display:none}@media(max-width:640px){#bar .wrap{flex-wrap:wrap;gap:4px 14px}#bar .now{flex-basis:100%;padding:0 4px}}
 main{padding:18px 0 60px}
+#out.wrap{padding-top:26px;padding-bottom:60px}#bar .wrap{padding-top:14px;padding-bottom:14px}
+@media(max-width:640px){#out.wrap{padding-top:16px}#bar .wrap{padding-top:10px;padding-bottom:10px}}
 .meta{font-size:13px;color:var(--mute);margin:0 0 14px}
 .warn{color:var(--warn);font-size:14px;margin:6px 0}
 table.res{width:100%;border-collapse:collapse;table-layout:fixed}
@@ -1161,9 +1163,11 @@ foot();load();
     const top=el.getBoundingClientRect().top-el.scrollTop,b3=R[N-1].getBoundingClientRect().bottom-top,pk=Math.min(R[N].offsetHeight*0.45,28);
     let mh=Math.ceil(Math.min(b3+pk+2,Math.max(220,window.innerHeight*0.78)));
     // 검색 결과 목록(원료·완제품·업체 목록)의 첫 표는 화면 아래까지 채움: 넓고 긴 화면에서 표가 짧게 잘리고 아래가 비지 않게
-    if(/^#[qsci]-/.test(location.hash)&&el.closest('#out')&&[...document.querySelectorAll('#out .rbox')].find(x=>x.offsetParent)===el){
-      const docTop=el.getBoundingClientRect().top+window.scrollY,fill=Math.floor(window.innerHeight-docTop-16);
-      if(fill>mh)mh=Math.min(fill,el.scrollHeight+2)}
+    // PC·태블릿(넓이 641px 이상)에서는 약 6줄까지 보이되 화면 아래를 넘지 않게. 휴대폰은 기존처럼 3개
+    if(window.innerWidth>640&&/^#[qsci]-/.test(location.hash)&&el.closest('#out')&&[...document.querySelectorAll('#out .rbox')].find(x=>x.offsetParent)===el&&R.length>6){
+      const docTop=el.getBoundingClientRect().top+window.scrollY,fill=Math.floor(window.innerHeight-docTop-24);
+      const b6=R[5].getBoundingClientRect().bottom-top+Math.min(R[6].offsetHeight*0.45,28)+2;
+      const want=Math.ceil(Math.min(b6,Math.max(fill,b3+pk+2)));if(want>mh)mh=want}
     el.style.maxHeight=mh+'px'}   // 화면의 78%를 넘지 않게: 상자 밖을 밀어 페이지도 움직일 수 있도록
   // long lists load more rows by themselves when scrolled near the bottom (no button)
   function autoMore(el){if(el._ld)return;const mm=el.querySelector('.rmore');if(!mm)return;if(el.scrollTop+el.clientHeight<el.scrollHeight-150)return;
