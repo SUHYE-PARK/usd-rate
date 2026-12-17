@@ -167,7 +167,7 @@ def main():
             'today': {'send': tts, 'receive': ttb, 'base': base, 'noticed': last},
             'rates': rates, 'exim': ex, 'fx': dict(sorted(fx.items())),
         }
-        if not fxmissing:                    # each other currency gets the same summary as the dollar
+        if fx:                               # each other currency gets the same summary as the dollar (fills in as days arrive)
             cur = {}
             for c in OTHER:
                 ch = {k: v[c] for k, v in fx.items() if v and c in v}
