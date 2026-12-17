@@ -129,6 +129,7 @@ footer p{margin:4px 0}
 @media(prefers-reduced-motion:no-preference){.tip{transition:opacity .1s}}
 .xlinks{display:flex;flex-wrap:wrap;gap:8px;max-width:1240px;margin:0 auto;padding:14px 20px 0}.xlinks.ftx{padding:0 0 12px}.xlinks a{font-size:13px;font-weight:600;color:#2F4A7A;text-decoration:none;border:1px solid #c9d3e3;border-radius:16px;padding:5px 12px;background:#fff}.xlinks a:hover,.xlinks a:focus-visible{background:#eef2f8;outline:0}
 details.finfo{margin-top:4px}details.finfo>summary{cursor:pointer;list-style:none;color:var(--mute);font-size:14px;padding:8px 0;min-height:40px;display:flex;align-items:center;gap:6px;touch-action:manipulation}details.finfo>summary::-webkit-details-marker{display:none}details.finfo>summary::before{content:"▶";font-size:10px;transition:transform .15s}details.finfo[open]>summary::before{transform:rotate(90deg)}details.finfo[open]>summary{color:var(--ink)}.fsrc{word-break:keep-all;text-align:center;color:var(--mute);font-size:13px;margin:10px 0 0}
+.fxline{margin:12px 0 0;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:10px;font-size:14px;line-height:1.7;color:var(--mute);word-break:keep-all}.fxline b{color:var(--ink)}.fxline .up{color:#d6105a}.fxline .dn{color:#1f4fc4}.fxline .lbl{font-weight:700;color:var(--ink);margin-right:6px}
 </style>
 <script>
 /* load the newest data every time (skip phone/browser caches), and keep the page fresh while open */
@@ -203,6 +204,7 @@ details.finfo{margin-top:4px}details.finfo>summary{cursor:pointer;list-style:non
     <div class="how">
       <h3>지금 상황, 쉽게 풀어 보면</h3>
       <div id="oStory"></div>
+      <p class="fxline" id="fxLine" hidden></p>
       <p class="note">※ 환율은 금리 말고도 수출, 경기, 국제 정세, 외환당국 움직임 등 여러 이유로 함께 움직여요. 이 설명은 금리 쪽에서 본 흐름이고, 앞으로의 환율을 예측하는 건 아니에요. 숫자는 자동으로 최신으로 바뀌어요.</p>
     </div>
   </section>
@@ -514,7 +516,30 @@ if (!H) {
     document.addEventListener('touchstart', mOutside, {passive: true});
   }
 
-  function render() { drawYears(); drawLegend(); drawTable(); drawChart(); drawMonth(); }
+  // ---- 다른 외화 한 줄: 엔화(100엔) · 유로 · 위안화, 오늘과 한 달 전 비교 ----
+  function drawFx() {
+    const F = H && H.fx, el = $('fxLine');
+    if (!F || !el) return;
+    const ks = Object.keys(F).filter(k => F[k] && F[k]['EUR']).sort();
+    if (ks.length < 2) return;
+    const last = ks[ks.length - 1], e = new Date(last + 'T00:00:00'); e.setMonth(e.getMonth() - 1);
+    const fk = e.getFullYear() + '-' + String(e.getMonth() + 1).padStart(2, '0') + '-' + String(e.getDate()).padStart(2, '0');
+    const first = ks.find(k => k >= fk) || ks[0];
+    if (first === last) return;
+    const idx = kind === 'send' ? 0 : 2;
+    const one = (cur, name) => {
+      const a = F[first][cur], b = F[last][cur];
+      if (!a || !b) return '';
+      const d = b[idx] - a[idx], cls = d > 0 ? 'up' : d < 0 ? 'dn' : '';
+      return `<span class="nw">${name} <b>${fmt(b[idx])}원</b> <span class="${cls}">${d > 0 ? '▲' : d < 0 ? '▼' : ''}${fmt(Math.abs(d))}</span></span>`;
+    };
+    const items = [one('JPY(100)', '엔화(100엔)'), one('EUR', '유로'), one('CNH', '위안화')].filter(Boolean);
+    if (!items.length) return;
+    el.innerHTML = `<span class="lbl">다른 외화</span><span class="nw" style="font-size:13px">(${kind === 'send' ? '송금 보낼 때' : '매매기준율'} · 한 달 전 ${+first.slice(5, 7)}/${+first.slice(8)}보다)</span><br>` + items.join(' · ');
+    el.hidden = false;
+  }
+
+  function render() { drawYears(); drawLegend(); drawTable(); drawChart(); drawMonth(); drawFx(); }
   const setKind = k => { kind = k; $('tSend').setAttribute('aria-pressed', k === 'send'); $('tBase').setAttribute('aria-pressed', k === 'base'); render(); };
   $('tSend').addEventListener('click', () => setKind('send'));
   $('tBase').addEventListener('click', () => setKind('base'));
