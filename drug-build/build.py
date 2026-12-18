@@ -274,11 +274,99 @@ def obdate(s):
     try: return datetime.strptime(s, '%b %d, %Y').strftime('%Y-%m-%d')
     except Exception: return ''
 
+# ---------- 같은 원료의 표기 차이 통일 ----------
+# 식약처 허가 자료에는 같은 원료가 띄어쓰기·하이픈·대소문자·옛 표기(염산X/X염산염)·음역 차이(클래리스로마이신/클래리트로마이신)로
+# 다르게 적힌 경우가 있음. 아래 두 경우에만 하나의 이름으로 통일하고(추측 없음), 다른 염·수화물·함량·비율은 절대 합치지 않음.
+#  1) 띄어쓰기·하이픈·가운뎃점·대소문자·전각/반각·물결표·화살표 표기만 다른 경우
+#  2) 식약처가 붙인 영문 성분명(그 성분 하나만 든 허가 기준)이 완전히 같고, 한글명의 염·수화물 표기와 숫자(함량·비율 등)가 모두 같으며,
+#     염 표기를 뺀 이름이 거의 같은 경우(음역·옛 표기 차이)
+import unicodedata, difflib
+def _n1(n):
+    n = unicodedata.normalize('NFKC', n or '').lower()
+    n = n.replace('∼', '~').replace('～', '~').replace('-->', '→').replace('->', '→')
+    n = re.sub(r'(?<!\d)\.|\.(?!\d)', '', n)
+    return re.sub(r'[\s\-‐‑–—·∙ㆍ•●,*]', '', n)
+_SALTW = [('일수화물', '1H'), ('이수화물', '2H'), ('삼수화물', '3H'), ('사수화물', '4H'), ('오수화물', '5H'), ('육수화물', '6H'), ('칠수화물', '7H'),
+          ('세스퀴수화물', '1.5H'), ('반수화물', '.5H'), ('수화물', 'H'), ('무수물', 'A'), ('무수', 'A'),
+          ('황산수소', 'HSO4'), ('염산염', 'HCl'), ('염산', 'HCl'), ('염화물', 'Cl'), ('염화', 'Cl'), ('브롬화수소산', 'HBr'), ('브롬화물', 'Br'), ('브롬화', 'Br'),
+          ('요오드화', 'I'), ('황산', 'SO4'), ('메실산', 'MES'), ('메탄설폰산', 'MES'), ('베실산', 'BES'), ('말레인산', 'MAL'), ('말레산', 'MAL'),
+          ('타르타르산', 'TAR'), ('주석산', 'TAR'), ('숙신산', 'SUC'), ('호박산', 'SUC'), ('푸마르산', 'FUM'), ('시트르산', 'CIT'), ('구연산', 'CIT'),
+          ('인산', 'PO4'), ('아세트산', 'AC'), ('초산', 'AC'), ('질산', 'NO3'), ('토실산', 'TOS'), ('락트산', 'LAC'), ('젖산', 'LAC'),
+          ('글루콘산', 'GLU'), ('옥살산', 'OX'), ('옥산산', 'OX'), ('수산', 'OX'), ('이나트륨', 'Na2'), ('디나트륨', 'Na2'), ('나트륨', 'Na'), ('칼륨', 'K'),
+          ('칼슘', 'Ca'), ('마그네슘', 'Mg'), ('미분화', 'MIC'), ('미세화', 'MIC')]
+def _salt_sig(n):
+    n = _n1(n); out = []
+    for k, v in _SALTW:
+        while k in n: out.append(v); n = n.replace(k, '', 1)
+    return tuple(sorted(out)), n
+_LAT_OK = {'d', 'l', 'dl', 's', 'b', 'o', 'n', 'p'}   # 광학이성질체·위치 표기(D-/디-, L-/엘-, S-/에스-, B형/비형 등)
+def _latin(n): return set(re.findall(r'[a-z]+', unicodedata.normalize('NFKC', n or '').lower()))
+def _digits(n): return tuple(re.findall(r'\d+', _n1(n)))
+def name_canon(dtl):
+    cnt, act = collections.Counter(), collections.Counter()
+    eng = collections.defaultdict(collections.Counter)
+    for it in dtl:
+        ms = [m[1] for m in parse_main(it.get('MAIN_ITEM_INGR'))]
+        for n in ms:
+            cnt[n] += 1
+            if (it.get('CANCEL_NAME') or '정상') == '정상': act[n] += 1
+        e = (it.get('MAIN_INGR_ENG') or '').strip()
+        if len(ms) == 1 and e and '/' not in e: eng[ms[0]][re.sub(r'\s+', ' ', e.lower())] += 1
+    par = {n: n for n in cnt}
+    def f(x):
+        while par[x] != x: par[x] = par[par[x]]; x = par[x]
+        return x
+    def u(a, b): par[f(a)] = f(b)
+    by1 = {}
+    for n in cnt:   # 1) 표기만 다른 경우
+        k = _n1(n)
+        if k in by1: u(n, by1[k])
+        else: by1[k] = n
+    byE = collections.defaultdict(list)
+    for n, c in eng.items():   # 2) 같은 영문 성분명 + 같은 염·수화물·숫자 + 거의 같은 이름
+        byE[max(c, key=c.get)].append(n)
+    for e, L in byE.items():
+        for i in range(len(L)):
+            si, ci = _salt_sig(L[i])
+            for j in range(i + 1, len(L)):
+                sj, cj = _salt_sig(L[j])
+                if si != sj or _digits(L[i]) != _digits(L[j]): continue
+                if (_latin(L[i]) ^ _latin(L[j])) - _LAT_OK: continue   # 영문 표기(균주·규격 기호 등)가 다르면 합치지 않음
+                if difflib.SequenceMatcher(None, ci, cj).ratio() >= 0.75: u(L[i], L[j])
+    sets = collections.defaultdict(list)
+    for n in cnt: sets[f(n)].append(n)
+    OLD = re.compile(r'^(염산|황산|말레인산|메실산|베실산|주석산|구연산|호박산|초산|인산|브롬화|염화|푸마르산|카르바민산|요오드화)|메칠|에칠|ℓ')
+    canon = {}
+    for L in sets.values():
+        if len(L) < 2: continue
+        best = max(L, key=lambda n: (not OLD.search(n), act[n], cnt[n], -len(n), n))
+        for n in L:
+            if n != best: canon[n] = best
+    return canon
+def apply_canon(dtl, canon):
+    if not canon: return
+    cs = {re.sub(r'\s', '', k): v for k, v in canon.items()}
+    def fix_main(s):
+        out = []
+        for part in (s or '').split('|'):
+            m = re.match(r'(\s*\[M\d+\])(.+)', part)
+            if m and m.group(2).strip() in canon: part = m.group(1) + canon[m.group(2).strip()]
+            elif not m and part.strip() in canon: part = canon[part.strip()]
+            out.append(part)
+        return '|'.join(out)
+    def fix_mat(s):
+        return re.sub(r'(성분명\s*:\s*)([^|;]+)', lambda m: m.group(1) + cs.get(re.sub(r'\s', '', m.group(2)), m.group(2)), s or '')
+    for it in dtl:
+        it['MAIN_ITEM_INGR'] = fix_main(it.get('MAIN_ITEM_INGR'))
+        if it.get('MATERIAL_NAME'): it['MATERIAL_NAME'] = fix_mat(it['MATERIAL_NAME'])
+
+
 def main():
     status = json.load(open(B + '/status.json')) if os.path.exists(B + '/status.json') else {}
     dtl = load_pages('dtl')
     for it in dtl:  # official names sometimes carry line breaks, e.g. '암로딘정(암로디핀말레산염\n)'
         it['ITEM_NAME'] = re.sub(r'\s*\)', ')', re.sub(r'\(\s*', '(', re.sub(r'\s+', ' ', it.get('ITEM_NAME') or ''))).strip()
+    apply_canon(dtl, name_canon(dtl))   # 같은 원료의 표기 차이(띄어쓰기·하이픈·옛 표기 등)를 하나의 이름으로
     dmf = load_pages('dmf')
     ptnt = load_pages('ptnt')
     hira = load_pages('hira', ('response', 'body', 'items'))
