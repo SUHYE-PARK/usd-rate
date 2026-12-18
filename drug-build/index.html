@@ -624,7 +624,7 @@ const ORDN=(a,b)=>(IDX[a][7]-IDX[b][7])||((IDX[b][5]==='오리지널')-(IDX[a][5
 const ORD=(a,b)=>(IDX[a][7]-IDX[b][7])||((IDX[b][5]==='오리지널')-(IDX[a][5]==='오리지널'))||(isOwn(IDX[b][4])-isOwn(IDX[a][4]))||(EXPO(IDX[a][2])-EXPO(IDX[b][2]))||String(IDX[b][6]).localeCompare(String(IDX[a][6]));
 // ingredient name without salt/hydrate words: used ONLY to group salt forms of one ingredient (the official names are always shown)
 const PRE=['브롬화수소산','말레인산','푸마르산','오로트산','아디프산','베실산','캄실산','메실산','토실산','염산','황산','인산','질산','초산','구연산','주석산','말레산'];
-const SUF=[/(\d+(\.\d+)?|일|이|삼|사|오|육|칠|반|무)?수화물$/,/과립$/,/파우더$/,/(브롬화수소산|염산|황산|베실산|말레산|푸마르산|타르타르산|메실산|시트르산|니코틴산|캄실산|아디프산|오로트산|숙신산|인산|질산|아세트산|토실산|살리실산|나트륨|칼륨)염$/,/(나트륨|칼륨|칼슘|마그네슘|스트론튬|아연)$/,/\d+(\.\d+)?%$/,/(장용코팅|장용성|장용|코팅)?(펠렛|펠릿)$/,/장용성?$/,/(나트륨|칼륨|칼슘|마그네슘|스트론튬|아연)염$/];
+const SUF=[/(\d+(\.\d+)?|일|이|삼|사|오|육|칠|반|무)?수화물$/,/과립$/,/파우더$/,/(브롬화수소산|염산|황산|베실산|말레산|푸마르산|타르타르산|메실산|시트르산|니코틴산|캄실산|아디프산|오로트산|숙신산|인산|질산|아세트산|토실산|살리실산|나트륨|칼륨)염$/,/(이|디)(나트륨|칼륨)$/,/(나트륨|칼륨|칼슘|마그네슘|스트론튬|아연)$/,/\d+(\.\d+)?%$/,/(장용코팅|장용성|장용|코팅)?(펠렛|펠릿)$/,/장용성?$/,/(나트륨|칼륨|칼슘|마그네슘|스트론튬|아연)염$/];
 const baseOf=x=>{let t=String(x).replace(/\(.*?\)|\[.*?\]/g,'').replace(/\s/g,'').replace(/^S-/i,'에스');
   for(const p of PRE)if(t.startsWith(p)&&t.length>p.length+1){t=t.slice(p.length);break}
   for(let k=0;k<6;k++){let ch=false;for(const r of SUF){const u=t.replace(r,'');if(u!==t&&u.length>1){t=u;ch=true}}if(!ch)break}

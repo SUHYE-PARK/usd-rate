@@ -281,10 +281,12 @@ def obdate(s):
 #  2) 식약처가 붙인 영문 성분명(그 성분 하나만 든 허가 기준)이 완전히 같고, 한글명의 염·수화물 표기와 숫자(함량·비율 등)가 모두 같으며,
 #     염 표기를 뺀 이름이 거의 같은 경우(음역·옛 표기 차이)
 import unicodedata, difflib
+_TRL = {'디엘': 'dl', '엘': 'l', '디': 'd', '에스': 's', 'ㅣ': 'l', '\u1175': 'l'}
 def _n1(n):
     n = unicodedata.normalize('NFKC', n or '').lower()
     n = n.replace('∼', '~').replace('～', '~').replace('-->', '→').replace('->', '→')
     n = re.sub(r'(?<!\d)\.|\.(?!\d)', '', n)
+    n = re.sub(r'(^|[+(])(디엘|엘|디|에스|ㅣ|\u1175)[\-‐‑–—\s]+', lambda m: m.group(1) + _TRL[m.group(2)] + '-', n)   # 엘-/디-/에스- = L-/D-/S-
     return re.sub(r'[\s\-‐‑–—·∙ㆍ•●,*]', '', n)
 _SALTW = [('일수화물', '1H'), ('이수화물', '2H'), ('삼수화물', '3H'), ('사수화물', '4H'), ('오수화물', '5H'), ('육수화물', '6H'), ('칠수화물', '7H'),
           ('세스퀴수화물', '1.5H'), ('반수화물', '.5H'), ('수화물', 'H'), ('무수물', 'A'), ('무수', 'A'),
@@ -302,6 +304,14 @@ def _salt_sig(n):
 _LAT_OK = {'d', 'l', 'dl', 's', 'b', 'o', 'n', 'p'}   # 광학이성질체·위치 표기(D-/디-, L-/엘-, S-/에스-, B형/비형 등)
 def _latin(n): return set(re.findall(r'[a-z]+', unicodedata.normalize('NFKC', n or '').lower()))
 def _digits(n): return tuple(re.findall(r'\d+', _n1(n)))
+_P2S = [('브롬화수소산', '브롬화수소산염'), ('말레인산', '말레산염'), ('메실산', '메실산염'), ('베실산', '베실산염'), ('토실산', '토실산염'), ('푸마르산', '푸마르산염'),
+        ('주석산', '타르타르산염'), ('구연산', '시트르산염'), ('호박산', '숙신산염'), ('초산', '아세트산염'), ('염산', '염산염'), ('황산', '황산염'), ('질산', '질산염'),
+        ('브롬화', '브롬화물'), ('염화', '염화물')]
+def _pre2suf(k):
+    for a, b in _P2S:
+        m = re.match(r'(dl|d|l|s|n)?' + a + r'(.{2,})$', k)
+        if m: return (m.group(1) or '') + m.group(2) + b
+    return k
 def name_canon(dtl):
     cnt, act = collections.Counter(), collections.Counter()
     eng = collections.defaultdict(collections.Counter)
@@ -322,6 +332,14 @@ def name_canon(dtl):
         k = _n1(n)
         if k in by1: u(n, by1[k])
         else: by1[k] = n
+    for n in cnt:   # 붙여 쓴 엘멘톨·에스오메프라졸 등: 같은 이름의 L-/S- 표기가 실제로 있을 때만
+        k = _n1(n); m = re.match(r'(디엘|엘|디|에스)(.{2,})$', k)
+        if m and (_TRL[m.group(1)] + m.group(2)) in by1: u(n, by1[_TRL[m.group(1)] + m.group(2)])
+    by2 = {}   # 옛 표기(염산X·황산X·말레인산X…)와 새 표기(X염산염·X황산염·X말레산염…): 같은 화학명의 두 표기법
+    for n in cnt:
+        k = _pre2suf(_n1(n))
+        if k in by2: u(n, by2[k])
+        else: by2[k] = n
     byE = collections.defaultdict(list)
     for n, c in eng.items():   # 2) 같은 영문 성분명 + 같은 염·수화물·숫자 + 거의 같은 이름
         byE[max(c, key=c.get)].append(n)
@@ -335,11 +353,11 @@ def name_canon(dtl):
                 if difflib.SequenceMatcher(None, ci, cj).ratio() >= 0.75: u(L[i], L[j])
     sets = collections.defaultdict(list)
     for n in cnt: sets[f(n)].append(n)
-    OLD = re.compile(r'^(염산|황산|말레인산|메실산|베실산|주석산|구연산|호박산|초산|인산|브롬화|염화|푸마르산|카르바민산|요오드화)|메칠|에칠|ℓ')
+    OLD = re.compile(r'^(염산|황산|말레인산|메실산|베실산|주석산|구연산|호박산|초산|인산|브롬화|염화|푸마르산|카르바민산|요오드화)|^(엘|디엘|에스)|^디-|메칠|에칠|ℓ|ㅣ')
     canon = {}
     for L in sets.values():
         if len(L) < 2: continue
-        best = max(L, key=lambda n: (not OLD.search(n), act[n], cnt[n], -len(n), n))
+        best = max(L, key=lambda n: (not OLD.search(n), -len(re.findall(r'\s', n)), act[n], cnt[n], -len(n), n))
         for n in L:
             if n != best: canon[n] = best
     return canon
@@ -359,7 +377,6 @@ def apply_canon(dtl, canon):
     for it in dtl:
         it['MAIN_ITEM_INGR'] = fix_main(it.get('MAIN_ITEM_INGR'))
         if it.get('MATERIAL_NAME'): it['MATERIAL_NAME'] = fix_mat(it['MATERIAL_NAME'])
-
 
 def main():
     status = json.load(open(B + '/status.json')) if os.path.exists(B + '/status.json') else {}
