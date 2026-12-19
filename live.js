@@ -1,11 +1,11 @@
 window.LIVE = {
- "fetched": "2026-12-18 21:28",
+ "fetched": "2026-12-19 10:29",
  "us": {
   "rate": 4.25,
   "changed": "2026-12-10",
   "prev": 4.0,
   "source": "NY Fed",
-  "checked": "2026-12-18 21:28",
+  "checked": "2026-12-19 10:29",
   "low": 4.0,
   "prevLow": 3.75
  },
@@ -14,28 +14,28 @@ window.LIVE = {
   "changed": "2026-11-26",
   "prev": 3.0,
   "source": "ECOS",
-  "checked": "2026-12-18 21:28"
+  "checked": "2026-12-19 10:29"
  },
  "jp": {
   "rate": 1.25,
   "changed": "2026-09-24",
   "prev": 1.0,
   "source": "BIS",
-  "checked": "2026-12-18 21:28"
+  "checked": "2026-12-19 10:29"
  },
  "ea": {
   "rate": 2.5,
   "changed": "2026-09-16",
   "prev": 2.25,
   "source": "BIS",
-  "checked": "2026-12-18 21:28"
+  "checked": "2026-12-19 10:29"
  },
  "cn": {
   "rate": 3.0,
   "changed": "2025-05-20",
   "prev": 3.1,
   "source": "BIS",
-  "checked": "2026-12-18 21:28"
+  "checked": "2026-12-19 10:29"
  },
  "news": {
   "us": [
@@ -86,20 +86,20 @@ window.LIVE = {
   ],
   "ea": [
    {
+    "title": "Decisions taken by the Governing Council of the ECB (in addition to decisions setting interest rates)",
+    "press": "유럽중앙은행",
+    "date": "2026-12-18",
+    "ts": "2026-12-18 23:00",
+    "site": "ecb.europa.eu",
+    "url": "https://www.ecb.europa.eu//press/govcdec/otherdec/2026/html/ecb.gc261218~2d21328f73.en.html"
+   },
+   {
     "title": "Christine Lagarde, Boris Vujčić: Monetary policy statement (with Q&A)",
     "press": "유럽중앙은행",
     "date": "2026-12-17",
     "ts": "2026-12-17 23:00",
     "site": "ecb.europa.eu",
     "url": "https://www.ecb.europa.eu//press/press_conference/monetary-policy-statement/2026/html/ecb.is261217~6ec8abb070.en.html"
-   },
-   {
-    "title": "Monetary policy decisions",
-    "press": "유럽중앙은행",
-    "date": "2026-12-17",
-    "ts": "2026-12-17 22:15",
-    "site": "ecb.europa.eu",
-    "url": "https://www.ecb.europa.eu//press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html"
    }
   ],
   "gap": [
