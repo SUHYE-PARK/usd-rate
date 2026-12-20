@@ -75,6 +75,7 @@ html::-webkit-scrollbar-track{background:#f4f5f6}
 .hist .t .all:hover{color:var(--ink);text-decoration:underline}
 .upd{width:100%;max-width:640px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 12px;font-size:12.5px;color:var(--mute);margin:0 0 8px;padding:0 22px}
 .updw{width:100%;max-width:640px;padding:0 14px;text-align:center}
+.updn{width:100%;max-width:640px;margin:-4px 0 10px;padding:0 22px;font-size:12px;line-height:1.5;color:var(--mute);text-align:left}@media(max-width:560px){.updn{text-align:center;padding:0 12px}}
 #bar{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);display:none}
 #bar .wrap{display:flex;align-items:center;gap:14px;padding-top:10px;padding-bottom:10px}
 #bar .logo{font-weight:700;text-decoration:none;color:var(--ink);white-space:nowrap;font-size:17px}
@@ -348,6 +349,7 @@ chk();document.addEventListener('visibilitychange',function(){if(!document.hidde
     <p class="eng">PHARMACEUTICAL API &amp; PRODUCT SEARCH</p>
   </div>
   <div class="upd"><span id="upd1">데이터를 불러오는 중…</span><span>Created by 박수혜 | Dec 13, 2026</span></div>
+  <p class="updn" id="updn" hidden></p>
   <form class="sbox" id="f1" role="search" autocomplete="off">
     <input id="q1" type="search" enterkeyhint="search" placeholder="원료명, 제품명, 업체명을 검색하십시오" aria-label="검색어">
     <button class="go" type="submit" aria-label="검색" title="검색"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button>
@@ -1116,12 +1118,17 @@ function foot(){
   <p>모든 값은 위 기관의 공식 데이터를 그대로 옮긴 것이며, 업무 판단 전에는 출처 링크의 원문을 확인하십시오.</p></details>`;
 }
 
+/* 정기 갱신(매일 10:00·15:00 KST)이 시작됐는데 아직 반영 전이면 안내: 지금 보이는 자료는 직전 정상 자료 */
+function updNote(){try{const el=$('updn');if(!el)return;const m=/^(\d{4})\.(\d{2})\.(\d{2}) (\d{2}):(\d{2})/.exec(META.built||'');if(!m){el.hidden=true;return}
+  const H=36e5,b=Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])-9*H,k=new Date(Date.now()+9*H),d0=Date.UTC(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate())-9*H,now=Date.now();
+  const slots=[[d0-9*H,'어제 15:00'],[d0+10*H,'오늘 10:00'],[d0+15*H,'오늘 15:00']].filter(x=>x[0]<=now),s=slots[slots.length-1];
+  if(b<s[0]){el.textContent=`${s[1]} 갱신분은 반영 준비 중이며, 그동안 위 자료로 정상 이용하실 수 있습니다.`;el.hidden=false}else el.hidden=true}catch(e){}}
 /* ---------- load ---------- */
 async function load(){
   const L=$('load');
   try{
     META=await fetch('data/meta.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());
-    const u=`최종 업데이트 ${META.built} (KST)`;$('upd1').textContent=u;if($('upd2'))$('upd2').textContent=u;
+    const u=`최종 업데이트 ${META.built} (KST)`;$('upd1').textContent=u;if($('upd2'))$('upd2').textContent=u;updNote();
     fetch('data/expiring.json?v='+encodeURIComponent(META.built||'')).then(r=>r.ok?r.json():[]).then(x=>{EXP=Array.isArray(x)?x:[];drawExp()}).catch(()=>{});   // 첫 화면 특허 목록은 검색 데이터와 동시에 받음
     const r=await fetch('data/index.json?v='+encodeURIComponent(META.built||''));
     if(!r.ok)throw new Error('index '+r.status);
