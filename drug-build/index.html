@@ -919,7 +919,7 @@ function ptable(L){return `<div class="rbox"><table class="res">${THEAD}<tbody>$
 /* 동일성분 의약품 표: No. | 완제품명 | 업체명 | 약가 | 허가일자 — 품목(함량)별 한 줄, 약가 높은 순 → 같으면 허가일 빠른 순, 비급여·미등재 약가 "-"는 맨 뒤 */
 function sameTable(g,fams,selI,title,note){
   const R=[];for(const [f,i] of fams){const its=f.items.filter(x=>!x.cancel);for(const it of its){const pr=it.price&&it.price.pay==='급여'&&it.price.p!=null?+it.price.p:null;
-    R.push({h:pH(g.id,i)+(its.length>1&&/^\d+$/.test(it.seq||'')?'-s'+it.seq:''),name:String(it.name||f.name),entp:f.entp,pr,unit:(it.price&&it.price.unit)||'',date:it.date||f.date||'',own:isOwn(f.entp),org:f.type==='오리지널',sel:selI!=null&&i===selI,st:stKey(strOf(it,f))})}}
+    R.push({h:pH(g.id,i)+(its.length>1&&/^\d+$/.test(it.seq||'')?'-s'+it.seq:''),name:String(it.name||f.name),entp:f.entp,pr,unit:(it.price&&it.price.unit)||'',date:it.date||f.date||'',own:isOwn(f.entp),org:f.type==='오리지널',sel:selI!=null&&i===selI,st:stKey(stVal(it,f))})}}
   R.sort((a,b)=>((a.pr==null)-(b.pr==null))||((b.pr||0)-(a.pr||0))||String(a.date||'9').localeCompare(String(b.date||'9'))||a.name.localeCompare(b.name,'ko'));
   {const ss=[...new Set(R.filter(r=>r.sel).map(r=>r.st))];SELST=ss.length===1&&stL(ss[0]).length===1?ss[0]:''}
   const head=`<h2 class="sec">${title} <span class="kc">${R.length.toLocaleString()}개</span></h2>${note?`<p class="note">${note}</p>`:''}`;
@@ -941,6 +941,9 @@ function formOf(n){let b=String(n||'');for(let k=0;k<4;k++)b=b.replace(/\([^()]*
     const sr=/서방|지속(정|성|형)|(^|[^아브])이알\s*(서방|세미|정|캡슐|캅셀)|[^\s](씨알|에스알|엑스알)\s*(서방|세미|정|캡슐|캅셀)|(CR|SR|XR|ER)\s*(서방|세미|정|캡슐|캅셀)/.test(b),cap=/캡슐|캅셀|캡셀/.test(b);
     return (sr?'sr':'')+(cap?(sr?'c':'cap'):(sr?'t':'tab'))}
   return 'etc'}
+// 함량 칩용 값: 공식 함량(품목명 속 함량·원료약품 분량)만. 품목명에서 떼어 낸 나머지가 숫자+단위가 아니면(제품명 등) 함량으로 쓰지 않음
+const stOk=v=>/\d/.test(v)&&/^[\d.,\/~\-\s]+$/.test(String(v).replace(/\([^()]*\)/g,'').replace(/mg|μg|mcg|mL|ml|g|%|IU|L|단위|유니트/gi,''));
+const stVal=(it,f)=>{const v=strOf(it,f);if(it.st||stOk(v))return v;return it.mst&&/\d/.test(it.mst)?dupOne(it.mst):''};
 let SELST='';
 // 함량 표기: 괄호 속 원료명은 빼고, 같은 함량을 '/'로 되풀이한 표기(예: 100mg/100mg)는 하나로. 숫자·단위가 다른 표기는 합치지 않음
 const stKey=x=>{let t=String(x||'').replace(/\([^()]*\)/g,'').replace(/\s+/g,'').replace(/(\d),(?=\d{3}(?!\d))/g,'$1');   // 4,000mg = 4000mg
@@ -948,13 +951,15 @@ const stKey=x=>{let t=String(x||'').replace(/\([^()]*\)/g,'').replace(/\s+/g,'')
 // 함량 칩: 함량이 여러 가지면 함량별로 나눠 봄 (처음에는 조회 제품과 같은 함량). 각 함량 안에서는 약가 높은 순 그대로
 // 한 허가에 여러 함량(예: 25mg,50mg,100mg)인 품목은 각 함량 칩에 모두 나오게. 4,000mg 같은 천 단위 쉼표는 나누지 않음
 const stL=x=>String(x||'').replace(/([^\d.,]),/g,'$1\u0001').split('\u0001').filter(Boolean);
+// 공식 자료에 함량이 없는 품목은 제품명을 함량처럼 보이지 않게 '함량 미기재' 한 칩으로 모음 (맨 뒤)
+const NOST='함량 미기재',sl=r=>{const a=stL(r.st);return a.length?a:[NOST]};
 function smTable(R){
-  const sts=[...new Set(R.flatMap(r=>stL(r.st)))].sort(cmpNum);const multi=sts.length>1;const cur=multi&&sts.includes(SELST)?SELST:'';
-  const cn=v=>R.filter(r=>stL(r.st).includes(v)).length;
+  const sts=[...new Set(R.flatMap(r=>sl(r)))].sort((a,b)=>(a===NOST)-(b===NOST)||cmpNum(a,b));const multi=sts.length>1;const cur=multi&&sts.includes(SELST)?SELST:'';
+  const cn=v=>R.filter(r=>sl(r).includes(v)).length;
   const chips=multi?`<div class="fpl sst" role="group" aria-label="함량"><span class="fpt">함량</span><button type="button" class="fp${cur?'':' on'}" data-sst="">전체 <span class="kc">${R.length}</span></button>${sts.map(v=>`<button type="button" class="fp${v===cur?' on':''}" data-sst="${esc(v)}">${esc(v)} <span class="kc">${cn(v)}</span></button>`).join('')}</div>`:'';
   let k=0;
-  return `<div class="smw">${chips}<div class="rbox smb" data-rows="5"><table class="sm"><thead><tr><th class="no">No.</th><th class="nm">완제품명</th><th class="en">업체명</th><th class="pr">약가</th><th class="dd">허가일자</th></tr></thead><tbody>${R.map(r=>{const c=[r.org?'org':'',r.own?'own':'',r.sel?'sel':''].filter(Boolean).join(' ');const hid=cur&&!stL(r.st).includes(cur);if(!hid)k++;
-    return `<tr data-st="${esc(stL(r.st).join('|'))}"${hid?' hidden':''}${c?` class="${c}"`:''}><td class="no">${hid?'':k}</td><td class="nm"><a href="${r.h}">${smName(r.name)}</a>${r.org||r.own||r.sel?`<div class="tags">${r.org?'<span class="tg">[오리지널]</span>':''}${r.own?OWNB:''}${r.sel?'<span class="tg">조회 제품</span>':''}</div>`:''}</td><td>${esc(r.entp)}</td><td class="pr">${r.pr!=null?`${r.pr.toLocaleString()}원${r.unit?`<small>/${esc(r.unit)}</small>`:''}`:'-'}</td><td class="dd">${esc(String(r.date).replace(/-/g,'.'))}</td></tr>`}).join('')}</tbody></table></div></div>`}
+  return `<div class="smw">${chips}<div class="rbox smb" data-rows="5"><table class="sm"><thead><tr><th class="no">No.</th><th class="nm">완제품명</th><th class="en">업체명</th><th class="pr">약가</th><th class="dd">허가일자</th></tr></thead><tbody>${R.map(r=>{const c=[r.org?'org':'',r.own?'own':'',r.sel?'sel':''].filter(Boolean).join(' ');const hid=cur&&!sl(r).includes(cur);if(!hid)k++;
+    return `<tr data-st="${esc(sl(r).join('|'))}"${hid?' hidden':''}${c?` class="${c}"`:''}><td class="no">${hid?'':k}</td><td class="nm"><a href="${r.h}">${smName(r.name)}</a>${r.org||r.own||r.sel?`<div class="tags">${r.org?'<span class="tg">[오리지널]</span>':''}${r.own?OWNB:''}${r.sel?'<span class="tg">조회 제품</span>':''}</div>`:''}</td><td>${esc(r.entp)}</td><td class="pr">${r.pr!=null?`${r.pr.toLocaleString()}원${r.unit?`<small>/${esc(r.unit)}</small>`:''}`:'-'}</td><td class="dd">${esc(String(r.date).replace(/-/g,'.'))}</td></tr>`}).join('')}</tbody></table></div></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sst]');if(!b)return;const w=b.closest('.smw');if(!w)return;const v=b.dataset.sst;
   w.querySelectorAll('[data-sst]').forEach(x=>x.classList.toggle('on',x===b));let k=0;
   w.querySelectorAll('tbody tr').forEach(tr=>{const on=!v||tr.dataset.st.split('|').includes(v);tr.hidden=!on;tr.querySelector('td.no').textContent=on?++k:''});
