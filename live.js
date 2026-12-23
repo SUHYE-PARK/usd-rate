@@ -1,11 +1,11 @@
 window.LIVE = {
- "fetched": "2026-12-22 20:13",
+ "fetched": "2026-12-23 10:03",
  "us": {
   "rate": 4.25,
   "changed": "2026-12-10",
   "prev": 4.0,
   "source": "NY Fed",
-  "checked": "2026-12-22 20:13",
+  "checked": "2026-12-23 10:03",
   "low": 4.0,
   "prevLow": 3.75
  },
@@ -14,28 +14,28 @@ window.LIVE = {
   "changed": "2026-11-26",
   "prev": 3.0,
   "source": "ECOS",
-  "checked": "2026-12-22 20:13"
+  "checked": "2026-12-23 10:03"
  },
  "jp": {
   "rate": 1.25,
   "changed": "2026-09-24",
   "prev": 1.0,
   "source": "BIS",
-  "checked": "2026-12-22 20:13"
+  "checked": "2026-12-23 10:03"
  },
  "ea": {
   "rate": 2.5,
   "changed": "2026-09-16",
   "prev": 2.25,
   "source": "BIS",
-  "checked": "2026-12-22 20:13"
+  "checked": "2026-12-23 10:03"
  },
  "cn": {
   "rate": 3.0,
   "changed": "2025-05-20",
   "prev": 3.1,
   "source": "BIS",
-  "checked": "2026-12-22 20:13"
+  "checked": "2026-12-23 10:03"
  },
  "news": {
   "us": [
@@ -75,6 +75,14 @@ window.LIVE = {
    }
   ],
   "jp": [
+   {
+    "title": "Minutes of the Monetary Policy Meeting on October 29 and 30, 2026",
+    "press": "일본은행",
+    "date": "2026-12-23",
+    "ts": "2026-12-23 08:50",
+    "site": "boj.or.jp",
+    "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2026/g261030.pdf"
+   },
    {
     "title": "Highlights of the Outlook for Economic Activity and Prices (October 2026)",
     "press": "일본은행",
