@@ -397,6 +397,13 @@ chk();document.addEventListener('visibilitychange',function(){if(!document.hidde
 </div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
+/* 바깥 사이트로 나가는 링크는 모두 새 탭으로 연다 (같은 사이트 안 이동은 그대로). 나중에 그려지는 링크도 포함 */
+(function(){var ext=function(a){return !!(a&&a.href&&/^https?:/i.test(a.href)&&a.host!==location.host)};
+var set=function(a){if(ext(a)&&a.target!=='_blank'){a.target='_blank';a.rel='noopener noreferrer'}};
+var mark=function(r){if(r.matches&&r.matches('a[href]'))set(r);if(r.querySelectorAll)r.querySelectorAll('a[href]').forEach(set)};
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(a)set(a)},true);
+var go=function(){mark(document);new MutationObserver(function(m){m.forEach(function(x){x.addedNodes.forEach(function(n){if(n.nodeType===1)mark(n)})})}).observe(document.body,{childList:true,subtree:true})};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
 /* ===== 자사(소속 회사) =====
    접속한 사람이 처음 들어올 때 고른 회사를 이 기기(브라우저)에만 저장합니다. 다른 사람과 공유되지 않습니다.
    고른 회사의 제품이 목록에서 오리지널 바로 다음에 '자사' 표시와 함께 나옵니다. 고르지 않으면 '자사' 표시 없음. */
