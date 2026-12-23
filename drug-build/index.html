@@ -231,6 +231,13 @@ table.sm tr.sel td.nm a{font-weight:700}table.sm td.nm small.ig{font-size:12.5px
 .rbox .more{height:1px;overflow:hidden;opacity:0;margin:0;padding:0}
 @media(max-width:640px){.rk .kdc{padding:4px 8px 10px}.rbox{max-height:70vh}.rk .kdt{gap:2px 0;padding:0}.rk .kdb{font-size:13.5px;padding:7px 10px 7px;min-height:36px}.rk .kdb.on::after{left:8px;right:8px}.st2{gap:5px}.sb{font-size:12.5px;padding:5px 10px;min-height:32px}}
 
+.kig{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.kigb{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:600;padding:7px 14px;border-radius:18px;cursor:pointer;min-height:36px;max-width:100%;text-align:left;transition:background .2s,color .2s,border-color .2s}
+.kigb:hover{border-color:var(--brand)}
+.kigb.on{background:var(--brand);border-color:var(--brand);color:#fff}.kigb.on .kc{color:#fff}
+.kigp>.kd{border-top:0;margin-top:0;padding-top:0}.kigp .kdh{font-size:16px;margin:12px 0 6px}
+@media(max-width:640px){.kig{gap:5px}.kigb{font-size:13px;padding:6px 11px;min-height:34px}}
+@media(prefers-reduced-motion:reduce){.kigb{transition:none}}
 .kd h2 .hl{color:var(--brand)}.kd h2 .src{font-weight:400;margin-left:6px}
 .kdt{display:flex;flex-wrap:wrap;gap:2px;margin-top:4px;padding:0 6px}
 .kdb{border:0;background:none;color:var(--mute);font-size:14px;padding:9px 14px 8px;border-radius:12px 12px 0 0;cursor:pointer;position:relative;transition:background .25s,color .25s;min-height:40px}
@@ -527,6 +534,9 @@ function drawExp(){
   <div class="ft"><span class="src">출처: 식약처 「의약품 특허정보」</span>${groups.length>3?`<button type="button" id="expmore">${expAll?'접기 ∧':'전체 보기 ('+groups.length.toLocaleString()+'개 제품) &gt;'}</button>`:''}</div>`;
   const b=$('expmore');if(b)b.addEventListener('click',()=>{expAll=!expAll;drawExp();if(!expAll)el.scrollIntoView({block:'nearest'})});
 }
+document.addEventListener('click',e=>{const b=e.target.closest('.kigb');if(!b)return;const w=b.closest('.kigw');if(!w)return;
+  w.querySelectorAll(':scope>.kig>.kigb').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});
+  w.querySelectorAll(':scope>.kigp').forEach(p=>{p.hidden=p.dataset.n!==b.dataset.n})});
 document.addEventListener('click',e=>{const b=e.target.closest('.kdb');if(!b)return;const sec=b.closest('.kd');if(!sec)return;
   sec.querySelectorAll('.kdb').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});
   sec.querySelectorAll('.kdp').forEach(p=>{const on=p.dataset.n===b.dataset.n;p.hidden=!on;p.classList.toggle('on',on)})});
@@ -1085,7 +1095,9 @@ async function detail(gid,fi,q,seq){
   if(g.combo&&Array.isArray(g.dmfc)&&g.dmfc.length&&g.dmfc.every(c=>c.dmf)){
    const has=g.dmfc.filter(c=>c.dmf.length),none=g.dmfc.filter(c=>!c.dmf.length);
    h+=`<h2 class="sec">KDMF 등록 원료 제조처 <span class="subn">(성분별)</span> <span class="src">식약처 원료의약품등록(DMF)</span></h2>`;
-   h+=has.map(c=>kdSec(c.base,c.dmf,`<h3 class="kdh"><a href="#i-${encodeHash(c.base)}">${esc(c.base)}</a> <span class="kc">${cnt(c.dmf)}</span>${c.name!==c.base?` <span class="subn">주성분 표기: ${esc(c.name)}</span>`:''}</h3>`)).join('');
+   // 성분이 여럿이면 성분을 옆으로 나란한 칩 탭으로: 누른 성분의 제조처만 보임 (성분 안의 염별 탭은 그대로)
+   const sec1=c=>kdSec(c.base,c.dmf,`<h3 class="kdh"><a href="#i-${encodeHash(c.base)}">${esc(c.base)}</a> <span class="kc">${cnt(c.dmf)}</span>${c.name!==c.base?` <span class="subn">주성분 표기: ${esc(c.name)}</span>`:''}</h3>`);
+   h+=has.length>1?`<div class="kigw"><div class="kig" role="tablist" aria-label="성분">${has.map((c,n)=>`<button type="button" role="tab" class="kigb${n?'':' on'}" data-n="${n}" aria-selected="${!n}">${esc(c.base)}<span class="kc">${mergeMf(c.dmf,d=>d).length}</span></button>`).join('')}</div>${has.map((c,n)=>`<div class="kigp" data-n="${n}"${n?' hidden':''}>${sec1(c)}</div>`).join('')}</div>`:has.map(sec1).join('');
    if(none.length)h+=`<p class="note">KDMF 등록 원료가 없는 성분: ${none.map(c=>esc(c.base)).join(', ')}</p>`;
   }else{const base=g.base_ko||'';
    h+=kdSec(base,g.dmf,`<h2 class="sec"><span class="hl">${esc(base||g.base_en||'')}</span> KDMF 등록 원료 제조처 <span class="src">${g.dmf.length?cnt(g.dmf)+' · ':''}식약처 원료의약품등록(DMF)</span></h2>`)}
