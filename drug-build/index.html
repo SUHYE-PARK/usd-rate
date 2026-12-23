@@ -30,7 +30,7 @@ button{font:inherit;color:inherit}
 .sbt.y .sbh{left:0;right:0;min-height:28px}
 .sbt.x .sbh{top:0;bottom:0;min-width:28px}
 .sbt:hover .sbh,.sbh.drag{background:#7d838a}
-.sw>.box,.sw>.rbox,.sw>.kds,.sw>.fpl{padding-right:16px}
+.sw>.box,.sw>.rbox,.sw>.kds,.sw>.fpl,.exp .sw>.all,.nw .sw>.all{padding-right:16px}
 html{scrollbar-color:#a9aeb4 transparent}
 html::-webkit-scrollbar{width:10px;height:10px}
 html::-webkit-scrollbar-thumb{background:#b8bcc1;border-radius:10px;border:2px solid #fff}
@@ -42,6 +42,7 @@ html::-webkit-scrollbar-track{background:#f4f5f6}
 #home p.dk-g{word-break:keep-all}
 @media(max-width:560px){#home h1.dk-h,#bar #logo.dk-h{white-space:nowrap}#bar #logo.dk-h{font-size:min(20px,5.6vw)}#home h1.dk-h{font-size:min(24px,5.9vw)}}
 .eng{margin:8px 0 0;font-size:11.5px;letter-spacing:2.2px;color:var(--mute);font-weight:500;word-break:keep-all}
+.hseg{display:flex;width:100%;max-width:880px;margin-top:48px;border-bottom:2px solid var(--line)}.hseg button{flex:0 0 auto;border:0;background:none;padding:10px 16px;font:inherit;font-size:15px;font-weight:700;color:#5f6368;border-bottom:3px solid transparent;margin-bottom:-2px;cursor:pointer;white-space:nowrap;min-height:44px}.hseg button.on{color:#2F4A7A;border-bottom-color:#2F4A7A}.hseg button:focus-visible{outline:2px solid #2F4A7A;outline-offset:-2px}.hseg:not([hidden])~.exp,.hseg:not([hidden])~.nw{margin-top:12px!important}.nw{width:100%;max-width:880px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px 18px 8px;box-shadow:0 2px 12px rgba(32,33,36,.08)}.nw h2{font-size:16px;font-weight:700;margin:0 0 8px}.exp h2 .srt,.nw h2 .srt{display:inline-block;font-size:12px;font-weight:600;color:#5f6368;background:var(--gray);border-radius:999px;padding:3px 8px;margin-left:8px;vertical-align:2px;white-space:nowrap}.nwt{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}.nwt col.n1{width:30%}.nwt col.n2{width:28%}.nwt col.n3{width:26%}.nwt col.n4{width:16%}.nwt.dm col.n1{width:25%}.nwt.dm col.n2{width:35%}.nwt.dm col.n3{width:24%}.nwt.dm col.n4{width:16%}.nwt td.nc{color:#5f6368;font-size:13px}.nwt th{text-align:left;font-size:12.5px;font-weight:600;color:var(--mute);padding:8px 12px;background:var(--gray);border-bottom:1px solid var(--line)}.nwt td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere;word-break:keep-all}.nwt td a{text-decoration:none}.nwt td a:hover{text-decoration:underline}.nwt .nk{font-size:12.5px;color:#5f6368;white-space:nowrap}.nwt .xl{display:none}.nbg{display:inline-block;font-size:11.5px;font-weight:700;line-height:1;padding:3px 6px;border-radius:5px;background:#e8edf5;color:#2F4A7A;margin-left:6px;vertical-align:1px;white-space:nowrap}.nw .all{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}.nw .all thead th{position:sticky;top:0;z-index:2}.nw .nwh{font-size:12.5px;color:#5f6368;margin:8px 2px 0;word-break:keep-all}.nw .ft{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding-top:6px}.nw .ft .src{font-size:12.5px;color:var(--mute)}.nw .ft .cnt{font-size:12.5px;color:var(--mute);white-space:nowrap;min-height:40px;display:flex;align-items:center}.nw .ft button{border:0;background:none;color:var(--mute);font-weight:600;cursor:pointer;min-height:40px;padding:0 4px;font-size:14px}.nw .ft button:hover{color:var(--ink)}@media(max-width:640px){.hseg{margin-top:34px}.hseg button{flex:1 1 auto;padding:8px 4px;font-size:min(14px,3.8vw);white-space:normal;word-break:keep-all;line-height:1.3}.nw{padding:14px 12px 6px}.nwt,.nwt tbody{display:block}.nwt colgroup,.nwt thead{display:none}.nwt tr{display:flex;flex-wrap:wrap;gap:2px 10px;padding:8px 2px;border-bottom:1px solid var(--line)}.nwt td{display:block;border:0;padding:1px 2px}.nwt td.nn{flex-basis:100%;font-weight:600}.nwt td.ni,.nwt td.ne{font-size:13px;color:#5f6368}.nwt td.nd{font-size:13px}.nwt .xl{display:inline}}
 @media(max-width:640px){#home{padding-top:40px;padding-bottom:40px}.hero{margin-bottom:24px}.exp{margin-top:34px!important}}
 @media(max-width:420px){.sbox input::placeholder{font-size:14.5px}}
 @media(max-width:360px){.sbox input::placeholder{font-size:13px;letter-spacing:-.3px}}
@@ -367,7 +368,10 @@ chk();document.addEventListener('visibilitychange',function(){if(!document.hidde
   <p class="myco"><span class="col">자사</span> <b class="con"></b> <button type="button" class="lnk" data-co>변경</button></p>
   <section class="fav" id="fav" aria-label="즐겨찾기"></section>
   <div class="updw" id="updw"></div>
+  <div class="hseg" id="hseg" role="tablist" aria-label="첫 화면 목록" hidden><button type="button" role="tab" class="on" aria-selected="true" data-t="exp">특허 만료 임박</button><button type="button" role="tab" aria-selected="false" data-t="nwp">신규 허가 완제</button><button type="button" role="tab" aria-selected="false" data-t="nwd">신규 등록 원료(KDMF)</button></div>
   <section class="exp" id="exp" hidden></section>
+  <section class="nw" id="nwp" hidden></section>
+  <section class="nw" id="nwd" hidden></section>
   <div id="load"></div>
 </section>
 <header id="bar"><div class="wrap">
@@ -537,12 +541,38 @@ function drawExp(){
   const el=$('exp');if(!el)return;if(!EXP.length){el.hidden=true;return}
   el.hidden=false;
   const groups=[];const gi={};for(const r of EXP.filter(r=>inForce(r[6]))){if(!(r[0] in gi)){gi[r[0]]=groups.length;groups.push({id:r[0],name:r[1],ingr:r[2],first:r[6],ps:[]})}groups[gi[r[0]]].ps.push(r)}
-  const shown=expAll?groups:groups.slice(0,3);   // first 3 (soonest expiry); 전체 보기 → all, scrolling inside the panel
+  const shown=groups;   // first 3 (soonest expiry); 전체 보기 → all, scrolling inside the panel
   const body=shown.map(g=>g.ps.map((r,k)=>`<tr class="${k===g.ps.length-1?'end':'cont'}">${k===0?`<td rowspan="${g.ps.length}"><a href="${pS(g.id)}">${esc(g.name)}</a></td><td rowspan="${g.ps.length}" class="ig">${esc(g.ingr)}</td>`:''}<td class="pn">${r[4]?`<span class="pt">[${esc(r[4])}]</span>`:''}${esc(r[3])}</td><td class="ed"><span class="xl">만료일 </span>${fdate(r[6])}</td></tr>`).join('')).join('');
-  el.innerHTML=`<h2>국내 특허 만료 임박 (1년 이내)</h2><div class="${expAll?'all':''}"><table><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"></colgroup><thead><tr><th>완제품명</th><th>원료명</th><th>특허</th><th>만료일</th></tr></thead><tbody>${body}</tbody></table></div>
-  <div class="ft"><span class="src">출처: 식약처 「의약품 특허정보」</span>${groups.length>3?`<button type="button" id="expmore">${expAll?'접기 ∧':'전체 보기 ('+groups.length.toLocaleString()+'개 제품) &gt;'}</button>`:''}</div>`;
-  const b=$('expmore');if(b)b.addEventListener('click',()=>{expAll=!expAll;drawExp();if(!expAll)el.scrollIntoView({block:'nearest'})});
+  el.innerHTML=`<h2>국내 특허 만료 임박 (1년 이내)<span class="srt">만료 가까운 순</span></h2><div class="all"><table><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"></colgroup><thead><tr><th>완제품명</th><th>원료명</th><th>특허</th><th>만료일</th></tr></thead><tbody>${body}</tbody></table></div>
+  <div class="ft"><span class="src">출처: 식약처 「의약품 특허정보」</span><span class="cnt">${groups.length.toLocaleString()}개 제품</span></div>`;
 }
+/* 첫 화면 「새로 허가된 제품」 탭: data/newp.json (식약처 허가정보에서 매일 계산). 신약 표시는 식약처 공식 「신약」 구분일 때만 */
+let NWP=null,nwAll=false,hsegT='exp';
+function drawNwp(){
+  const el=$('nwp'),sg=$('hseg');if(!el||!sg)return;
+  const L=NWP&&Array.isArray(NWP.items)?NWP.items:[],D=NWP&&Array.isArray(NWP.dmf)?NWP.dmf:[];const bt=document.querySelector('#hseg [data-t=nwp]');if(bt)bt.hidden=!L.length;
+  if(!L.length&&!D.length){sg.hidden=true;el.hidden=true;if($('exp'))$('exp').style.display='';return}
+  sg.hidden=false;if(!L.length){el.hidden=true;if(hsegT==='nwp')hsegT='exp';showSeg();return}
+  const pick=L.filter(x=>x.c!=='e'),rows=nwAll?L:pick;
+  const body=rows.map(x=>`<tr><td class="nn"><a href="#${esc(x.h)}">${esc(x.m)}</a>${x.c==='n'?'<span class="nbg">신약</span>':''}${x.k>1?`<span class="nk"> 외 ${x.k-1}개 함량</span>`:''}</td><td class="ni">${esc(x.i)}</td><td class="ne">${esc(x.e)}</td><td class="nd"><span class="xl">허가일 </span>${esc(String(x.d).replace(/-/g,'.'))}</td></tr>`).join('');
+  el.innerHTML=`<h2>최근 3개월 새로 허가된 전문의약품<span class="srt">최근 허가순</span></h2><div class="all"><table class="nwt"><colgroup><col class="n1"><col class="n2"><col class="n3"><col class="n4"></colgroup><thead><tr><th>완제품명</th><th>원료명</th><th>업체명</th><th>허가일</th></tr></thead><tbody>${body}</tbody></table></div>
+  <p class="nwh">${nwAll?'최근 3개월에 허가된 전문의약품 전체입니다.':'신약, 국내에 처음 허가된 원료, 그동안 한 회사 제품만 있던 원료의 새 허가만 골라 보여 드립니다.'} 허가일은 출시일과 다를 수 있습니다.</p>
+  <div class="ft"><span class="src">출처: 식약처 「의약품 제품 허가정보」</span>${L.length>pick.length?`<button type="button" id="nwmore">${nwAll?'골라 보기로 ∧':'전체 보기 ('+L.length.toLocaleString()+'개 제품) &gt;'}</button>`:''}</div>`;
+  const b=$('nwmore');if(b)b.addEventListener('click',()=>{nwAll=!nwAll;drawNwp();const a=el.querySelector('.all');if(a)a.scrollTop=0});
+  showSeg();
+}
+function drawNwd(){
+  const el=$('nwd'),bt=document.querySelector('#hseg [data-t=nwd]');if(!el||!bt)return;
+  const L=NWP&&Array.isArray(NWP.dmf)?NWP.dmf:[];bt.hidden=!L.length;if(!L.length){el.hidden=true;if(hsegT==='nwd')hsegT='exp';return}
+  const body=L.map(x=>`<tr><td class="nn">${x.g?`<a href="${pH(x.g,-1)}">${esc(x.n)}</a>`:esc(x.n)}</td><td class="ni">${esc(x.m)}${x.c?` <span class="nc">(${esc(x.c)})</span>`:''}</td><td class="ne">${esc(x.e)}</td><td class="nd"><span class="xl">등록일 </span>${esc(String(x.d).replace(/-/g,'.'))}</td></tr>`).join('');
+  el.innerHTML=`<h2>최근 3개월 새로 등록된 원료의약품(KDMF)<span class="srt">최근 등록순</span></h2><div class="all"><table class="nwt dm"><colgroup><col class="n1"><col class="n2"><col class="n3"><col class="n4"></colgroup><thead><tr><th>원료명</th><th>제조소 (국가)</th><th>등록업체</th><th>등록일</th></tr></thead><tbody>${body}</tbody></table></div>
+  <div class="ft"><span class="src">출처: 식약처 「원료의약품 등록(DMF) 정보」</span><span class="cnt">${L.length.toLocaleString()}건</span></div>`;
+  showSeg();
+}
+function showSeg(){const sg=$('hseg');if(!sg||sg.hidden)return;
+  sg.querySelectorAll('button').forEach(b=>{const on=b.dataset.t===hsegT;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  const ex=$('exp'),nw=$('nwp'),nd=$('nwd');if(ex)ex.style.display=hsegT==='exp'?'':'none';if(nw)nw.hidden=hsegT!=='nwp';if(nd)nd.hidden=hsegT!=='nwd'}
+document.addEventListener('click',e=>{const b=e.target.closest('#hseg button');if(!b)return;hsegT=b.dataset.t;showSeg()});
 document.addEventListener('click',e=>{const b=e.target.closest('.kigb');if(!b)return;const w=b.closest('.kigw');if(!w)return;
   w.querySelectorAll(':scope>.kig>.kigb').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});
   w.querySelectorAll(':scope>.kigp').forEach(p=>{p.hidden=p.dataset.n!==b.dataset.n})});
@@ -1155,6 +1185,7 @@ async function load(){
   try{
     META=await fetch('data/meta.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());
     const u=`최종 업데이트 ${META.built} (KST)`;$('upd1').textContent=u;if($('upd2'))$('upd2').textContent=u;updNote();
+    fetch('data/newp.json?v='+encodeURIComponent(META.built||'')).then(r=>r.ok?r.json():null).then(x=>{NWP=x;drawNwp();drawNwd()}).catch(()=>{});
     fetch('data/expiring.json?v='+encodeURIComponent(META.built||'')).then(r=>r.ok?r.json():[]).then(x=>{EXP=Array.isArray(x)?x:[];drawExp()}).catch(()=>{});   // 첫 화면 특허 목록은 검색 데이터와 동시에 받음
     const r=await fetch('data/index.json?v='+encodeURIComponent(META.built||''));
     if(!r.ok)throw new Error('index '+r.status);
@@ -1178,7 +1209,7 @@ foot();load();
 
 /* ---------- always-visible scroll bars ---------- */
 (function(){
-  const SEL='.box,.rbox,.kds,.scroll,.exp .all,.colist,.fpl';const all=new Set();
+  const SEL='.box,.rbox,.kds,.scroll,.exp .all,.nw .all,.colist,.fpl';const all=new Set();
   function mk(el,ax){const t=document.createElement('div');t.className='sbt '+ax;t.hidden=true;const h=document.createElement('div');h.className='sbh';t.appendChild(h);
     let st=null;
     h.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();h.setPointerCapture(e.pointerId);h.classList.add('drag');st={p:ax==='y'?e.clientY:e.clientX,s:ax==='y'?el.scrollTop:el.scrollLeft}});
@@ -1203,7 +1234,7 @@ foot();load();
     all.add(el);upd(el)}
   // about 3 rows visible (plus a peek of the 4th), the rest behind the scrollbar
   function fit3(el){if(el.classList.contains('colist')||!el.offsetParent)return;const R=[...el.querySelectorAll('tbody>tr')].filter(r=>r.offsetHeight>0);
-    if(el.matches('.exp .all')&&window.innerWidth>640){el.style.maxHeight=Math.round(Math.max(320,window.innerHeight*0.62))+'px';return}   // 특허 만료 임박 전체 보기: 노트북·데스크톱에서는 화면 높이에 맞춰 세로로 길게
+    if(el.matches('.exp .all,.nw .all')){el.style.maxHeight=(window.innerWidth>640?380:440)+'px';return}   // 첫 화면 세 탭: 같은 높이로 대여섯 줄만 보이고 나머지는 상자 안 스크롤
     const N=+el.dataset.rows||3;if(R.length<=N){el.style.maxHeight='';return}
     const top=el.getBoundingClientRect().top-el.scrollTop,b3=R[N-1].getBoundingClientRect().bottom-top,pk=Math.min(R[N].offsetHeight*0.45,28);
     let mh=Math.ceil(Math.min(b3+pk+2,Math.max(220,window.innerHeight*0.78)));
