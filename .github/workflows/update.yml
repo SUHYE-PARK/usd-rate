@@ -79,6 +79,11 @@ jobs:
       - name: Stamp page versions
         continue-on-error: true
         run: |
+          # holiday title decoration: tag its file with its own version so pages load the newest copy
+          if [ -s deco/deco.js ]; then
+            d=$(sha256sum deco/deco.js | cut -c1-10)
+            for p in index.html home/index.html fx/index.html drug/index.html; do [ -s "$p" ] && sed -i "s/__DECOVER__/$d/g" "$p"; done
+          fi
           for p in index.html home/index.html fx/index.html drug/index.html; do
             if [ -s "$p" ] && grep -q "__PAGEVER__" "$p"; then
               v=$(sha256sum "$p" | cut -c1-10)
