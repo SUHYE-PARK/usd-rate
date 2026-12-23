@@ -883,7 +883,7 @@ const strOf=(it,f)=>{if(it.st)return dupOne(it.st);const n=String(it.name||''),b
 function itemBody(g,f,it){
   const pr=it.price;
   const kp=(it.kp||[]).filter(p=>p.gb==='제품특허'&&(!p.status||p.status==='등록')&&inForce(p.end));
-  return `<div class="pls"><a class="photo" href="${NED+esc(it.seq)}" rel="noopener noreferrer">허가사항 (의약품안전나라)</a></div>
+  return `<div class="pls"><a class="photo" href="${NED+esc(it.seq)}" target="_blank" rel="noopener noreferrer">허가사항 (의약품안전나라)</a></div>
    <dl>
     <dt>품목명</dt><dd>${esc(it.name)}</dd>
     <dt>원료(정확한 형태)</dt><dd>${esc(f.ingr)}${f.ingr_en?` <span class="src">${esc(f.ingr_en)}</span>`:''}</dd>
