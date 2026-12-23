@@ -124,7 +124,7 @@
     'p.dk-g{margin:8px 0 0;text-align:center;font-size:clamp(13px,2.2vw,15px);color:#2F4A7A;line-height:1.45}p.dk-g b{font-weight:800}' +
     'p.dk-g.dk-mourn{color:#5d6778}p.dk-g+p.lead{margin-top:4px}' +
     'p.dk-g.dk-left{text-align:left;margin:2px 0 6px}' +
-    '@media(max-width:420px){h1.dk-h:not(.dk-left){font-size:min(26px,7vw)}.dk-h>.dk-tx.dk-nw{white-space:nowrap}.dk-i{width:.82em;height:.82em;margin:0 .2em}.dk-i svg.dk-fl{width:.95em;height:.63em}}';
+    '@media(max-width:420px){h1.dk-h:not(.dk-left){font-size:min(26px,7vw)}.dk-h>.dk-tx.dk-nw{white-space:nowrap}.dk-i{width:.82em;height:.82em;margin:0 .2em}.dk-i svg.dk-fl{width:.95em;height:.63em}.dk-hg{gap:1px}.dk-hg i{font-size:.36em;border-radius:3px}}';
   function apply(h1, t, after, left, nog) {
     if (!h1) return;
     var key = h1.getAttribute('data-dk-day'), r = pick(t), id = r ? r.h : '';
