@@ -1,0 +1,18 @@
+name: One-off dosage form check
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1}
+      - name: Check
+        env:
+          DATAGOKR_KEY: ${{ secrets.DATAGOKR_KEY }}
+        run: |
+          W=$RUNNER_TEMP/w; mkdir -p $W
+          git fetch -q --depth 1 origin drug-raw && git show FETCH_HEAD:raw.tar.gz | tar -xz -C $W
+          python3 -I .github/probe/form_probe.py $W
