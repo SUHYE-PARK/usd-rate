@@ -15,10 +15,36 @@ if [ "${SLOT:-}" = retry ]; then
   fi
 fi
 failed(){ python3 -c "import json;print(' '.join(k for k,v in json.load(open('$W/status.json')).items() if not v.get('ok')))" 2>/dev/null; }
+# Downloads share a time budget so that a source that hangs (the portal sometimes stops answering for hours) cannot
+# use up the whole job: the site is still rebuilt from what was received, and the hung source keeps its last good copy.
+T0=$(date +%s); BUDGET=${FETCH_BUDGET_MIN:-235}
+left(){ echo $(( BUDGET - ( $(date +%s) - T0 ) / 60 )); }
+fetch1(){ # $1 source, $2 minutes allowed (also at most what is left of the budget)
+  local m=$(left); [ "$2" -lt "$m" ] && m=$2
+  if [ "$m" -lt 3 ]; then cut_off $1 "시간 초과로 이번 갱신에서 받지 못함"; return; fi
+  timeout -k 30 ${m}m python3 -I $R/drug-build/fetch.py $1; local rc=$?
+  if [ $rc -eq 124 ] || [ $rc -eq 137 ]; then cut_off $1 "API 응답 지연(${m}분 초과)"; fi
+}
+cut_off(){ # record a source stopped by the time limit exactly as fetch.py records a failure, and keep its last good copy
+  [ -d $W/raw/$1 ] || { [ -d $W/raw/$1.old ] && mv $W/raw/$1.old $W/raw/$1; }
+  python3 - "$W" "$1" "$2" <<'PY'
+import json, os, sys
+W, src, why = sys.argv[1:4]
+LABEL = {'dtl': '식약처 의약품 제품 허가정보', 'dmf': '식약처 원료의약품 DMF', 'ptnt': '식약처 의약품 국내 특허현황',
+         'hira': '심평원 약가기준정보', 'list': '식약처 의약품 제품 허가 목록', 'pinfo': '식약처 의약품 특허정보', 'ob': 'FDA Orange Book'}
+f = f'{W}/status.json'; st = json.load(open(f)) if os.path.exists(f) else {}
+p = st.get(src, {})
+st[src] = {'label': LABEL.get(src, src), 'ok': False, 'last_ok': p.get('last_ok', ''), 'rows': p.get('rows', 0), 'error': why}
+json.dump(st, open(f, 'w'), ensure_ascii=False, indent=1); print(src, st[src], flush=True)
+PY
+}
 if [ -n "${DATAGOKR_KEY:-}" ]; then
-  for s in ob dmf ptnt pinfo list dtl hira; do python3 -I $R/drug-build/fetch.py $s; done
-  # second try for any source that failed (sites are sometimes briefly down); the last good copy is kept otherwise
-  F=$(failed); if [ -n "$F" ]; then echo "retrying after 10 minutes: $F"; sleep 600; for s in $F; do RUN_ID=$RUN_ID-2 python3 -I $R/drug-build/fetch.py $s; done; fi
+  for s in ob dmf ptnt pinfo list dtl hira; do
+    case $s in dtl) lim=120;; pinfo) lim=90;; hira) lim=75;; list) lim=60;; *) lim=45;; esac
+    fetch1 $s $lim
+  done
+  # second try for any source that failed (sites are sometimes briefly down), only if time is left; the last good copy is kept otherwise
+  F=$(failed); if [ -n "$F" ] && [ "$(left)" -gt 30 ]; then echo "retrying after 10 minutes: $F"; sleep 600; for s in $F; do RUN_ID=$RUN_ID-2 fetch1 $s 45; done; fi
 else
   echo "::warning::DATAGOKR_KEY secret is not set: rebuilding from the last saved data"
 fi
