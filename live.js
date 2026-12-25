@@ -1,11 +1,11 @@
 window.LIVE = {
- "fetched": "2026-12-25 19:29",
+ "fetched": "2026-12-25 19:39",
  "us": {
   "rate": 4.25,
   "changed": "2026-12-10",
   "prev": 4.0,
   "source": "NY Fed",
-  "checked": "2026-12-25 19:29",
+  "checked": "2026-12-25 19:39",
   "low": 4.0,
   "prevLow": 3.75
  },
