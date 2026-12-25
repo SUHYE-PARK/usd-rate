@@ -10,7 +10,8 @@ cp $R/drug-build/index.html $W/site/index.html
 git -C $R fetch -q --depth 1 origin drug-raw && git -C $R show FETCH_HEAD:raw.tar.gz | tar -xz -C $W || echo "no saved raw data"
 # Retry slots (12:20 / 18:20 KST): run only if the last run left a source failed.
 if [ "${SLOT:-}" = retry ]; then
-  if [ -f $W/status.json ] && ! grep -q '"ok": false' $W/status.json && ! grep -q '"ok": false' $W/raw/intl/status.json 2>/dev/null; then
+  # (only the official domestic sources count: the overseas FDA list never downloads from GitHub's servers, so it must not trigger a full rerun)
+  if [ -f $W/status.json ] && ! grep -q '"ok": false' $W/status.json; then
     echo "all sources fine at the last run: nothing to retry"; echo "skip=1" >> "${GITHUB_OUTPUT:-/dev/null}"; exit 0
   fi
 fi
@@ -39,7 +40,10 @@ json.dump(st, open(f, 'w'), ensure_ascii=False, indent=1); print(src, st[src], f
 PY
 }
 if [ -n "${DATAGOKR_KEY:-}" ]; then
-  for s in ob dmf ptnt pinfo list dtl hira; do
+  SRCS="ob dmf ptnt pinfo list dtl hira"
+  # a retry slot downloads again only the sources that failed at the last run; the others keep their fresh copy
+  if [ "${SLOT:-}" = retry ]; then SRCS=$(failed); echo "retry slot: downloading again only $SRCS"; fi
+  for s in $SRCS; do
     case $s in dtl) lim=120;; pinfo) lim=90;; hira) lim=75;; list) lim=60;; *) lim=45;; esac
     fetch1 $s $lim
   done
