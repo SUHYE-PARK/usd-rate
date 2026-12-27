@@ -1,11 +1,11 @@
 window.LIVE = {
- "fetched": "2026-12-26 20:21",
+ "fetched": "2026-12-27 10:34",
  "us": {
   "rate": 4.25,
   "changed": "2026-12-10",
   "prev": 4.0,
   "source": "NY Fed",
-  "checked": "2026-12-26 20:21",
+  "checked": "2026-12-27 10:34",
   "low": 4.0,
   "prevLow": 3.75
  },
@@ -118,14 +118,6 @@ window.LIVE = {
     "ts": "2026-12-10 12:00",
     "site": "bok.or.kr",
     "url": "https://www.bok.or.kr/portal/bbs/P0002017/view.do?nttId=11067640&menuNo=200365"
-   },
-   {
-    "title": "2026년 10월 금융시장 동향",
-    "press": "한국은행",
-    "date": "2026-11-11",
-    "ts": "2026-11-11 12:00",
-    "site": "bok.or.kr",
-    "url": "https://www.bok.or.kr/portal/bbs/P0002017/view.do?nttId=11066469&menuNo=200365"
    }
   ]
  }
