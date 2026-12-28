@@ -1,11 +1,11 @@
 window.LIVE = {
- "fetched": "2026-12-27 16:21",
+ "fetched": "2026-12-28 10:27",
  "us": {
   "rate": 4.25,
   "changed": "2026-12-10",
   "prev": 4.0,
   "source": "NY Fed",
-  "checked": "2026-12-27 16:21",
+  "checked": "2026-12-28 10:27",
   "low": 4.0,
   "prevLow": 3.75
  },
@@ -14,7 +14,7 @@ window.LIVE = {
   "changed": "2026-11-26",
   "prev": 3.0,
   "source": "ECOS",
-  "checked": "2026-12-27 16:21"
+  "checked": "2026-12-28 10:27"
  },
  "jp": {
   "rate": 1.25,
@@ -76,20 +76,20 @@ window.LIVE = {
   ],
   "jp": [
    {
+    "title": "Summary of Opinions at the Monetary Policy Meeting on December 17 and 18, 2026",
+    "press": "일본은행",
+    "date": "2026-12-28",
+    "ts": "2026-12-28 08:50",
+    "site": "boj.or.jp",
+    "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261218.pdf"
+   },
+   {
     "title": "Minutes of the Twenty-fifth Round of the \"Bond Market Group\" Meetings (December 7-8, 2026)",
     "press": "일본은행",
     "date": "2026-12-24",
     "ts": "2026-12-24 16:00",
     "site": "boj.or.jp",
     "url": "https://www.boj.or.jp/en/paym/bond/mbond_list/mbond261224.pdf"
-   },
-   {
-    "title": "Minutes of the Monetary Policy Meeting on October 29 and 30, 2026",
-    "press": "일본은행",
-    "date": "2026-12-23",
-    "ts": "2026-12-23 08:50",
-    "site": "boj.or.jp",
-    "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2026/g261030.pdf"
    }
   ],
   "ea": [
