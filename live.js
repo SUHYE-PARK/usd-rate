@@ -1,11 +1,11 @@
 window.LIVE = {
- "fetched": "2026-12-31 17:07",
+ "fetched": "2026-12-31 17:38",
  "us": {
   "rate": 4.25,
   "changed": "2026-12-10",
   "prev": 4.0,
   "source": "NY Fed",
-  "checked": "2026-12-31 17:07",
+  "checked": "2026-12-31 17:38",
   "low": 4.0,
   "prevLow": 3.75
  },
@@ -14,28 +14,28 @@ window.LIVE = {
   "changed": "2026-11-26",
   "prev": 3.0,
   "source": "ECOS",
-  "checked": "2026-12-31 17:07"
+  "checked": "2026-12-31 17:38"
  },
  "jp": {
   "rate": 1.5,
   "changed": "2026-12-21",
   "prev": 1.25,
   "source": "일본은행",
-  "checked": "2026-12-31 17:07"
+  "checked": "2026-12-31 17:38"
  },
  "ea": {
   "rate": 2.75,
   "changed": "2026-12-23",
   "prev": 2.5,
   "source": "ECB",
-  "checked": "2026-12-31 17:07"
+  "checked": "2026-12-31 17:38"
  },
  "cn": {
   "rate": 3.0,
   "changed": "2025-05-20",
   "prev": 3.1,
   "source": "중국 인민은행",
-  "checked": "2026-12-31 17:07"
+  "checked": "2026-12-31 17:38"
  },
  "news": {
   "us": [
@@ -122,11 +122,11 @@ window.LIVE = {
   ]
  },
  "feeds": {
-  "federalreserve.gov feeds": "2026-12-31 17:07",
-  "bok.or.kr P0000559": "2026-12-31 17:07",
-  "boj.or.jp rss": "2026-12-31 17:07",
-  "ecb.europa.eu rss": "2026-12-31 17:07",
-  "bok.or.kr P0002017": "2026-12-31 17:07"
+  "federalreserve.gov feeds": "2026-12-31 17:38",
+  "bok.or.kr P0000559": "2026-12-31 17:38",
+  "boj.or.jp rss": "2026-12-31 17:38",
+  "ecb.europa.eu rss": "2026-12-31 17:38",
+  "bok.or.kr P0002017": "2026-12-31 17:38"
  },
  "verify": {
   "rates": {
