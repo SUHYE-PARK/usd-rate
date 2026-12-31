@@ -390,6 +390,63 @@ def update_rate(old, name, own, country):
     return old
 
 
+# ---------- are the numbers on the page right? ----------
+# Each number is compared with a second official source, separate from the one it came from.
+# health.py reads the result every day; the page does not show it.
+def verify_rates(now):
+    """Policy rates against the BIS file, on the last day that file covers."""
+    out = {}
+    for k, c in (('us', 'US'), ('kr', 'KR'), ('jp', 'JP'), ('ea', 'XM'), ('cn', 'CN')):
+        r = now[k]
+        day, want = bis(c)[-1]
+        have = r['rate'] if day >= r['changed'] else r.get('prev')      # what we say applied on that day
+        if k == 'us':
+            want += 0.125                                               # BIS keeps the middle of the range
+        out[k] = {'day': day, 'page': have, 'official': want, 'ok': have is not None and abs(have - want) < 0.006}
+    return out
+
+
+def verify_fx():
+    """Exchange rates (Korea Exim Bank) against the Bank of Korea's basic rates for the same days."""
+    s = open(os.path.join(HERE, 'data.js'), encoding='utf-8').read()
+    H = json.loads(s[s.index('{'):s.rindex('}') + 1])
+    days = {'USD': H['exim']['days']}
+    for c in ('JPY(100)', 'EUR', 'CNH'):
+        days[c] = {d: v[c] for d, v in H['fx'].items() if v and c in v}
+    key = os.environ.get('ECOS_KEY') or 'sample'
+    a, b = (NOW - timedelta(days=13)).strftime('%Y%m%d'), NOW.strftime('%Y%m%d')
+    out = {}
+    for c, item in (('USD', '0000001'), ('JPY(100)', '0000002'), ('EUR', '0000003'), ('CNH', '0000053')):
+        j = json.loads(get(f'https://ecos.bok.or.kr/api/StatisticSearch/{key}/json/kr/1/10/731Y001/D/{a}/{b}/{item}'))
+        bok = {f"{r['TIME'][:4]}-{r['TIME'][4:6]}-{r['TIME'][6:8]}": float(r['DATA_VALUE']) for r in j['StatisticSearch']['row']}
+        both = sorted(d for d in bok if days[c].get(d))
+        d = both[-1]
+        bad = [x for x in both if abs(days[c][x][2] / bok[x] - 1) > 0.002]
+        send, receive, base = days[c][max(k for k, v in days[c].items() if v)]
+        out[c] = {'day': d, 'page': days[c][d][2], 'official': bok[d],
+                  'ok': not bad and base * 0.97 < receive < base < send < base * 1.03}
+    return out
+
+
+def verify(old, now):
+    """Once a day, and again at once when a rate changed or the last comparison did not match."""
+    res = dict(old.get('verify') or {})
+    moved = any((old.get(k) or {}).get('rate') != now[k]['rate'] for k in now)
+    for name, fn in (('rates', lambda: verify_rates(now)), ('fx', verify_fx)):
+        p = res.get(name) or {}
+        recent = p.get('at', '') > (NOW - timedelta(hours=12)).strftime('%Y-%m-%d %H:%M')
+        if recent and not (name == 'rates' and moved) and all(v['ok'] for v in p['items'].values()):
+            continue
+        try:
+            items = fn()
+            res[name] = {'at': NOW.strftime('%Y-%m-%d %H:%M'), 'items': items}
+            for k, v in items.items():
+                print(f'  verify {k}: page {v["page"]} official {v["official"]} ({v["day"]})', 'ok' if v['ok'] else 'MISMATCH')
+        except Exception as e:
+            print(f'  verify {name} failed:', repr(e))
+    return res
+
+
 def main():
     old = load_old()
     print('rates')
@@ -400,6 +457,12 @@ def main():
     ea = update_rate(old.get('ea'), 'EA', ea_rate, 'XM')
     cn = update_rate(old.get('cn'), 'CN', cn_rate, 'CN')
     print('  JP', jp and jp.get('rate'), '| EA', ea and ea.get('rate'), '| CN', cn and cn.get('rate'))
+    print('verify')
+    try:
+        checks = verify(old, {'us': us, 'kr': kr, 'jp': jp, 'ea': ea, 'cn': cn})
+    except Exception as e:                # a comparison must never stop the update itself
+        print('  verify failed:', repr(e))
+        checks = old.get('verify') or {}
     print('news')
     news = {}
     FEED_OK.update(old.get('feeds') or {})
@@ -407,7 +470,7 @@ def main():
         news[k] = update_news(old.get('news', {}).get(k), feeds, 120 if k in ('jp', 'ea') else None)
         for a in news[k]:
             print(f'  [{k}] {a["date"]} {a["press"]} | {a["title"][:50]}')
-    data = {'fetched': NOW.strftime('%Y-%m-%d %H:%M'), 'us': us, 'kr': kr, 'jp': jp, 'ea': ea, 'cn': cn, 'news': news, 'feeds': FEED_OK}
+    data = {'fetched': NOW.strftime('%Y-%m-%d %H:%M'), 'us': us, 'kr': kr, 'jp': jp, 'ea': ea, 'cn': cn, 'news': news, 'feeds': FEED_OK, 'verify': checks}
     with open(OUT, 'w', encoding='utf-8') as f:
         f.write('window.LIVE = ' + json.dumps(data, ensure_ascii=False, indent=1) + ';\n')
     print('saved live.js')

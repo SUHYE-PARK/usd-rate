@@ -1,4 +1,4 @@
-"""Is any data on the public site silently out of date?  python3 health.py
+"""Is any data on the public site silently out of date or wrong?  python3 health.py
 
 Reads only the published site (what visitors get), so a broken download, a broken
 save and a broken publish all show up here. Prints one line per problem and exits
@@ -58,6 +58,14 @@ def check(load=get):
             old('공식 자료 목록 ' + f, t, 54)
         if not L.get('feeds'):
             bad.append('공식 자료 목록: 확인 기록 없음')
+        # values, not just times: update_outlook.py compares them with a second official source
+        for name, label, lag in (('rates', '금리 값 대조(BIS)', 21), ('fx', '환율 값 대조(한국은행)', 12)):
+            v = (L.get('verify') or {}).get(name) or {}
+            old(label, v.get('at'), 40)
+            for k, x in (v.get('items') or {}).items():
+                old(f'{label} {k} 비교 자료', x['day'], 24 * lag)
+                if not x['ok']:
+                    bad.append(f'{label} {k}: 값이 다름. 화면 {x["page"]}, 공식 {x["official"]} ({x["day"]})')
 
     def fx():
         H = parse(load('data.js'))
