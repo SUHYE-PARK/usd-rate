@@ -1,9 +1,13 @@
 """Daily update of policy rates and reference articles -> live.js
 
 Rates
-  US  : FRED (DFEDTARL / DFEDTARU), fallback BIS policy rates
-  KR  : Bank of Korea ECOS (base rate 722Y001 / 0101000), fallback BIS
-  JP / euro area / CN : BIS central bank policy rates (official statistics)
+  US  : New York Fed target range, then FRED (DFEDTARL / DFEDTARU), then BIS
+  KR  : Bank of Korea ECOS (base rate 722Y001 / 0101000), then BIS
+  JP  : Bank of Japan home page (guideline for the overnight call rate), then BIS
+  EA  : European Central Bank data API (deposit facility rate), then BIS
+  CN  : People's Bank of China loan prime rate notice (1 year), then BIS
+  BIS = its daily bulk file of central bank policy rates. It runs some days late, so it is
+  only the backup, and "checked" never claims more than the day its data reaches.
 News
   Only official public feeds that may be shown elsewhere with a link back:
   US Federal Reserve monetary-policy press releases (US government, public domain)
@@ -13,7 +17,7 @@ News
 
 Standard library only, so the GitHub runner needs nothing installed.
 """
-import csv, html, io, json, os, re, sys, urllib.parse, urllib.request
+import csv, functools, html, io, json, os, re, sys, urllib.parse, urllib.request, zipfile
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -106,11 +110,15 @@ def official_feed(url, press, site, only):
 
 
 def get(url, timeout=60, tries=3):
+    return get_bytes(url, timeout, tries).decode('utf-8', 'replace')
+
+
+def get_bytes(url, timeout=60, tries=3):
     for n in range(tries):
         try:
             req = urllib.request.Request(url, headers=UA)
             with urllib.request.urlopen(req, timeout=timeout) as r:
-                return r.read().decode('utf-8', 'replace')
+                return r.read()
         except Exception:
             if n == tries - 1:
                 raise
@@ -138,17 +146,58 @@ def nyfed():
     return [(d, lo) for d, lo, up in rows], [(d, up) for d, lo, up in rows]
 
 
+@functools.lru_cache(maxsize=None)
+def bis_file():
+    """All daily policy rates since 2020 from the BIS bulk file: {country: [(date, rate), ...]}."""
+    z = zipfile.ZipFile(io.BytesIO(get_bytes('https://data.bis.org/static/bulk/WS_CBPOL_csv_flat.zip')))
+    out = {}
+    with z.open(z.namelist()[0]) as f:
+        rows = csv.reader(io.TextIOWrapper(f, encoding='utf-8-sig'))
+        head = [h.split(':')[0] for h in next(rows)]
+        fr, ar, tm, ob = (head.index(c) for c in ('FREQ', 'REF_AREA', 'TIME_PERIOD', 'OBS_VALUE'))
+        for r in rows:
+            if r[fr][:1] == 'D' and r[tm] >= '2020' and r[ob] not in ('', 'NaN'):
+                out.setdefault(r[ar].split(':')[0], []).append((r[tm][:10], float(r[ob])))
+    return {c: sorted(v) for c, v in out.items()}
+
+
 def bis(country):
+    return bis_file()[country]
+
+
+def ecb():
+    """Deposit facility rate, the ECB's steering rate."""
     start = (NOW - timedelta(days=800)).strftime('%Y-%m-%d')
-    url = f'https://stats.bis.org/api/v1/data/WS_CBPOL/D.{country}/all?startPeriod={start}&format=csv'
-    rows = list(csv.DictReader(io.StringIO(get(url))))
-    out = []
-    for r in rows:
-        d = r.get('TIME_PERIOD') or r.get('Time period') or ''
-        v = r.get('OBS_VALUE') or r.get('Observation value') or ''
-        if d and v not in ('', 'NaN'):
-            out.append((d[:10], float(v)))
-    return sorted(out)
+    url = f'https://data-api.ecb.europa.eu/service/data/FM/D.U2.EUR.4F.KR.DFR.LEV?startPeriod={start}&format=csvdata'
+    return sorted((r['TIME_PERIOD'], float(r['OBS_VALUE'])) for r in csv.DictReader(io.StringIO(get(url))) if r['OBS_VALUE'])
+
+
+def parse_boj(page):
+    """(rate, in force since or None) from the Bank of Japan's home page."""
+    t = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', page)))
+    rate = float(re.search(r'call rate to remain at around (\d+(?:\.\d+)?) percent\b', t).group(1))
+    # the date is printed beside the deposit facility rate; it only speaks for the guideline while the two are equal
+    m = re.search(r'Complementary Deposit Facility (\d+(?:\.\d+)?) ?% since ([A-Z][a-z]+ \d{1,2}, \d{4})', t)
+    since = None
+    if m and float(m.group(1)) == rate:
+        since = datetime.strptime(m.group(2), '%B %d, %Y').strftime('%Y-%m-%d')
+    return rate, since
+
+
+def parse_lpr(notice):
+    """(1-year loan prime rate, notice date) from a People's Bank of China notice."""
+    t = re.sub(r'\s+', '', html.unescape(re.sub(r'<[^>]+>', '', notice)))
+    m = re.search(r'(\d{4})年(\d{1,2})月(\d{1,2})日贷款市场报价利率（LPR）为：1年期LPR为(\d+(?:\.\d+)?)%', t)
+    return float(m.group(4)), f'{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}'
+
+
+def lpr():
+    base = 'https://www.pbc.gov.cn/zhengcehuobisi/125207/125213/125440/3876551/index.html'
+    link = re.search(r'href="([^"]+)"[^>]*title="\d{4}年\d{1,2}月\d{1,2}日[^"]*LPR[^"]*"', get(base)).group(1)
+    rate, day = parse_lpr(get(urllib.parse.urljoin(base, link)))
+    if day < (NOW - timedelta(days=45)).strftime('%Y-%m-%d'):      # it comes out every month
+        raise ValueError(f'latest notice is old: {day}')
+    return rate, day
 
 
 def ecos():
@@ -171,6 +220,9 @@ def last_change(series):
     return cur, series[i][0], prev
 
 
+LAG = 5            # days; covers weekends plus holidays
+
+
 def merge_rate(old, cur, changed, prev, src, last_obs=None):
     """Keep the stored change date/previous value unless the rate actually moved."""
     # a source that lags behind what we already know (e.g. BIS a few days late) must not undo it
@@ -186,6 +238,9 @@ def merge_rate(old, cur, changed, prev, src, last_obs=None):
                'prev': prev if prev is not None else (old or {}).get('rate')}
     new['source'] = src
     new['checked'] = NOW.strftime('%Y-%m-%d %H:%M')
+    # data that stops days ago does not confirm today's rate: say how far it really reaches
+    if last_obs and last_obs < (NOW - timedelta(days=LAG)).strftime('%Y-%m-%d'):
+        new['checked'] = max(last_obs + ' 23:59', (old or {}).get('checked') or '')
     return new
 
 
@@ -257,11 +312,15 @@ def norm(t):
     return re.sub(r'[^0-9A-Za-z가-힣]', '', t)[:24]
 
 
+FEED_OK = {}       # feed -> last time it answered; health.py reads it, the page does not
+
+
 def update_news(old_list, queries, max_age=None):
     found = []
     for f in queries:
         try:
             found += official_feed(*f)
+            FEED_OK[f[2] + ' ' + f[0].split('/')[-2]] = NOW.strftime('%Y-%m-%d %H:%M')
         except Exception as e:
             print(f'  feed {f[0]} failed:', e)
     if not found:
@@ -290,13 +349,44 @@ def update_news(old_list, queries, max_age=None):
     return pick
 
 
-def update_bis_rate(old, country):
-    """Other central banks' policy rates from the Bank for International Settlements (official statistics)."""
+def sane(old, cur):
+    """A misread page must not reach the site: no policy rate here moves by more than 1.5 points at once."""
+    if not -2 <= cur <= 20 or (old and abs(cur - old['rate']) > 1.5):
+        raise ValueError(f'implausible rate {cur}')
+    return cur
+
+
+def jp_rate(old):
+    cur, since = parse_boj(get('https://www.boj.or.jp/en/'))
+    sane(old, cur)
+    if old and since and since > NOW.strftime('%Y-%m-%d'):      # decided but not in force yet
+        return dict(old, source='일본은행', checked=NOW.strftime('%Y-%m-%d %H:%M'))
+    new = merge_rate(old, cur, since, None, '일본은행')
+    return dict(new, changed=since) if since else new
+
+
+def ea_rate(old):
+    s = ecb()
+    sane(old, s[-1][1])
+    return merge_rate(old, *last_change(s), 'ECB', s[-1][0])
+
+
+def cn_rate(old):
+    cur, day = lpr()
+    return merge_rate(old, sane(old, cur), day, None, '중국 인민은행')
+
+
+def update_rate(old, name, own, country):
+    """The central bank's own publication first, the BIS file if that fails."""
+    try:
+        return own(old)
+    except Exception as e:
+        print(f'  {name} own source failed:', repr(e))
     try:
         s = bis(country)
         return merge_rate(old, *last_change(s), 'BIS', s[-1][0])
     except Exception as e:
-        print(f'  BIS {country} failed:', e)
+        print(f'  BIS {country} failed:', repr(e))
     return old
 
 
@@ -306,17 +396,18 @@ def main():
     us = update_us(old.get('us'))
     kr = update_kr(old.get('kr'))
     print('  US', us and us.get('rate'), us and us.get('source'), '| KR', kr and kr.get('rate'), kr and kr.get('source'))
-    jp = update_bis_rate(old.get('jp'), 'JP')
-    ea = update_bis_rate(old.get('ea'), 'XM')
-    cn = update_bis_rate(old.get('cn'), 'CN')
+    jp = update_rate(old.get('jp'), 'JP', jp_rate, 'JP')
+    ea = update_rate(old.get('ea'), 'EA', ea_rate, 'XM')
+    cn = update_rate(old.get('cn'), 'CN', cn_rate, 'CN')
     print('  JP', jp and jp.get('rate'), '| EA', ea and ea.get('rate'), '| CN', cn and cn.get('rate'))
     print('news')
     news = {}
+    FEED_OK.update(old.get('feeds') or {})
     for k, feeds in FEEDS.items():
         news[k] = update_news(old.get('news', {}).get(k), feeds, 120 if k in ('jp', 'ea') else None)
         for a in news[k]:
             print(f'  [{k}] {a["date"]} {a["press"]} | {a["title"][:50]}')
-    data = {'fetched': NOW.strftime('%Y-%m-%d %H:%M'), 'us': us, 'kr': kr, 'jp': jp, 'ea': ea, 'cn': cn, 'news': news}
+    data = {'fetched': NOW.strftime('%Y-%m-%d %H:%M'), 'us': us, 'kr': kr, 'jp': jp, 'ea': ea, 'cn': cn, 'news': news, 'feeds': FEED_OK}
     with open(OUT, 'w', encoding='utf-8') as f:
         f.write('window.LIVE = ' + json.dumps(data, ensure_ascii=False, indent=1) + ';\n')
     print('saved live.js')
