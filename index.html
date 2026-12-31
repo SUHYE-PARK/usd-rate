@@ -246,7 +246,7 @@ const H = (() => {
   return Object.assign({}, h, c, {exim: {days}});
 })();
 if (CUR !== 'USD') {
-  try { var an = document.getElementById('autonote'); if (an) an.textContent = '금리와 공식 자료는 자동 업데이트됩니다 (금리: 국제결제은행(BIS), 한국은행 ECOS / 자료: ' + ({'JPY(100)': '일본은행·한국은행', EUR: '유럽중앙은행·한국은행', CNH: '한국은행'})[CUR] + '이 공개한 공식 자료, 최근 45일). 언론 기사는 \'최신 기사 더 보기\'를 누르면 검색 결과로 이동해요.'; } catch (e) {}
+  try { var an = document.getElementById('autonote'); if (an) an.textContent = '금리와 공식 자료는 자동 업데이트됩니다 (금리: ' + ({'JPY(100)': '일본은행', EUR: '유럽중앙은행', CNH: '중국 인민은행'})[CUR] + ', 한국은행 ECOS, 예비: 국제결제은행(BIS) / 자료: ' + ({'JPY(100)': '일본은행·한국은행', EUR: '유럽중앙은행·한국은행', CNH: '한국은행'})[CUR] + '이 공개한 공식 자료, 최근 45일). 언론 기사는 \'최신 기사 더 보기\'를 누르면 검색 결과로 이동해요.'; } catch (e) {}
   document.title = CI[0] + ' 송금환율';
   document.querySelector('h1').textContent = CI[0] + ' 송금환율';
   const fs = document.getElementById('fsrc'); if (fs) fs.textContent = '한국수출입은행 · 한국은행 · ' + {'JPY(100)': '일본은행', EUR: '유럽중앙은행', CNH: '중국 인민은행'}[CUR] + ' · BIS 공식 자료 기반';
@@ -394,7 +394,7 @@ if (!H) {
   // ---- 금리 · 기사 (live.js 는 매일 자동 업데이트) ----
   const O = window.OUTLOOK, L = window.LIVE;
   const pct = v => (+v).toFixed(2) + '%';
-  const mdKo = d => { const [, b, c] = d.split('-').map(Number); return `${b}월 ${c}일`; };
+  const mdKo = d => { const [a, b, c] = d.split('-').map(Number); return `${a === now.getFullYear() ? '' : a + '년 '}${b}월 ${c}일`; };   // the year only when it is not this year
   const fresh = list => (list || []).filter(a => a && (!a.date || ageDays(a.date + ' 23:59') <= 45));
 
   function drawRates() {
