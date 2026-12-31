@@ -1,11 +1,11 @@
 window.LIVE = {
- "fetched": "2026-12-30 20:48",
+ "fetched": "2026-12-31 10:16",
  "us": {
   "rate": 4.25,
   "changed": "2026-12-10",
   "prev": 4.0,
   "source": "NY Fed",
-  "checked": "2026-12-30 20:48",
+  "checked": "2026-12-31 10:16",
   "low": 4.0,
   "prevLow": 3.75
  },
@@ -14,7 +14,7 @@ window.LIVE = {
   "changed": "2026-11-26",
   "prev": 3.0,
   "source": "ECOS",
-  "checked": "2026-12-30 20:48"
+  "checked": "2026-12-31 10:16"
  },
  "jp": {
   "rate": 1.25,
@@ -40,20 +40,20 @@ window.LIVE = {
  "news": {
   "us": [
    {
+    "title": "Minutes of the Federal Open Market Committee, December 8-9, 2026",
+    "press": "미국 연준",
+    "date": "2026-12-31",
+    "ts": "2026-12-31 04:00",
+    "site": "federalreserve.gov",
+    "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261230a.htm"
+   },
+   {
     "title": "Federal Reserve issues FOMC statement",
     "press": "미국 연준",
     "date": "2026-12-10",
     "ts": "2026-12-10 04:00",
     "site": "federalreserve.gov",
     "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"
-   },
-   {
-    "title": "Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting",
-    "press": "미국 연준",
-    "date": "2026-12-10",
-    "ts": "2026-12-10 04:00",
-    "site": "federalreserve.gov",
-    "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209b.htm"
    }
   ],
   "kr": [
