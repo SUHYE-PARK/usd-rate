@@ -58,8 +58,8 @@ def check(load=get):
             old('공식 자료 목록 ' + f, t, 54)
         if not L.get('feeds'):
             bad.append('공식 자료 목록: 확인 기록 없음')
-        # values, not just times: update_outlook.py compares them with a second official source
-        for name, label, lag in (('rates', '금리 값 대조(BIS)', 21), ('fx', '환율 값 대조(한국은행)', 12)):
+        # values, not just times: update_outlook.py compares them with a second official source; BIS refreshes some countries only about once a month
+        for name, label, lag in (('rates', '금리 값 대조(BIS)', 45), ('fx', '환율 값 대조(한국은행)', 12)):
             v = (L.get('verify') or {}).get(name) or {}
             old(label, v.get('at'), 40)
             for k, x in (v.get('items') or {}).items():
