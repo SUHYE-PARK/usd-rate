@@ -1,11 +1,11 @@
 window.LIVE = {
- "fetched": "2026-12-31 15:31",
+ "fetched": "2026-12-31 15:39",
  "us": {
   "rate": 4.25,
   "changed": "2026-12-10",
   "prev": 4.0,
   "source": "NY Fed",
-  "checked": "2026-12-31 15:31",
+  "checked": "2026-12-31 15:39",
   "low": 4.0,
   "prevLow": 3.75
  },
@@ -14,28 +14,28 @@ window.LIVE = {
   "changed": "2026-11-26",
   "prev": 3.0,
   "source": "ECOS",
-  "checked": "2026-12-31 15:31"
+  "checked": "2026-12-31 15:39"
  },
  "jp": {
   "rate": 1.5,
   "changed": "2026-12-21",
   "prev": 1.25,
   "source": "일본은행",
-  "checked": "2026-12-31 15:31"
+  "checked": "2026-12-31 15:39"
  },
  "ea": {
   "rate": 2.75,
   "changed": "2026-12-23",
   "prev": 2.5,
   "source": "ECB",
-  "checked": "2026-12-31 15:31"
+  "checked": "2026-12-31 15:39"
  },
  "cn": {
   "rate": 3.0,
   "changed": "2025-05-20",
   "prev": 3.1,
   "source": "중국 인민은행",
-  "checked": "2026-12-31 15:31"
+  "checked": "2026-12-31 15:39"
  },
  "news": {
   "us": [
@@ -122,10 +122,76 @@ window.LIVE = {
   ]
  },
  "feeds": {
-  "federalreserve.gov feeds": "2026-12-31 15:31",
-  "bok.or.kr P0000559": "2026-12-31 15:31",
-  "boj.or.jp rss": "2026-12-31 15:31",
-  "ecb.europa.eu rss": "2026-12-31 15:31",
-  "bok.or.kr P0002017": "2026-12-31 15:31"
+  "federalreserve.gov feeds": "2026-12-31 15:39",
+  "bok.or.kr P0000559": "2026-12-31 15:39",
+  "boj.or.jp rss": "2026-12-31 15:39",
+  "ecb.europa.eu rss": "2026-12-31 15:39",
+  "bok.or.kr P0002017": "2026-12-31 15:39"
+ },
+ "verify": {
+  "rates": {
+   "at": "2026-12-31 15:39",
+   "items": {
+    "us": {
+     "day": "2026-12-21",
+     "page": 4.25,
+     "official": 4.25,
+     "ok": true
+    },
+    "kr": {
+     "day": "2026-12-07",
+     "page": 3.25,
+     "official": 3.25,
+     "ok": true
+    },
+    "jp": {
+     "day": "2026-12-21",
+     "page": 1.5,
+     "official": 1.5,
+     "ok": true
+    },
+    "ea": {
+     "day": "2026-12-21",
+     "page": 2.5,
+     "official": 2.5,
+     "ok": true
+    },
+    "cn": {
+     "day": "2026-12-19",
+     "page": 3.0,
+     "official": 3.0,
+     "ok": true
+    }
+   }
+  },
+  "fx": {
+   "at": "2026-12-31 15:39",
+   "items": {
+    "USD": {
+     "day": "2026-12-31",
+     "page": 1334.8,
+     "official": 1334.8,
+     "ok": true
+    },
+    "JPY(100)": {
+     "day": "2026-12-31",
+     "page": 821.87,
+     "official": 821.87,
+     "ok": true
+    },
+    "EUR": {
+     "day": "2026-12-31",
+     "page": 1414.55,
+     "official": 1414.55,
+     "ok": true
+    },
+    "CNH": {
+     "day": "2026-12-31",
+     "page": 200.51,
+     "official": 200.51,
+     "ok": true
+    }
+   }
+  }
  }
 };
