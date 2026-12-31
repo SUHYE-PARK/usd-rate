@@ -1,0 +1,8 @@
+name: Rate source probe
+on: {push: {branches: [rate-probe]}}
+permissions: {contents: read}
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps: [{uses: actions/checkout@v4}, {run: python3 probe.py}]
