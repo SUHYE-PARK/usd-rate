@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>의약품 원료·완제 통합 검색</title>
+<meta name="claude:search" content="국내 허가 의약품을 원료명, 제품명, 업체명의 일부로 찾는 한국어 검색 페이지입니다. 오리지널, 제네릭(단일제·복합제), 다른 염 제품과 KDMF 원료 제조처, 특허 유형·만료일, 보험약가, 미국 FDA 오렌지북 정보를 공식 출처 링크와 함께 보여줍니다. 흰 바탕에 남색 테두리 검색창과 국내 특허 만료 임박 목록이 있는 포털형 화면입니다.">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#202124;--mute:#5f6368;--line:#e3e5e8;--gray:#f4f5f6;--link:#1a0dab;--blue:#2F4A7A;--brand:#2F4A7A;--brand2:#243a61;--warn:#b3261e;--star:#f4b400}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",Roboto,"Noto Sans KR",sans-serif;overflow-x:hidden;overflow-x:clip}
+a{color:var(--link)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+#home{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:min(14vh,120px) 16px 56px}
+/* always-visible scroll bars (overlay scrollbars on Mac/iPhone/Android hide themselves, so each scroll box draws its own) */
+.sw{position:relative}
+.sw>.sbx{scrollbar-width:none}
+.sw>.sbx::-webkit-scrollbar{display:none;width:0;height:0}
+.sbt{position:absolute;z-index:3;border-radius:6px;background:rgba(60,64,67,.08);touch-action:none}
+.sbt.y{top:6px;bottom:6px;right:2px;width:7px}
+.sbt.x{left:6px;right:6px;bottom:2px;height:7px}
+.sbt[hidden]{display:none}
+.sbh{position:absolute;border-radius:6px;background:#a9aeb4;cursor:pointer;transition:background .15s}
+.sbt.y .sbh{left:0;right:0;min-height:28px}
+.sbt.x .sbh{top:0;bottom:0;min-width:28px}
+.sbt:hover .sbh,.sbh.drag{background:#7d838a}
+.sw>.box,.sw>.rbox,.sw>.kds,.sw>.fpl,.exp .sw>.all,.nw .sw>.all{padding-right:16px}
+html{scrollbar-color:#a9aeb4 transparent}
+html::-webkit-scrollbar{width:10px;height:10px}
+html::-webkit-scrollbar-thumb{background:#b8bcc1;border-radius:10px;border:2px solid #fff}
+html::-webkit-scrollbar-track{background:#f4f5f6}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;margin:0 0 30px;max-width:100%}
+.badge{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#4A6CA8,#24395F);box-shadow:0 6px 16px rgba(36,57,95,.28);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+#home h1{font-size:28px;font-weight:800;letter-spacing:-1px;line-height:1.3;margin:0;color:var(--ink);word-break:keep-all;overflow-wrap:break-word}
+#home h1 span{display:inline-block}
+#home p.dk-g{word-break:keep-all}
+@media(max-width:560px){#home h1.dk-h,#bar #logo.dk-h{white-space:nowrap}#bar #logo.dk-h{font-size:min(20px,5.6vw)}#home h1.dk-h{font-size:min(24px,5.9vw)}}
+.eng{margin:8px 0 0;font-size:11.5px;letter-spacing:2.2px;color:var(--mute);font-weight:500;word-break:keep-all}
+.hseg{display:flex;width:100%;max-width:880px;margin-top:48px;border-bottom:2px solid var(--line)}.hseg button{flex:0 0 auto;border:0;background:none;padding:10px 16px;font:inherit;font-size:15px;font-weight:700;color:#5f6368;border-bottom:3px solid transparent;margin-bottom:-2px;cursor:pointer;white-space:nowrap;min-height:44px}.hseg button.on{color:#2F4A7A;border-bottom-color:#2F4A7A}.hseg button:focus-visible{outline:2px solid #2F4A7A;outline-offset:-2px}.hseg:not([hidden])~.exp,.hseg:not([hidden])~.nw{margin-top:12px!important}.nw{width:100%;max-width:880px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px 18px 8px;box-shadow:0 2px 12px rgba(32,33,36,.08)}.nw h2{font-size:16px;font-weight:700;margin:0 0 8px}.exp h2 .srt,.nw h2 .srt{display:inline-block;font-size:12px;font-weight:600;color:#5f6368;background:var(--gray);border-radius:999px;padding:3px 8px;margin-left:8px;vertical-align:2px;white-space:nowrap}.nwt{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}.nwt col.n1{width:30%}.nwt col.n2{width:28%}.nwt col.n3{width:26%}.nwt col.n4{width:16%}.nwt.dm col.n1{width:25%}.nwt.dm col.n2{width:35%}.nwt.dm col.n3{width:24%}.nwt.dm col.n4{width:16%}.nwt td.nc{color:#5f6368;font-size:13px}.nwt th{text-align:left;font-size:12.5px;font-weight:600;color:var(--mute);padding:8px 12px;background:var(--gray);border-bottom:1px solid var(--line)}.nwt td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere;word-break:keep-all}.nwt td a{text-decoration:none}.nwt td a:hover{text-decoration:underline}.nwt .nk{font-size:12.5px;color:#5f6368;white-space:nowrap}.nwt .xl{display:none}.nbg{display:inline-block;font-size:11.5px;font-weight:700;line-height:1;padding:3px 6px;border-radius:5px;background:#e8edf5;color:#2F4A7A;margin-left:6px;vertical-align:1px;white-space:nowrap}.nw .all{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}.nw .all thead th{position:sticky;top:0;z-index:2}.nw .nwh{font-size:12.5px;color:#5f6368;margin:8px 2px 0;word-break:keep-all}.nw .ft{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding-top:6px}.nw .ft .src{font-size:12.5px;color:var(--mute)}.nw .ft .cnt{font-size:12.5px;color:var(--mute);white-space:nowrap;min-height:40px;display:flex;align-items:center}.nw .ft button{border:0;background:none;color:var(--mute);font-weight:600;cursor:pointer;min-height:40px;padding:0 4px;font-size:14px}.nw .ft button:hover{color:var(--ink)}@media(max-width:640px){.hseg{margin-top:34px}.hseg button{flex:1 1 auto;padding:8px 4px;font-size:min(14px,3.8vw);white-space:normal;word-break:keep-all;line-height:1.3}.nw{padding:14px 12px 6px}.nwt,.nwt tbody{display:block}.nwt colgroup,.nwt thead{display:none}.nwt tr{display:flex;flex-wrap:wrap;gap:2px 10px;padding:8px 2px;border-bottom:1px solid var(--line)}.nwt td{display:block;border:0;padding:1px 2px}.nwt td.nn{flex-basis:100%;font-weight:600}.nwt td.ni,.nwt td.ne{font-size:13px;color:#5f6368}.nwt td.nd{font-size:13px}.nwt .xl{display:inline}}
+@media(max-width:640px){#home{padding-top:40px;padding-bottom:40px}.hero{margin-bottom:24px}.exp{margin-top:34px!important}}
+@media(max-width:420px){.sbox input::placeholder{font-size:14.5px}}
+@media(max-width:360px){.sbox input::placeholder{font-size:13px;letter-spacing:-.3px}}
+@media(max-width:560px){#home h1{font-size:24px}.badge{width:50px;height:50px;border-radius:14px;margin-bottom:14px}.eng{font-size:10.5px;letter-spacing:1.6px}.upd{flex-direction:column;align-items:center;text-align:center;padding:0 8px}}
+.sbox{position:relative;width:100%;max-width:640px}
+.sbox input{display:block;width:100%;height:54px;font:inherit;font-size:17px;line-height:normal;padding:0 56px 0 22px;border:2px solid var(--brand);border-radius:999px;background:var(--bg);color:var(--ink);box-shadow:0 2px 8px rgba(47,74,122,.12);-webkit-appearance:none;appearance:none}
+.sbox input::placeholder{color:#80868b;opacity:1}
+.sbox input:focus{outline:none;box-shadow:0 2px 12px rgba(47,74,122,.28)}
+.sbox .go{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;border-radius:50%;cursor:pointer;color:var(--mute);display:grid;place-items:center;padding:0;background:none}
+.sbox .go:hover,.sbox .go:focus-visible{color:var(--ink);background:var(--gray);outline:none}
+.sbox input::-webkit-search-cancel-button{display:none}
+.hist{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.14);z-index:20;padding:6px 0;display:none}
+.hist.on{display:block}
+.hist .sg{padding:2px 0 6px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.hist .sgr{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;border:0;background:none;text-align:left;padding:10px 20px;min-height:44px;cursor:pointer;font:inherit}
+.hist .sgr b{font-weight:600;color:var(--brand)}.hist .sgr small{color:var(--mute);font-size:12.5px;white-space:nowrap}
+.hist .pk{padding:4px 16px 10px}.hist .pk h4{margin:4px 4px 8px;font-size:16px;color:var(--brand)}
+.hist .pk .row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.hist .pk .sb{border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:18px;padding:7px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.hist .pk .lst{max-height:220px;overflow-y:auto;border:1px solid var(--line);border-radius:10px}
+.hist .pk label{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14.5px;cursor:pointer}
+.hist .pk label:last-child{border-bottom:0}.sbox .hist .pk label input{display:inline-block;width:18px;height:18px;padding:0;margin:0 10px 0 0;border:0;border-radius:0;box-shadow:none;background:none;-webkit-appearance:auto;appearance:auto;vertical-align:-3px;accent-color:#2F4A7A}.hist .pk label span{display:flex;align-items:center}.hist .pk label small{color:var(--brand)}
+.hist .pk .go2{display:block;width:100%;margin-top:10px;height:42px;border:0;border-radius:21px;background:var(--brand);color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.hist .pk .back{border:0;background:none;color:var(--mute);font-size:12.5px;cursor:pointer;padding:0 4px;margin-bottom:2px}
+
+.hist div{display:flex;align-items:center}.hist .pk,.hist .sg,.hist .pk .lst,.hist .sg .sgl{display:block}.hist .sg:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}.hist .sg .sgl{max-height:min(330px,48vh);overflow-y:auto;overscroll-behavior:contain}.hist .pk .row{display:flex}
+.hist .hll{display:block;max-height:228px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.hist button.q{flex:1;text-align:left;border:0;background:none;padding:10px 20px;cursor:pointer;min-height:44px}
+.hist button.x{border:0;background:none;color:var(--mute);padding:10px 16px;cursor:pointer;min-height:44px}
+.hist button:hover,.hist button:focus-visible{background:var(--gray);outline:none}
+.hist .t{font-size:12px;color:var(--mute);padding:2px 8px 2px 20px;display:flex;justify-content:space-between;align-items:center}
+.hist .t .all{border:0;background:none;color:var(--mute);font-size:12px;cursor:pointer;min-height:32px;padding:0 10px}
+.hist .t .all:hover{color:var(--ink);text-decoration:underline}
+.upd{width:100%;max-width:640px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 12px;font-size:12.5px;color:var(--mute);margin:0 0 8px;padding:0 22px}
+.updw{width:100%;max-width:640px;padding:0 14px;text-align:center}
+.updn{width:100%;max-width:640px;margin:-4px 0 10px;padding:0 22px;font-size:12px;line-height:1.5;color:var(--mute);text-align:left}@media(max-width:560px){.updn{text-align:center;padding:0 12px}}
+#bar{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);display:none}
+#bar .wrap{display:flex;align-items:center;gap:14px;padding-top:10px;padding-bottom:10px}
+#bar .logo{font-weight:700;text-decoration:none;color:var(--ink);white-space:nowrap;font-size:17px}
+#bar .sbox{max-width:none;flex:1 1 100%}
+#bar .sbox input{height:42px;padding:0 50px 0 16px;font-size:16px;box-shadow:none}
+#bar .sbox .go{width:34px;height:34px;right:5px}
+#bar .now{font-size:13px;color:var(--mute);overflow-wrap:anywhere;line-height:1.4}
+#bar .now:empty{display:none}
+.mfn{font-weight:600;color:var(--ink);overflow-wrap:anywhere}.mfa{font-size:12px;color:var(--mute);margin-top:2px;line-height:1.4;overflow-wrap:anywhere}
+ul.hl2{list-style:none;margin:0;padding:0}ul.hl2 li{display:flex;flex-wrap:wrap;gap:2px 10px;padding:3px 0;line-height:1.45}ul.hl2 li+li{border-top:1px dashed var(--line)}
+ul.hl2 b{font-weight:500}ul.hl2 .hy{font-size:12.5px;color:var(--brand);background:#eef2f8;border-radius:6px;padding:0 6px}ul.hl2 .dd{color:var(--mute);font-size:13px}
+/* DMF 홀더 · 번호 · 등록일: 넓은 화면에서는 제목 줄과 같은 칸에 맞춰 세로로 줄을 맞춤 */
+.hlh{display:flex;gap:2px 10px;flex-wrap:wrap}ul.hl2 .hn{display:inline-flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
+@media(min-width:641px){ul.hl2 li,.hlh{display:grid;grid-template-columns:minmax(0,1fr) 176px 84px;column-gap:12px;align-items:baseline}ul.hl2 .no,ul.hl2 .dd{white-space:nowrap}table.dmfr ul.hl2 li,table.dmfr .hlh{grid-template-columns:minmax(0,1fr) 150px 78px;column-gap:10px}}
+table.dt.kdm td.mf{white-space:normal;max-width:none;min-width:200px;width:40%}table.dt.kdm td.cty{white-space:nowrap}table.dt.kdm td:last-child{min-width:240px}
+@media(max-width:640px){table.dt.kdm thead{display:none}table.dt.kdm,table.dt.kdm tbody{display:block;width:100%}table.dt.kdm tr{display:block;padding:10px 6px;border-bottom:1px solid var(--line)}table.dt.kdm td{display:block;border:0;padding:2px 4px;min-width:0!important;width:auto!important;white-space:normal}table.dt.kdm td.cty{font-size:13px;color:var(--mute)}table.dt.kdm td.cty::before{content:"국가 · "}table.dt.kdm td:last-child{margin-top:4px}}
+table.res.dmfr th:nth-child(1){width:28%!important}table.res.dmfr th:nth-child(2){width:17%!important}table.res.dmfr th:nth-child(3){width:8%!important}table.res.dmfr th:nth-child(4){width:47%!important}
+
+.myco{text-align:center;font-size:14px;color:var(--mute);margin:10px 0 0}.myco b{color:var(--ink)}
+.col[hidden]{display:none!important}
+.myco .col,#bar .cobtn .col{display:inline-block;font-size:11.5px;font-weight:700;color:#fff;background:var(--brand);border-radius:6px;padding:1px 6px;margin-right:2px}
+.lnk{background:none;border:0;color:#1a56db;font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;padding:6px 4px}
+#bar .nav .cobtn{max-width:200px;padding:0 12px 0 8px;gap:5px}#bar .cobtn .con{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+@media(max-height:620px){.cop{padding:16px 14px 12px}.cobadge{display:none}.cop h2{font-size:18px}.cod{padding:8px 10px;margin-bottom:8px}}
+@media(max-width:640px){#bar .nav .cobtn{max-width:none;flex:1 1 0;min-width:0}}
+.com{position:fixed;inset:0;z-index:50;background:rgba(20,20,20,.45);display:flex;align-items:center;justify-content:center;padding:12px}
+.com[hidden]{display:none}
+.cop>*{flex:none}.cop>.sw{flex:1 1 auto;min-height:96px;max-height:44vh;display:flex;flex-direction:column;margin:10px 0}.cop>.sw>.colist{flex:1 1 auto;min-height:0;max-height:none;margin:0}.cop h2{word-break:keep-all}.cod{word-break:keep-all}
+.cop{position:relative;overflow:hidden;background:var(--bg,#fff);color:var(--ink);border-radius:18px;width:100%;max-width:460px;max-height:calc(100dvh - 24px);display:flex;flex-direction:column;padding:22px 18px 16px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.cop h2{font-size:20px;margin:0 32px 8px 0;line-height:1.3}
+.cod{font-size:14px;line-height:1.6;color:var(--ink);margin:0 0 12px;background:#f3f6fb;border:1px solid #d3dcea;border-radius:10px;padding:10px 12px}
+.cod .ownb{font-size:11.5px}
+.cox{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;background:none;font-size:26px;line-height:1;color:var(--mute);cursor:pointer;border-radius:20px}
+.cox:hover{background:#f2f2f2}
+#fvQ{width:100%;height:46px;border:2px solid var(--brand);border-radius:23px;padding:0 16px;font-size:16px;outline:0;background:#fff;color:#111;margin-bottom:10px}#coQ{width:100%;height:46px;border:2px solid var(--brand);border-radius:23px;padding:0 16px;font-size:16px;outline:0;background:#fff;color:#111}
+.colist{overflow-y:auto;margin:10px 0;min-height:88px;max-height:44vh;border:1px solid var(--line);border-radius:10px}
+.colist button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 14px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer;min-height:44px;align-items:center}
+.colist button:hover,.colist button:focus-visible{background:#eef2f8;outline:0}
+.colist button.on{background:#eef2f8;font-weight:700;box-shadow:inset 4px 0 0 var(--brand)}
+.colist button .nm{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.colist button small{color:var(--mute);font-size:12.5px;white-space:nowrap;font-weight:400;flex:none}
+.colist mark{background:#dfe7f3;color:inherit;border-radius:3px}
+.nedl a{display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:48px;padding:11px 14px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:15px}.nedl a:hover,.nedl a:focus-visible{background:#eef2f8;outline:0}.nedl a .nm{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;font-weight:600}.nedl a small{color:#1a56db;font-size:12.5px;white-space:nowrap;flex:none}button.photo{font:inherit;font-size:14px;cursor:pointer;color:var(--link)}
+.stn{font-size:13px;color:var(--mute);margin:6px 0 4px}.stt{display:flex;flex-wrap:wrap;gap:4px 6px;margin:0 0 10px;border-bottom:1px solid var(--line)}.sttab{background:none;border:0;border-bottom:3px solid transparent;padding:8px 10px 7px;font:inherit;font-size:15px;font-weight:600;color:var(--mute);cursor:pointer;line-height:1.25;min-height:44px}.sttab span{font-size:11.5px;font-weight:400;color:var(--mute)}.sttab.on{color:var(--ink);border-bottom-color:var(--brand)}.sttab:focus-visible{outline:2px solid var(--brand);outline-offset:2px}.stp[hidden]{display:none}
+.colist p{margin:0;padding:14px;color:var(--mute);font-size:14px}
+.cof{display:flex;gap:8px;margin:2px 0 10px}.cof .btn{flex:1 1 0;height:46px}.btn.pri{background:var(--brand);color:#fff;border:0;border-radius:23px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}.btn.pri:disabled{background:#b8c3d6;cursor:default}.con2{font-size:12.5px;color:var(--mute);margin:0;line-height:1.5;text-align:center}
+.cobadge{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#4A6CA8,#2F4A7A);display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink);height:42px;padding:0 16px;border-radius:21px;font:inherit;font-size:14px;cursor:pointer}
+
+h3.kdh{font-size:18px;margin:18px 0 8px;color:var(--brand)}h3.kdh a{color:var(--brand);text-decoration:none}h3.kdh a:hover{text-decoration:underline}h3.kdh .kc{font-size:13px;color:var(--mute);font-weight:500}
+#bar .nav{display:flex;gap:6px;flex:none;flex-basis:100%;order:-1}#bar .wrap{flex-wrap:wrap;row-gap:8px}#bar .nav a.fx{text-decoration:none;box-sizing:border-box}
+#bar .nav button,#bar .nav a.fx{display:inline-flex;align-items:center;gap:3px;height:40px;padding:0 12px 0 8px;border:1px solid var(--line);border-radius:20px;background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+#bar .nav button:hover,#bar .nav a.fx:hover{background:#eef2f8;border-color:#b8c6dd}
+#bar .nav button:focus-visible,#bar .nav a.fx:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+@media(max-width:640px){#bar .nav{flex-basis:100%;order:-1}#bar .nav button,#bar .nav a.fx{height:36px;font-size:13.5px}}
+#bar .logo{display:none}@media(max-width:640px){#bar .wrap{flex-wrap:wrap;gap:4px 14px}#bar .now{flex-basis:100%;padding:0 4px}}
+main{padding:18px 0 60px}
+#out.wrap{padding-top:26px;padding-bottom:60px}#bar .wrap{padding-top:14px;padding-bottom:14px}
+@media(max-width:640px){#out.wrap{padding-top:16px}#bar .wrap{padding-top:10px;padding-bottom:10px}}
+.meta{font-size:13px;color:var(--mute);margin:0 0 14px}
+.warn{color:var(--warn);font-size:14px;margin:6px 0}
+table.res{width:100%;border-collapse:collapse;table-layout:fixed}
+table.res th:nth-child(1){width:25%}table.res th:nth-child(2){width:15%}table.res th:nth-child(3){width:23%}table.res th:nth-child(4){width:22%}table.res th:nth-child(5){width:15%}table.res td.dd{white-space:nowrap;color:var(--mute);font-size:14px}table.res td.st{font-size:13px}table.res td.st .chip{white-space:normal;overflow-wrap:anywhere;max-width:100%}.chip{display:inline-block;white-space:nowrap;font-size:12.5px;line-height:1.5;color:var(--ink);background:var(--gray);border:1px solid var(--line);border-radius:10px;padding:0 8px;margin:1px 4px 3px 0}.tags{margin-top:3px;line-height:1.4}.tags .tg,.tags .ownb,.tags .cx{margin-left:0;margin-right:6px}
+table.res td{overflow-wrap:anywhere;word-break:keep-all}
+table.res th{text-align:left;font-size:13px;font-weight:600;color:var(--mute);padding:8px 10px;border-bottom:1px solid var(--line)}
+table.res td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.res td:first-child a{font-size:17px;text-decoration:none}
+table.res td:first-child a:hover{text-decoration:underline}
+.tg{display:inline-block;font-size:12px;color:var(--mute);margin-left:6px;white-space:nowrap}
+.tg.o{color:#fff;background:var(--blue);font-weight:700;border-radius:4px;padding:1px 6px;font-size:11.5px}
+.cx{color:var(--warn);font-size:12px;margin-left:6px}
+@media(max-width:640px){table.res,table.res tbody{display:block}table.res thead{display:none}table.res tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}table.res tr.own{padding-left:12px;padding-right:6px}table.res tr.own{background:#fde3cc;box-shadow:inset 4px 0 0 #E2550F}table.res tr.org td,table.res tr.own td,table.res tr.org td:first-child,table.res tr.own td:first-child{background:none!important;box-shadow:none!important;padding-left:0}table.res td{display:block;border:0;padding:2px 4px}table.res td:nth-child(n+2){font-size:14px;color:var(--mute)}table.res td.st{white-space:normal}table.res td.st:empty{display:none}table.res td:nth-child(2)::before{content:"함량 · "}table.res td:nth-child(3)::before{content:"원료 · "}table.res td:nth-child(4)::before{content:"완제 허가사 · "}table.res td:nth-child(5)::before{content:"완제품 허가일 · "}table.res td:nth-child(5){font-size:13px}}
+.more{margin:16px 0;text-align:center}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 18px;min-height:44px;cursor:pointer}
+h2.sec{font-size:20px;font-weight:700;margin:30px 0 10px}
+h3.sub{font-size:16px;font-weight:600;margin:18px 0 8px;color:var(--mute)}
+.card{background:var(--gray);border-radius:16px;padding:20px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:720px){.pair{grid-template-columns:minmax(0,1fr)}}
+.pair .card.sel{background:#e8f0fe}
+.ttl{display:flex;align-items:flex-start;gap:8px}
+.ttl h3{font-size:22px;font-weight:700;margin:0;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 12px;margin:14px 0 0;font-size:15px}
+dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
+.pls{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.nophoto{color:var(--mute);background:transparent;border-style:dashed}
+.photo{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--bg);text-decoration:none;font-size:14px;border:1px solid var(--line)}
+.src{font-size:12px;color:var(--mute);overflow-wrap:anywhere}
+.src a{color:var(--mute)}
+.ctry{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--brand);border-radius:5px;padding:1px 7px;margin-right:6px;vertical-align:1px}
+table.res.intl td{padding:12px 10px;border-bottom:1px solid var(--line)}table.res.intl a.n{font-size:16px;font-weight:600;text-decoration:none}
+table.res.intl .iv{display:flex;flex-direction:column;gap:2px;margin-top:4px;font-size:14px;color:var(--ink)}
+.ilinks{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.ilinks a{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:18px;padding:6px 12px;font-size:14px;text-decoration:none;color:var(--ink);background:#fff}
+.ilinks a:hover,.ilinks a:focus-visible{background:#eef2f8;outline:0}.note.warn{color:var(--warn)}
+.qhint{margin:8px 4px 0;font-size:12.5px;line-height:1.5;color:var(--brand);text-align:center;word-break:keep-all}
+.xlinks{display:flex;justify-content:center;gap:8px;margin:0 0 14px}.xlinks.ftx{justify-content:center;margin:0 auto 12px}.xlinks a{font-size:13px;font-weight:600;color:var(--brand);text-decoration:none;border:1px solid #c9d3e3;border-radius:16px;padding:5px 12px;background:#fff}.xlinks a:hover,.xlinks a:focus-visible{background:#eef2f8;outline:0}
+ul.pl{list-style:none;margin:0;padding:0}
+
+table.res tr.own td{background:#fde3cc}table.res tr.own td:first-child{box-shadow:inset 4px 0 0 #E2550F;padding-left:12px}
+.card.own{background:#fde3cc;box-shadow:inset 5px 0 0 #E2550F}
+.pyb{display:inline-block;font-size:11px;font-weight:700;color:#3c4043;background:#e8eaed;border:1px solid #c4c7c5;border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:2px;white-space:nowrap}.tags .pyb{margin-left:0;margin-right:6px}.paynote{font-size:12.5px;color:var(--mute);background:var(--gray);border-radius:8px;padding:8px 12px;margin:6px 0 10px;line-height:1.5}
+.ownb{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#E2550F;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+ul.pl li{padding:10px 2px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+ul.pl li a.n{font-size:16px;text-decoration:none}
+ul.pl li span.n2{font-size:15px;color:var(--ink);font-weight:600}
+ul.pl.news li a.n{font-size:15px;flex-basis:100%}
+ul.pl li span{font-size:14px;color:var(--mute)}
+ul.pl li span.st{flex-basis:100%;font-size:13px}
+ul.pl li span.ownb{color:#fff;font-size:11px;margin-left:-6px}
+.box{max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;padding:0 12px;-webkit-overflow-scrolling:touch}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.dt{width:100%;border-collapse:collapse;font-size:14px}
+table.dt th{text-align:left;font-weight:600;color:var(--mute);padding:8px;background:var(--gray);position:sticky;top:0;white-space:nowrap}
+table.dt td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.dt td.w{min-width:160px}
+.salt{font-weight:700}
+.kd{border-top:1px solid var(--line);margin-top:26px;padding-top:6px}
+.rk{border-top:0;margin-top:4px;padding-top:0}
+.rk .kdc{padding:6px 14px 14px}
+.st2{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.sb{border:1px solid var(--line);background:var(--bg);color:var(--mute);font-size:13px;padding:6px 12px;border-radius:16px;cursor:pointer;min-height:34px;transition:color .2s,border-color .2s}
+.sb:hover{color:var(--ink)}
+.sb.on{color:var(--ink);font-weight:600;border-color:#9aa0a6}
+.spn.fd{animation:kfade .25s ease}
+.res.ing th:nth-child(1){width:30%}table.res.ing th:nth-child(2){width:45%}table.res.ing th:nth-child(3){width:25%}
+@media(max-width:640px){table.res.ing td:nth-child(2)::before{content:"등록 원료명 · "}table.res.ing td:nth-child(3)::before{content:""}}
+table.res.dmfr th:nth-child(1){width:24%}table.res.dmfr th:nth-child(2){width:19%}table.res.dmfr th:nth-child(3){width:9%}table.res.dmfr th:nth-child(4){width:18%}table.res.dmfr th:nth-child(5){width:12%}table.res.dmfr th:nth-child(6){width:18%}table.res.dmfr td{font-size:14.5px}
+@media(max-width:640px){table.res.dmfr td:nth-child(1){font-size:15.5px;color:var(--ink)}table.res.dmfr td:nth-child(2)::before{content:"원료 · "}table.res.dmfr td:nth-child(3)::before{content:"국가 · "}table.res.dmfr td:nth-child(4)::before{content:"DMF 홀더 · 번호 · 등록일";display:block;color:var(--mute);font-size:12.5px}}
+.exp .ft .cnt{font-size:12.5px;color:var(--mute);white-space:nowrap}
+@media(max-width:640px){.exp .all{max-height:68vh}}
+.subn{font-size:12px;font-weight:400;color:var(--mute);white-space:nowrap}
+.fpl{display:flex;flex-wrap:wrap;gap:5px;margin:0 2px 8px;max-height:7.6em;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:2px}.fpl.ing{max-height:7.6em;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:2px}.fpl.ing .fp{white-space:normal;text-align:left;max-width:100%;overflow-wrap:anywhere}details.nb>summary{list-style:none;cursor:pointer}details.nb>summary::-webkit-details-marker{display:none}details.nb>summary h2.sec::after{content:' ▾';color:var(--mute);font-size:.8em}details.nb:not([open])>summary h2.sec::after{content:' ▸'}details.nb>summary h2.sec{display:inline-block}.fpt{font-size:12px;font-weight:700;color:var(--mute);align-self:center;margin-right:2px}
+.fp{border:1px solid var(--line);background:var(--bg);color:var(--mute);font-size:12.5px;padding:3px 10px;border-radius:14px;cursor:pointer;min-height:28px;white-space:nowrap}
+.fp:hover{color:var(--ink)}
+.cfp{border:1px solid var(--line);background:var(--bg);color:var(--mute);font:inherit;font-size:13px;padding:4px 11px;border-radius:14px;cursor:pointer;min-height:30px;text-align:left;overflow-wrap:anywhere}.cfp:hover{color:var(--ink)}.cfp.on{border-color:var(--brand);color:var(--brand);font-weight:600;background:#eef2f8}.cfp .kc{margin-left:4px}
+.ctab .kdc{padding-top:10px}.ctab .ctc{margin-bottom:10px}.ctab .cth{font-size:13px;color:var(--mute);margin:0 2px 6px}
+.fp.on{border-color:var(--brand);color:var(--brand);font-weight:600;background:#eef2f8}
+.rsub{font-size:14px;font-weight:600;margin:14px 2px 8px;color:var(--ink)}
+.rsub .kc{font-weight:400}
+.rbox{max-height:34em;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg);border-radius:8px;border:1px solid var(--line);padding:0 8px}
+.rbox table.res th{position:sticky;top:0;background:var(--bg);z-index:1}
+.rbox,.box,.kds,.exp .all,.colist{touch-action:pan-x pan-y}
+.rbox *,.box *,.kds *{touch-action:pan-x pan-y}
+table.sm{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}
+table.sm th{position:sticky;top:0;z-index:1;background:var(--gray);text-align:left;font-size:13px;font-weight:600;color:var(--mute);padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.sm th.no{width:3.4em;text-align:center}table.sm th.nm{width:34%}table.sm th.en{width:24%}table.sm th.pr{text-align:center}table.sm th.dd{width:7.4em}table.sm td.pr{padding-right:3.5em}
+table.sm td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere;word-break:keep-all}
+table.sm td.no{text-align:center;color:var(--mute);font-variant-numeric:tabular-nums}table.sm td.pr{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}table.sm td.pr small{color:var(--mute);font-size:12px}table.sm td.dd{white-space:nowrap;color:var(--mute);font-size:14px}
+table.sm td.nm a{text-decoration:none}table.sm td.nm a:hover{text-decoration:underline}table.sm td.nm .tags{margin-top:3px}
+
+table.sm tr.own td{background:#fde3cc}table.sm tr.own td:first-child{box-shadow:inset 4px 0 0 #E2550F}
+table.sm tr.sel td.nm a{font-weight:700}table.sm td.nm small.ig{font-size:12.5px;color:var(--mute);font-weight:400}
+@media(max-width:640px){table.sm{font-size:13.5px}table.sm th{padding:7px 4px;font-size:12px}table.sm td{padding:8px 4px}table.sm th.no{width:2.3em}table.sm th.nm{width:auto}table.sm th.en{width:25%}table.sm th.pr{width:5.4em;padding-right:10px}table.sm td.pr{padding-right:10px}table.sm th.dd{width:5.5em}table.sm td.nm small.ig{font-size:11px}table.sm td.dd{font-size:12px}table.sm td.pr small{display:block;font-size:11px}}
+.rbox .more{height:1px;overflow:hidden;opacity:0;margin:0;padding:0}
+@media(max-width:640px){.rk .kdc{padding:4px 8px 10px}.rbox{max-height:70vh}.rk .kdt{gap:2px 0;padding:0}.rk .kdb{font-size:13.5px;padding:7px 10px 7px;min-height:36px}.rk .kdb.on::after{left:8px;right:8px}.st2{gap:5px}.sb{font-size:12.5px;padding:5px 10px;min-height:32px}}
+
+.kig{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.kigb{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:600;padding:7px 14px;border-radius:18px;cursor:pointer;min-height:36px;max-width:100%;text-align:left;transition:background .2s,color .2s,border-color .2s}
+.kigb:hover{border-color:var(--brand)}
+.kigb.on{background:var(--brand);border-color:var(--brand);color:#fff}.kigb.on .kc{color:#fff}
+.kigp>.kd{border-top:0;margin-top:0;padding-top:0}.kigp .kdh{font-size:16px;margin:12px 0 6px}
+@media(max-width:640px){.kig{gap:5px}.kigb{font-size:13px;padding:6px 11px;min-height:34px}}
+@media(prefers-reduced-motion:reduce){.kigb{transition:none}}
+.kd h2 .hl{color:var(--brand)}.kd h2 .src{font-weight:400;margin-left:6px}
+.kdt{display:flex;flex-wrap:wrap;gap:2px;margin-top:4px;padding:0 6px}
+.kdb{border:0;background:none;color:var(--mute);font-size:14px;padding:9px 14px 8px;border-radius:12px 12px 0 0;cursor:pointer;position:relative;transition:background .25s,color .25s;min-height:40px}
+.kdb:hover{color:var(--ink);background:rgba(128,128,128,.07)}
+.kdb.on{background:var(--gray);color:var(--ink);font-weight:600}
+.kdb.on::after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:2px;border-radius:2px;background:var(--brand)}
+.kc{font-size:12px;color:var(--brand);margin-left:5px;font-weight:600}
+.kdc{background:var(--gray);border-radius:12px;padding:10px 12px 12px;box-shadow:0 1px 6px rgba(32,33,36,.06)}
+.kdp.on{animation:kfade .25s ease}
+@keyframes kfade{from{opacity:0}to{opacity:1}}
+.kdn{font-size:12.5px;color:var(--mute);margin:2px 2px 8px}
+.kds{max-height:15em;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg);border-radius:8px;border:1px solid var(--line)}
+.kds table.dt th{background:var(--bg);box-shadow:0 1px 0 var(--line)}
+.kds td:first-child,.kds td:last-child,.kds th{white-space:nowrap}
+.kds td.mf{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+@media(max-width:640px){.kds td.mf{max-width:150px}}
+@media(prefers-reduced-motion:reduce){.kdp.on{animation:none}.kdb{transition:none}}
+.sup{border-top:1px solid var(--line);margin-top:26px;padding-top:18px}
+.suph{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 6px}
+.chip{font-size:13px;background:var(--gray);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+ul.supl{list-style:none;margin:6px 0;padding:0}
+ul.supl li{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:15px}
+ul.supl li b{font-weight:600}
+details.supall>summary{cursor:pointer;color:var(--mute);font-size:14px;padding:10px 0;min-height:40px;list-style:none}
+details.supall>summary::-webkit-details-marker{display:none}
+details.supall[open]>summary{color:var(--ink)}
+.dr{color:#d93025;font-weight:600}.dg{color:var(--mute)}
+.dd{font-size:12px;color:var(--mute);white-space:nowrap}.dd.r{color:#d93025;font-weight:600}
+details.sec{border-top:1px solid var(--line);padding:6px 0}
+details.sec>summary{cursor:pointer;font-size:19px;font-weight:700;padding:12px 0;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:44px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::after{content:"＋";color:var(--mute);font-weight:400}
+details.sec[open]>summary::after{content:"－"}
+.note{font-size:13px;color:var(--mute);margin:6px 0}
+.empty{color:var(--mute);padding:30px 0;text-align:center}
+/* 즐겨찾기 */
+.fav{width:100%;max-width:640px;margin:22px auto 0;text-align:center}
+.fav h2{font-size:14px;font-weight:600;color:var(--mute);margin:0 0 10px}
+.fvl{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:10px}
+.fvp{position:relative;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:52px;max-width:100%;padding:8px 30px 8px 16px;border:1px solid #d6dae0;border-radius:18px;background:#fff;box-shadow:0 2px 6px rgba(60,64,67,.14);text-align:left;text-decoration:none;color:var(--ink)}
+.fvp:hover{box-shadow:0 3px 10px rgba(60,64,67,.22)}
+.fvp b{font-size:14.5px;font-weight:600;color:var(--link);overflow-wrap:anywhere;word-break:keep-all}.fvp small{font-size:12px;color:var(--mute);overflow-wrap:anywhere}
+.fvp .fx{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:22px;height:22px;border:0;border-radius:50%;background:none;color:#80868b;font-size:16px;line-height:22px;cursor:pointer;padding:0}
+.fvp .fx:hover{background:var(--gray)}
+.fva{display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px 18px;border:1.5px dashed #b8bec6;border-radius:18px;background:none;font:inherit;font-size:14px;color:var(--mute);cursor:pointer}
+.fva:hover{border-color:var(--brand);color:var(--brand)}
+.fvn{font-size:12px;color:var(--mute);margin:10px 0 0;line-height:1.5}
+.fvs{display:inline-grid;place-items:center;width:34px;height:34px;margin-left:8px;border:0;border-radius:50%;background:#e8eaed;cursor:pointer;vertical-align:-8px;padding:0;flex:0 0 auto}
+.fvs svg{width:20px;height:20px;fill:none;stroke:#202124;stroke-width:1.6}
+.fvs.on svg{fill:#FBC02D;stroke:#C99300}
+.fvs:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+#fvM .fvr{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;padding:10px 8px;cursor:pointer}
+#fvM .fvr:hover{background:var(--gray)}#fvM .fvr b{display:block;font-size:15px;font-weight:600;color:var(--link)}#fvM .fvr small{font-size:12.5px;color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#323232;color:#fff;padding:12px 20px;border-radius:8px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}#toast{white-space:nowrap;max-width:calc(100vw - 24px)}
+.exp{width:100%;max-width:880px;margin-top:48px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px 18px 8px;box-shadow:0 2px 12px rgba(32,33,36,.08)}
+.exp h2{font-size:16px;font-weight:700;margin:0 0 8px}
+.exp table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+.exp col.c1{width:27%}.exp col.c2{width:20%}.exp col.c3{width:27%}.exp col.c4{width:26%}
+.exp th:nth-child(4),.exp tr td:last-child{padding-left:28px}
+@media(max-width:640px){.exp tr td:last-child{padding-left:2px}}
+.exp tr.cont td{border-bottom:1px dashed var(--line)}
+.exp td[rowspan]{border-bottom:1px solid var(--line)}
+.exp th{text-align:left;font-size:12.5px;font-weight:600;color:var(--mute);padding:8px 12px;background:var(--gray);border-bottom:1px solid var(--line)}
+.exp td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere;word-break:keep-all}
+.pt{display:inline-block;font-size:11.5px;font-weight:600;color:var(--ink);background:var(--gray);border:1px solid var(--line);border-radius:4px;padding:1px 6px;margin-right:6px;white-space:nowrap}
+.exp td a{text-decoration:none}.exp td a:hover{text-decoration:underline}
+.exp .ft{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding-top:6px}
+/* */.exp .ft button:hover{color:var(--ink)}
+.exp .ft button{border:0;background:none;color:var(--mute);font-weight:600;cursor:pointer;min-height:40px;padding:0 4px;font-size:14px}
+.exp .all{max-height:470px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.exp .all thead th{position:sticky;top:0;z-index:2}
+.exp .xl{display:none}
+@media(max-width:640px){.exp table,.exp tbody{display:block}.exp colgroup,.exp thead{display:none}.exp .xl{display:inline}.exp tr{display:flex;flex-wrap:wrap;gap:2px 10px;padding:4px 2px;border:0}.exp tr.end{border-bottom:1px solid var(--line);padding-bottom:10px}.exp td{display:block;border:0!important;padding:1px 2px}.exp td[rowspan]{flex-basis:100%;padding-top:8px}.exp td.ig{font-size:13px;color:var(--mute);padding-top:0}.exp td:not([rowspan]){font-size:13.5px}}
+.srcline{text-align:center;font-size:12px;color:var(--mute);margin:4px auto 10px}
+footer{margin-top:0}
+#load{font-size:13px;color:var(--mute);text-align:center;margin-top:10px}
+footer{background:var(--gray);border-top:1px solid var(--line);padding:16px 16px 30px;font-size:12px;color:var(--mute)}
+footer>*{max-width:1048px;margin-left:auto;margin-right:auto}
+body.home footer .fc{display:none}
+footer .fc{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin-bottom:6px}
+footer details summary{cursor:pointer;min-height:36px}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+/* 표 제목·내용 가운데 맞춤 (짧은 칸) */
+table.sm th.dd,table.sm td.dd{text-align:center}table.sm th.pr,table.sm td.pr{padding-left:10px!important;padding-right:10px!important}.ftab{margin-top:4px}.ftab>.kdc{padding:8px 0 0!important;background:none!important;box-shadow:none!important;border:0!important}
+@media(min-width:641px){table.res th:last-child,table.res td.dd{text-align:center}.exp th:nth-child(3),.exp th:nth-child(4),.exp td.pn,.exp td.ed{text-align:center;padding-left:12px;padding-right:12px}table.dt.kdm th:nth-child(2),table.dt.kdm td.cty,table.res.dmfr th:nth-child(3),table.res.dmfr td:nth-child(3){text-align:center}ul.hl2 .no,ul.hl2 .dd,.hlh span:nth-child(2),.hlh span:nth-child(3){text-align:center}}
+.smw .sst{margin:2px 2px 8px}
+.pl li .usst{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin-top:2px}.pl li .usst .chip small{color:var(--mute);font-size:11.5px}
+/* 결과·상세 화면 상단: 첫 화면처럼 여유 있게. 버튼 → 제목 → 검색창, 아래 결과와 넉넉히 띄움 (상단은 고정하지 않고 함께 스크롤) */
+#bar{position:static}
+#bar .wrap{padding-top:30px;padding-bottom:28px;row-gap:12px}
+#bar .logo{display:block;flex-basis:100%;cursor:default;text-align:center;font-size:25px;font-weight:800;letter-spacing:-.8px;line-height:1.3;color:var(--ink);margin:8px 0 6px;word-break:keep-all;white-space:normal}
+
+#out.wrap{padding-top:44px}
+@media(max-width:640px){#bar .wrap{padding-top:16px;padding-bottom:18px;row-gap:8px}#bar .logo{font-size:20px;margin:4px 0 2px}#out.wrap{padding-top:24px}}
+.xlinks a{display:inline-flex;align-items:center;gap:4px}.xlinks a svg{flex:none}
+.ix{width:100%;border-collapse:collapse;font-size:14px;background:#fff}.ix th{position:sticky;top:0;z-index:1;background:#fff;text-align:left;font-size:12.5px;color:#5f6368;font-weight:600;padding:10px 14px;border-bottom:1px solid var(--line)}.ix td{text-align:left;vertical-align:top;padding:11px 14px;border-bottom:1px solid #eef0f3;word-break:keep-all;overflow-wrap:anywhere}.ix .ix-p{width:26%}.ix .ix-n{width:72px;white-space:nowrap}td.ix-k{font-weight:600}td.ix-n{color:#5f6368}.ix-i{white-space:nowrap}.ix-p a{color:var(--brand);text-decoration:none;white-space:normal}.ix-p a:hover{text-decoration:underline}.ix-s{color:#c4c7cc;margin:0 7px}
+@media(max-width:640px){.ix thead{display:none}.ix,.ix tbody,.ix tr,.ix td{display:block;width:auto!important}.ix tr{padding:10px 12px;border-bottom:1px solid #eef0f3}.ix td{border:0;padding:0}.ix td.ix-k,.ix td.ix-n{display:inline}.ix-n{margin-left:6px;font-size:12.5px}.ix td.ix-p{margin-bottom:4px}.ix-i{white-space:normal}}
+</style>
+<script>
+/* page version check: an old cached copy (e.g. KakaoTalk in-app browser) loads the newest page by itself, on open and when brought back to the screen */
+/* before moving to the newest page it also refreshes the browser's stored copy of the plain address, so a later refresh or a new visit shows the newest page too */
+(function(){var V='__PAGEVER__';if(V.indexOf('__')===0||!window.fetch)return;
+function fresh(){var p=location.pathname;return Promise.all([p,p.replace(/\/$/,'/index.html'),p.replace(/\/index\.html$/,'/')].map(function(x){return fetch(x,{cache:'reload'}).catch(function(){})}))}
+try{var u0=new URL(location.href);if(u0.searchParams.has('v')){fresh();u0.searchParams.delete('v');history.replaceState(history.state,'',u0.pathname+u0.search+u0.hash)}}catch(e){}
+function chk(){try{fetch('ver.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||!/^[0-9a-f]{6,40}$/.test(t))return;var k='dv'+t,n=+(sessionStorage.getItem(k)||0);if(n>=3)return;sessionStorage.setItem(k,n+1);var u=new URL(location.href);u.searchParams.set('v',t+(n?'-'+n:''));var d=0,go=function(){if(!d){d=1;location.replace(u.href)}};fresh().then(go,go);setTimeout(go,4000)}).catch(function(){})}catch(e){}}
+chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});window.addEventListener('pageshow',function(e){if(e.persisted)chk()});})();
+</script>
+</head>
+<body>
+<section id="home">
+  <nav class="xlinks" aria-label="다른 페이지"><a href="https://suhye-park.github.io/usd-rate/home/" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg>첫 화면</a><a href="https://suhye-park.github.io/usd-rate/fx/" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15"/><path d="M15 4l4 4-4 4"/><path d="M20 16H5"/><path d="M9 12l-4 4 4 4"/></svg>환율 보기</a></nav>
+  <div class="hero">
+    <h1><span>의약품 원료·완제</span> <span>통합 검색</span></h1>
+    <p class="eng">PHARMACEUTICAL API &amp; PRODUCT SEARCH</p>
+  </div>
+  <div class="upd"><span id="upd1">데이터를 불러오는 중…</span><span>Created by 박수혜 | Dec 13, 2026</span></div>
+  <p class="updn" id="updn" hidden></p>
+  <form class="sbox" id="f1" role="search" autocomplete="off">
+    <input id="q1" type="search" enterkeyhint="search" placeholder="원료명, 제품명, 업체명을 검색하십시오" aria-label="검색어">
+    <button class="go" type="submit" aria-label="검색" title="검색"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button>
+    <div class="hist" id="h1"></div>
+  </form><p class="qhint">국내 미허가 의약품은 영문명으로 검색하십시오.<br>원료명 일부를 입력하면 아래에 원료가 뜹니다. 복합제는 성분을 여러 개 선택하여 조합할 수 있습니다.</p>
+  <p class="myco"><span class="col">자사</span> <b class="con"></b> <button type="button" class="lnk" data-co>변경</button></p>
+  <section class="fav" id="fav" aria-label="즐겨찾기"></section>
+  <div class="updw" id="updw"></div>
+  <div class="hseg" id="hseg" role="tablist" aria-label="첫 화면 목록" hidden><button type="button" role="tab" class="on" aria-selected="true" data-t="exp">특허 만료 임박</button><button type="button" role="tab" aria-selected="false" data-t="nwp">신규 허가 완제</button><button type="button" role="tab" aria-selected="false" data-t="nwd">신규 등록 원료(KDMF)</button></div>
+  <section class="exp" id="exp" hidden></section>
+  <section class="nw" id="nwp" hidden></section>
+  <section class="nw" id="nwd" hidden></section>
+  <div id="load"></div>
+</section>
+<header id="bar"><div class="wrap">
+  <div class="nav"><button type="button" id="back" aria-label="뒤로" title="뒤로"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>뒤로</span></button><button type="button" id="tohome" aria-label="처음으로" title="처음으로"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg><span>처음으로</span></button><a class="fx" href="https://suhye-park.github.io/usd-rate/fx/" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15"/><path d="M15 4l4 4-4 4"/><path d="M20 16H5"/><path d="M9 12l-4 4 4 4"/></svg><span>환율 보기</span></a></div>
+  <p class="logo" id="logo">의약품 원료·완제 통합 검색</p>
+  <form class="sbox" id="f2" role="search" autocomplete="off">
+    <input id="q2" type="search" enterkeyhint="search" aria-label="검색어">
+    <button class="go" type="submit" aria-label="검색" title="검색"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button>
+    <div class="hist" id="h2"></div>
+  </form>
+  <span class="now" id="now"></span>
+</div></header>
+<main class="wrap" id="out" hidden></main>
+<footer id="foot"></footer>
+<div id="coM" class="com" hidden><div class="cop" role="dialog" aria-modal="true" aria-labelledby="coT">
+  <button type="button" class="cox" id="coX" aria-label="닫기">×</button>
+  <h2 id="coT">소속 회사를 선택해 주세요</h2>
+  <p class="cod">선택하시면 귀사 제품이 검색 결과 맨 위 <b>[자사 제품]</b>에 모이고, 목록에서도 <b>주황색</b>으로 표시됩니다. 이 기기에만 저장됩니다.</p>
+  <input id="coQ" type="search" placeholder="회사명 일부 입력" aria-label="회사명 검색" autocomplete="off" enterkeyhint="search">
+  <div class="colist" id="coL"></div>
+  <div class="cof"><button type="button" class="btn ghost" id="coNone">선택 안 함</button><button type="button" class="btn pri" id="coOk" disabled>선택 완료</button></div>
+  
+</div></div>
+<div id="fvM" class="com" hidden><div class="cop" role="dialog" aria-modal="true" aria-labelledby="fvT">
+  <button type="button" class="cox" id="fvX" aria-label="닫기">×</button>
+  <h2 id="fvT">즐겨찾기 추가</h2>
+  <input id="fvQ" type="search" placeholder="원료명, 제품명, 업체명 일부 입력" aria-label="즐겨찾기할 제품 검색" autocomplete="off" enterkeyhint="search">
+  <div class="colist" id="fvL"></div>
+</div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/* 바깥 사이트로 나가는 링크는 모두 새 탭으로 연다 (같은 사이트 안 이동은 그대로). 나중에 그려지는 링크도 포함 */
+(function(){var ext=function(a){return !!(a&&a.href&&/^https?:/i.test(a.href)&&a.host!==location.host)};
+var set=function(a){if(ext(a)&&a.target!=='_blank'){a.target='_blank';a.rel='noopener noreferrer'}};
+var mark=function(r){if(r.matches&&r.matches('a[href]'))set(r);if(r.querySelectorAll)r.querySelectorAll('a[href]').forEach(set)};
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(a)set(a)},true);
+var go=function(){mark(document);new MutationObserver(function(m){m.forEach(function(x){x.addedNodes.forEach(function(n){if(n.nodeType===1)mark(n)})})}).observe(document.body,{childList:true,subtree:true})};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
+/* ===== 자사(소속 회사) =====
+   접속한 사람이 처음 들어올 때 고른 회사를 이 기기(브라우저)에만 저장합니다. 다른 사람과 공유되지 않습니다.
+   고른 회사의 제품이 목록에서 오리지널 바로 다음에 '자사' 표시와 함께 나옵니다. 고르지 않으면 '자사' 표시 없음. */
+const CO_KEY='myCompany.v1';
+let OWN_COMPANY='';try{const v=JSON.parse(localStorage.getItem(CO_KEY));if(v&&typeof v.n==='string')OWN_COMPANY=v.n}catch(e){}
+const coN=x=>String(x||'').replace(/\(주\)|㈜|주식회사|\s/g,'');
+const isOwn=e=>!!OWN_COMPANY&&coN(e)===coN(OWN_COMPANY);
+const OWNB='<span class="ownb">자사</span>';
+const PAYB='<span class="pyb">급여</span>';
+const famPay=f=>(f.items||[]).some(it=>!it.cancel&&it.price&&it.price.pay==='급여');
+const PAYNOTE='<p class="paynote">모든 완제품은 식약처 허가가 유효한 제품입니다. "급여"는 심평원 급여 등재 품목이며 실제 판매 여부와는 다릅니다.</p>';
+/* 함량은 작은 것부터 큰 것 순서 */
+const numKey=x=>(String(x).replace(/\(.*?\)/g,'').match(/\d+(?:\.\d+)?/g)||[]).map(Number);
+const cmpNum=(a,b)=>{const x=numKey(a),y=numKey(b);if(!x.length||!y.length)return (!x.length)-(!y.length);for(let k=0;k<Math.max(x.length,y.length);k++){const d=(x[k]===undefined?-1:x[k])-(y[k]===undefined?-1:y[k]);if(d)return d}return 0};
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toLowerCase().replace(/[\s\-·()\[\],./]/g,'');
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const NED='https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=';
+const DMFURL=n=>'https://nedrug.mfds.go.kr/pbp/CCBAC03/getList?searchYn=true&page=1&limit=10&searchDmfPermitNo='+encodeURIComponent(n);
+const OB=(a,p)=>`https://www.accessdata.fda.gov/scripts/cder/ob/results_product.cfm?Appl_Type=${a[0]}&Appl_No=${a.slice(1)}`;
+const OBP=(a,p)=>`https://www.accessdata.fda.gov/scripts/cder/ob/patent_info.cfm?Product_No=${p}&Appl_No=${a.slice(1)}&Appl_type=${a[0]}`;
+const tag=(t,url,note)=>`<span class="src"><a href="${esc(url)}" rel="noopener noreferrer">${esc(t)}</a>${note?' '+esc(note):''}</span>`;
+let IDX=[],KEYS=[],META={},SH={},cur=null,STI={},ENB=null;
+// 국문 성분(기준명) → 식약처 영문 성분명(정규화). 영어로 검색했을 때 어느 국문 성분인지 찾는 데 사용
+function enb(){if(ENB)return ENB;ENB=new Map();for(let i=0;i<IDX.length;i++){const r=IDX[i];const ps=partsOf(i);const en=String(r[8]||'').split('/').map(norm).filter(Boolean);if(ps.length===1&&en.length===1){const b=baseOf(ps[0]);if(!ENB.has(b))ENB.set(b,new Set());ENB.get(b).add(en[0])}}return ENB}
+
+function fdate(e){if(!/^\d{4}-\d{2}-\d{2}$/.test(e||''))return esc(e||'');const d=Math.round((new Date(e+'T00:00:00+09:00')-new Date(new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Seoul'})+'T00:00:00+09:00'))/864e5);return `<span class="${d>=0&&d<=90?'dr':'dg'}">${e.replace(/-/g,'.')}</span>`}
+function dday(e){if(!/^\d{4}-\d{2}-\d{2}$/.test(e||''))return '';const t=new Date(e+'T00:00:00+09:00')-new Date(new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Seoul'})+'T00:00:00+09:00');const d=Math.round(t/864e5);return d>=0?` <span class="dd${d<=90?' r':''}">D-${d}</span>`:''}
+/* ===== 즐겨찾기: 이 기기(브라우저)에만 저장. 제품명+허가사로 기억해 갱신 후에도 같은 제품을 찾고, 취소·취하되어 목록에 없으면 표시하지 않음 ===== */
+const FAV_KEY='fav.v1',FAV_MAX=5;
+function favGet(){try{const a=JSON.parse(localStorage.getItem(FAV_KEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&x.n):[]}catch(e){return []}}
+function favPut(a){try{localStorage.setItem(FAV_KEY,JSON.stringify(a.slice(0,FAV_MAX)))}catch(e){}}
+const favHas=(n,e)=>favGet().some(x=>x.n===n&&x.e===e);
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .7-4.4 4.1 1.2 5.9L12 16.4l-5.4 3 1.2-5.9L3.4 9.4l6-.7z" stroke-linejoin="round"/></svg>';
+function favStar(n,e){const on=favHas(n,e);return `<button type="button" class="fvs${on?' on':''}" data-fn="${esc(n)}" data-fe="${esc(e)}" aria-pressed="${on}" aria-label="즐겨찾기" title="${on?'즐겨찾기 해제':'즐겨찾기 설정'}">${STAR}</button>`}
+function favRow(x){if(!IDX.length)return -1;for(let i=0;i<IDX.length;i++){const r=IDX[i];if(!r[7]&&r[2]===x.n&&r[4]===x.e)return i}return -1}
+function favToggle(n,e){let a=favGet();const k=a.findIndex(x=>x.n===n&&x.e===e);
+  if(k>=0){a.splice(k,1);favPut(a);toast('즐겨찾기 해제되었습니다.');return false}
+  if(IDX.length)a=a.filter(x=>favRow(x)>=0);if(a.length>=FAV_MAX){toast('최대 5개까지 즐겨찾기 설정 가능합니다.');return null}
+  a.push({n,e,t:Date.now()});favPut(a);toast('즐겨찾기 설정되었습니다.');return true}
+function favDraw(){const el=$('fav');if(!el)return;const L=favGet().map(x=>[x,favRow(x)]).filter(([x,i])=>i>=0);
+  el.innerHTML=`<h2>즐겨찾기</h2><div class="fvl">${L.map(([x,i])=>{const r=IDX[i];return `<a class="fvp" href="${pH(r[0],r[1])}"><b>${esc(r[2])}</b><small>${esc(r[3])}</small><button type="button" class="fx" data-fn="${esc(x.n)}" data-fe="${esc(x.e)}" aria-label="${esc(r[2])} 즐겨찾기 해제" title="즐겨찾기 해제">×</button></a>`}).join('')}${L.length<FAV_MAX?'<button type="button" class="fva" id="fvAdd">+ 즐겨찾기 추가</button>':''}</div><p class="fvn">이 기기(브라우저)에만 저장되며, 다른 기기나 시크릿 모드에서는 보이지 않습니다.</p>`}
+document.addEventListener('click',e=>{
+  const s=e.target.closest('.fvs');if(s){e.preventDefault();const r=favToggle(s.dataset.fn,s.dataset.fe);if(r===null)return;
+    document.querySelectorAll('.fvs').forEach(b=>{if(b.dataset.fn===s.dataset.fn&&b.dataset.fe===s.dataset.fe){b.classList.toggle('on',r);b.setAttribute('aria-pressed',r);b.title=r?'즐겨찾기 해제':'즐겨찾기 설정'}});favDraw();return}
+  const x=e.target.closest('.fvp .fx');if(x){e.preventDefault();e.stopPropagation();favToggle(x.dataset.fn,x.dataset.fe);favDraw();return}
+  if(e.target.closest('#fvAdd')){fvOpen();return}
+  if(e.target.closest('#fvX')||(e.target.id==='fvM'&&fvDown===e.target)){fvClose();return}
+  const r=e.target.closest('#fvL .fvr');if(r){const i=+r.dataset.i;favToggle(IDX[i][2],IDX[i][4]);fvClose();favDraw();return}});
+let fvDown=null;document.addEventListener('pointerdown',e=>{fvDown=e.target},true);   // 바깥을 눌렀다 바깥에서 뗀 경우에만 닫음
+function fvOpen(){$('fvM').hidden=false;document.body.style.overflow='hidden';$('fvQ').value='';fvDraw();setTimeout(()=>$('fvQ').focus(),30)}
+function fvClose(){if($('fvM').hidden)return;$('fvM').hidden=true;document.body.style.overflow=''}
+function fvDraw(){const n=norm($('fvQ').value);const L=$('fvL');
+  if(!n){L.innerHTML='<p>제품명, 원료명, 업체명 일부를 입력하시면 목록에서 고르실 수 있습니다.</p>';return}
+  const R=[];for(let i=0;i<IDX.length&&R.length<60;i++){if(!IDX[i][7]&&KEYS[i].includes(n)&&!favHas(IDX[i][2],IDX[i][4]))R.push(i)}
+  L.innerHTML=R.length?R.map(i=>`<button type="button" class="fvr" data-i="${i}"><b>${esc(IDX[i][2])}</b><small>${esc(IDX[i][3])} · ${esc(IDX[i][4])}</small></button>`).join(''):'<p>일치하는 제품이 없습니다. 다른 글자로 찾아 보십시오.</p>'}
+document.addEventListener('input',e=>{if(e.target.id==='fvQ')fvDraw()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fvClose()});
+window.addEventListener('storage',e=>{if(e.key===FAV_KEY)favDraw()});
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}
+
+/* ---------- history (this browser only) ---------- */
+const HK='dsearch.history.v1';
+function addHist(q){q=q.trim();if(!q)return;let h=store.get(HK,[]).filter(x=>x!==q);h.unshift(q);store.set(HK,h.slice(0,10))}
+// 검색창 아래 원료 목록: 원료명 일부만 쳐도 그 글자가 들어간 원료가 뜨고, 누르면 단일제 / 복합제는 성분을 여러 개 선택하여 조합
+let ING2=null;
+function ingIdx(){if(ING2)return ING2;ING2=new Map();
+  for(let i=0;i<IDX.length;i++){if(IDX[i][7])continue;const ps=[...new Set(partsOf(i).map(baseOf))].filter(Boolean);
+    for(const b of ps){if(!ING2.has(b))ING2.set(b,{s:0,sl:[],c:[]});const o=ING2.get(b);if(ps.length>1)o.c.push([i,ps]);else{o.s++;o.sl.push(i)}}}
+  return ING2}
+// 자사 품목이 있는 원료(성분명 기준) 모음: 원료 목록은 어디서든 자사 원료를 맨 앞에(여러 개면 그 안에서 기존 순서)
+let OWNSET=null,OWNSETK=null;function ownBases(){const key=OWN_COMPANY+'|'+IDX.length;if(OWNSETK===key&&OWNSET)return OWNSET;OWNSETK=key;OWNSET=new Set();
+  if(OWN_COMPANY)for(let i=0;i<IDX.length;i++)if(isOwn(IDX[i][4]))for(const x of partsOf(i)){OWNSET.add(x);const b=baseOf(x);if(b)OWNSET.add(b)}
+  return OWNSET}
+const ownFirst=(x,y)=>ownBases().has(y)-ownBases().has(x);
+function pickHtml(b){const o=ingIdx().get(b);const co=new Map(),oc=new Set();for(const [i,ps] of o.c){const me=isOwn(IDX[i][4]);for(const x of ps)if(x!==b){co.set(x,(co.get(x)||0)+1);if(me)oc.add(x)}}
+  const ks=[...co.entries()].sort((a,c)=>oc.has(c[0])-oc.has(a[0])||c[1]-a[1]||a[0].localeCompare(c[0],'ko'));
+  return `<div class="pk" data-b="${esc(b)}"><button type="button" class="back">‹ 원료 다시 고르기</button><h4>${esc(b)}</h4>
+   <div class="row">${o.s?`<button type="button" class="sb" data-act="s">단일제 ${o.s.toLocaleString()}개 보기</button>`:''}</div>
+   ${ks.length?`<p class="kdn" style="margin:2px 4px 6px">복합제는 성분을 여러 개 선택하여 조합할 수 있습니다.</p><div class="lst">${ks.map(([x,n])=>`<label><span><input type="checkbox" value="${esc(x)}">${esc(x)}</span><small>${n.toLocaleString()}개</small></label>`).join('')}</div>
+   <button type="button" class="go2" data-act="c">복합제 ${o.c.length.toLocaleString()}개 보기</button>`:'<p class="kdn">이 원료가 든 국내 복합제는 없습니다.</p>'}</div>`}
+function pickCount(box){const pk=box.querySelector('.pk');if(!pk)return;const b=pk.dataset.b;const sel=[...pk.querySelectorAll('input:checked')].map(x=>x.value);
+  const n=ingIdx().get(b).c.filter(([i,ps])=>sel.every(x=>ps.includes(x))).length;pk.querySelectorAll('label').forEach(l=>{const c=l.querySelector('input');if(c.checked){l.style.display='';return}const k=ingIdx().get(b).c.filter(([i,ps])=>ps.includes(c.value)&&sel.every(x=>ps.includes(x))).length;l.style.display=k?'':'none';l.querySelector('small').textContent=k.toLocaleString()+'개'});
+  const g=pk.querySelector('.go2');if(g)g.textContent=sel.length?`선택한 조합 ${n.toLocaleString()}개 보기`:`복합제 ${n.toLocaleString()}개 보기`}
+function showHist(box,input){
+  const h=store.get(HK,[]);const v=norm(input.value);
+  const list=v?h.filter(x=>norm(x).includes(v)):h;
+  let sg='';if(v.length>=2&&IDX.length){const L=[...ingIdx().entries()].filter(([b])=>norm(b).includes(v)).sort((a,c)=>ownFirst(a[0],c[0])||(norm(a[0]).startsWith(v)?0:1)-(norm(c[0]).startsWith(v)?0:1)||(c[1].s+c[1].c.length)-(a[1].s+a[1].c.length)).slice(0,300);
+    if(L.length)sg=`<div class="sg"><div class="t"><span>원료 (누르면 단일제·복합제를 고를 수 있습니다)</span></div><div class="sgl">${L.map(([b,o])=>`<button type="button" class="sgr" data-b="${esc(b)}"><b>${esc(b)}</b><small>단일제 ${o.s} · 복합제 ${o.c.length}</small></button>`).join('')}</div></div>`}
+  if(!list.length&&!sg){box.classList.remove('on');return}
+  box.innerHTML=sg+(list.length?'<div class="t"><span>최근 검색 (이 기기에만 저장)</span><button type="button" class="all">전체 삭제</button></div>':'')+(list.length?`<div class="hll">${list.map(x=>`<div class="hr"><button type="button" class="q">${esc(x)}</button><button type="button" class="x" aria-label="삭제">✕</button></div>`).join('')}</div>`:'');   // 최근 검색: 5개 높이까지 보이고 더 많으면 목록 안에서 스크롤
+  const al=box.querySelector('.all');if(al)al.addEventListener('mousedown',e=>{e.preventDefault();store.set(HK,[]);box.classList.remove('on')});
+  box.querySelectorAll('.sgr').forEach(r=>r.addEventListener('mousedown',e=>{e.preventDefault();box.innerHTML=pickHtml(r.dataset.b);wirePick(box,input)}));
+  box.querySelectorAll('.hll>.hr').forEach((d,i)=>{
+    d.querySelector('.q').addEventListener('mousedown',e=>{e.preventDefault();input.value=list[i];box.classList.remove('on');input.focus();try{input.setSelectionRange(input.value.length,input.value.length)}catch(_){}});   // 기록을 누르면 검색창에 채우기만, 검색은 엔터·돋보기로
+    d.querySelector('.x').addEventListener('mousedown',e=>{e.preventDefault();store.set(HK,store.get(HK,[]).filter(x=>x!==list[i]));showHist(box,input)});
+  });
+  box.classList.add('on');
+  const hl=box.querySelector('.hll');if(hl&&hl.children.length>5){const r=hl.children[0].getBoundingClientRect().height;if(r>20)hl.style.maxHeight=Math.round(r*5)+'px'}   // 기기마다 글자 크기가 달라도 정확히 5줄 높이
+}
+function wirePick(box,input){const pk=box.querySelector('.pk');box.classList.add('on');
+  pk.addEventListener('mousedown',e=>{if(e.target.closest('.lst'))return;e.preventDefault()});   // 목록 안 스크롤·체크는 그대로, 나머지는 검색창 포커스 유지
+  pk.querySelector('.back').addEventListener('click',()=>showHist(box,input));
+  pk.querySelectorAll('input').forEach(c=>c.addEventListener('change',()=>pickCount(box)));
+  pk.querySelectorAll('[data-act]').forEach(btn=>btn.addEventListener('click',()=>{const b=pk.dataset.b;box.classList.remove('on');input.blur();
+    if(btn.dataset.act==='s'){addHist(b);location.hash='#s-'+encodeHash(b);return}
+    const sel=[...pk.querySelectorAll('input:checked')].map(x=>x.value);if(!sel.length){location.hash='#i-'+encodeHash(b);return}const ls=[b].concat(sel);addHist(ls.join(' '));location.hash='#c-'+encodeHash(ls.join('|'))}));
+  pickCount(box)}
+for(const [f,q,h] of [['f1','q1','h1'],['f2','q2','h2']]){
+  const inp=$(q),box=$(h);
+  inp.addEventListener('focus',()=>{delete box.dataset.keep;if(box.classList.contains('on')&&box.querySelector('.pk'))return;showHist(box,inp)});
+  inp.addEventListener('input',()=>{delete box.dataset.keep;showHist(box,inp)});
+  inp.addEventListener('blur',()=>setTimeout(()=>{if(box.dataset.keep||box.contains(document.activeElement)||box.matches(':hover')&&box.querySelector('.pk,.hll,.sgl'))return;box.classList.remove('on')},150));
+  document.addEventListener('pointerdown',e=>{if(!box.contains(e.target)&&e.target!==inp)box.classList.remove('on')});
+  inp.addEventListener('keydown',e=>{if(e.key==='Escape')box.classList.remove('on')});
+  // 엔터·돋보기·폰 키보드 검색 버튼: 입력한 글자가 든 원료가 있으면 넘어가지 않고 검색창 아래에 원료 목록을 펼침 (원료가 없으면 바로 검색)
+  $(f).addEventListener('submit',e=>{e.preventDefault();showHist(box,inp);if(box.classList.contains('on')&&box.querySelector('.sgr')){box.dataset.keep='1';inp.blur();return}
+    delete box.dataset.keep;box.classList.remove('on');inp.blur();go(inp.value)});
+}
+
+
+/* 효력 있는 특허만: 존속기간 종료일이 오늘보다 뒤인 것 (오늘 이전·당일 종료분은 표시 안 함) */
+const TODAY=(d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)(new Date());
+const inForce=end=>!!end&&String(end)>TODAY;
+let EXP=[],expAll=false;
+function drawExp(){
+  const el=$('exp');if(!el)return;if(!EXP.length){el.hidden=true;return}
+  el.hidden=false;
+  const groups=[];const gi={};for(const r of EXP.filter(r=>inForce(r[6]))){if(!(r[0] in gi)){gi[r[0]]=groups.length;groups.push({id:r[0],name:r[1],ingr:r[2],first:r[6],ps:[]})}groups[gi[r[0]]].ps.push(r)}
+  const shown=groups;   // first 3 (soonest expiry); 전체 보기 → all, scrolling inside the panel
+  const body=shown.map(g=>g.ps.map((r,k)=>`<tr class="${k===g.ps.length-1?'end':'cont'}">${k===0?`<td rowspan="${g.ps.length}"><a href="${pS(g.id)}">${esc(g.name)}</a></td><td rowspan="${g.ps.length}" class="ig">${esc(g.ingr)}</td>`:''}<td class="pn">${r[4]?`<span class="pt">[${esc(r[4])}]</span>`:''}${esc(r[3])}</td><td class="ed"><span class="xl">만료일 </span>${fdate(r[6])}</td></tr>`).join('')).join('');
+  el.innerHTML=`<h2>국내 특허 만료 임박 (1년 이내)<span class="srt">만료 가까운 순</span></h2><div class="all"><table><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"></colgroup><thead><tr><th>완제품명</th><th>원료명</th><th>특허</th><th>만료일</th></tr></thead><tbody>${body}</tbody></table></div>
+  <div class="ft"><span class="src">출처: 식약처 「의약품 특허정보」</span><span class="cnt">${groups.length.toLocaleString()}개 제품</span></div>`;
+}
+/* 첫 화면 「새로 허가된 제품」 탭: data/newp.json (식약처 허가정보에서 매일 계산). 신약 표시는 식약처 공식 「신약」 구분일 때만 */
+let NWP=null,nwAll=false,hsegT='exp';
+function drawNwp(){
+  const el=$('nwp'),sg=$('hseg');if(!el||!sg)return;
+  const L=NWP&&Array.isArray(NWP.items)?NWP.items:[],D=NWP&&Array.isArray(NWP.dmf)?NWP.dmf:[];const bt=document.querySelector('#hseg [data-t=nwp]');if(bt)bt.hidden=!L.length;
+  if(!L.length&&!D.length){sg.hidden=true;el.hidden=true;if($('exp'))$('exp').style.display='';return}
+  sg.hidden=false;if(!L.length){el.hidden=true;if(hsegT==='nwp')hsegT='exp';showSeg();return}
+  const pick=L.filter(x=>x.c!=='e'),rows=nwAll?L:pick;
+  const body=rows.map(x=>`<tr><td class="nn"><a href="#${esc(x.h)}">${esc(x.m)}</a>${x.c==='n'?'<span class="nbg">신약</span>':''}${x.k>1?`<span class="nk"> 외 ${x.k-1}개 함량</span>`:''}</td><td class="ni">${esc(x.i)}</td><td class="ne">${esc(x.e)}</td><td class="nd"><span class="xl">허가일 </span>${esc(String(x.d).replace(/-/g,'.'))}</td></tr>`).join('');
+  el.innerHTML=`<h2>최근 3개월 새로 허가된 전문의약품<span class="srt">최근 허가순</span></h2><div class="all"><table class="nwt"><colgroup><col class="n1"><col class="n2"><col class="n3"><col class="n4"></colgroup><thead><tr><th>완제품명</th><th>원료명</th><th>업체명</th><th>허가일</th></tr></thead><tbody>${body}</tbody></table></div>
+  <p class="nwh">${nwAll?'최근 3개월에 허가된 전문의약품 전체입니다.':'신약, 국내에 처음 허가된 원료, 그동안 한 회사 제품만 있던 원료의 새 허가만 골라 보여 드립니다.'} 허가일은 출시일과 다를 수 있습니다.</p>
+  <div class="ft"><span class="src">출처: 식약처 「의약품 제품 허가정보」</span>${L.length>pick.length?`<button type="button" id="nwmore">${nwAll?'골라 보기로 ∧':'전체 보기 ('+L.length.toLocaleString()+'개 제품) &gt;'}</button>`:''}</div>`;
+  const b=$('nwmore');if(b)b.addEventListener('click',()=>{nwAll=!nwAll;drawNwp();const a=el.querySelector('.all');if(a)a.scrollTop=0});
+  showSeg();
+}
+function drawNwd(){
+  const el=$('nwd'),bt=document.querySelector('#hseg [data-t=nwd]');if(!el||!bt)return;
+  const L=NWP&&Array.isArray(NWP.dmf)?NWP.dmf:[];bt.hidden=!L.length;if(!L.length){el.hidden=true;if(hsegT==='nwd')hsegT='exp';return}
+  const body=L.map(x=>`<tr><td class="nn">${x.g?`<a href="${pH(x.g,-1)}">${esc(x.n)}</a>`:esc(x.n)}</td><td class="ni">${esc(x.m)}${x.c?` <span class="nc">(${esc(x.c)})</span>`:''}</td><td class="ne">${esc(x.e)}</td><td class="nd"><span class="xl">등록일 </span>${esc(String(x.d).replace(/-/g,'.'))}</td></tr>`).join('');
+  el.innerHTML=`<h2>최근 3개월 새로 등록된 원료의약품(KDMF)<span class="srt">최근 등록순</span></h2><div class="all"><table class="nwt dm"><colgroup><col class="n1"><col class="n2"><col class="n3"><col class="n4"></colgroup><thead><tr><th>원료명</th><th>제조소 (국가)</th><th>등록업체</th><th>등록일</th></tr></thead><tbody>${body}</tbody></table></div>
+  <div class="ft"><span class="src">출처: 식약처 「원료의약품 등록(DMF) 정보」</span><span class="cnt">${L.length.toLocaleString()}건</span></div>`;
+  showSeg();
+}
+function showSeg(){const sg=$('hseg');if(!sg||sg.hidden)return;
+  sg.querySelectorAll('button').forEach(b=>{const on=b.dataset.t===hsegT;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  const ex=$('exp'),nw=$('nwp'),nd=$('nwd');if(ex)ex.style.display=hsegT==='exp'?'':'none';if(nw)nw.hidden=hsegT!=='nwp';if(nd)nd.hidden=hsegT!=='nwd'}
+document.addEventListener('click',e=>{const b=e.target.closest('#hseg button');if(!b)return;hsegT=b.dataset.t;showSeg()});
+document.addEventListener('click',e=>{const b=e.target.closest('.kigb');if(!b)return;const w=b.closest('.kigw');if(!w)return;
+  w.querySelectorAll(':scope>.kig>.kigb').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});
+  w.querySelectorAll(':scope>.kigp').forEach(p=>{p.hidden=p.dataset.n!==b.dataset.n})});
+document.addEventListener('click',e=>{const b=e.target.closest('.kdb');if(!b)return;const sec=b.closest('.kd');if(!sec)return;
+  sec.querySelectorAll('.kdb').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});
+  sec.querySelectorAll('.kdp').forEach(p=>{const on=p.dataset.n===b.dataset.n;p.hidden=!on;p.classList.toggle('on',on)})});
+/* ---------- views ---------- */
+function show(view){
+  const home=view==='home';
+  $('home').hidden=!home;document.body.classList.toggle('home',home);$('bar').style.display=home?'none':'block';$('out').hidden=home;
+  if(home){$('q1').value=''}
+  window.scrollTo(0,0);
+}
+function go(q){q=(q||'').trim();if(!q){location.hash='';return}addHist(q);const h='#q-'+encodeHash(q);if(location.hash===h)route();else location.hash=h}
+function encodeHash(s){return Array.from(new TextEncoder().encode(s)).map(b=>b.toString(16).padStart(2,'0')).join('')}
+function decodeHash(h){try{return new TextDecoder().decode(new Uint8Array(h.match(/../g).map(x=>parseInt(x,16))))}catch(e){return ''}}
+
+
+
+/* ---------- 소속 회사 선택 팝업 ---------- */
+let CO_LIST=null,CO_EN=new Map();
+function coList(){if(CO_LIST)return CO_LIST;const m=new Map();CO_EN=new Map();for(const r of IDX){if(r[7])continue;const e=r[4];if(!e)continue;m.set(e,(m.get(e)||0)+1);if(r[12]&&!CO_EN.has(e))CO_EN.set(e,r[12])}
+  CO_LIST=[...m.entries()].map(([n,c])=>({n,c,k:norm(coN(n))+'|'+norm(CO_EN.get(n)||'')})).sort((a,b)=>b.c-a.c);return CO_LIST}
+function coDraw(){const q=norm(coN($('coQ').value.replace(/[(（]\s*주?\s*$/,'')));const L=$('coL');
+  if(coPick&&$('coQ').value===coPick){const c=coList().find(x=>x.n===coPick);L.innerHTML=`<button type="button" data-n="${esc(coPick)}" class="on" aria-pressed="true"><span class="nm">✓ ${esc(coPick)}</span><small>${c?'허가 '+c.c.toLocaleString()+'개':''}</small></button><p>선택되었습니다. 아래 "선택 완료"를 누르십시오. 다른 회사를 찾으려면 검색칸을 수정하십시오.</p>`;$('coOk').disabled=false;return}
+  if(!IDX.length){L.innerHTML='<p>회사 목록을 불러오는 중…</p>';return}
+  if(!q){L.innerHTML='<p>회사명을 한 글자 이상 입력하면 식약처 허가 업체 목록에서 찾아 드립니다.</p>';return}
+  const R=coList().filter(x=>x.k.includes(q)).slice(0,60);
+  const hl=n=>{const t=esc(n);const raw=$('coQ').value.trim();if(!raw)return t;const i=n.indexOf(raw);return i<0?t:esc(n.slice(0,i))+'<mark>'+esc(raw)+'</mark>'+esc(n.slice(i+raw.length))};
+  L.innerHTML=R.length?R.map(x=>`<button type="button" data-n="${esc(x.n)}" class="${x.n===coPick?'on':''}" aria-pressed="${x.n===coPick}"><span class="nm">${hl(x.n)}</span><small>허가 ${x.c.toLocaleString()}개</small></button>`).join(''):'<p>일치하는 완제 허가사가 없습니다. 다른 글자로 찾아 보십시오.</p>'}
+function coSet(n){OWN_COMPANY=n||'';try{localStorage.setItem(CO_KEY,JSON.stringify({n:OWN_COMPANY,t:Date.now()}))}catch(e){}
+  setMetaOrder();coShow();coClose();if(location.hash)route0()}
+function coShow(){document.querySelectorAll('.con').forEach(e=>e.textContent=OWN_COMPANY||'회사 설정');document.querySelectorAll('.col').forEach(e=>e.hidden=!OWN_COMPANY);const m=document.querySelector('.myco .lnk');if(m)m.textContent=OWN_COMPANY?'변경':'선택하기';const h=document.querySelector('.myco b');if(h)h.textContent=OWN_COMPANY||'회사 설정 안 함'}
+let coPrev=null,coPick='';
+function coOpen(){coPrev=document.activeElement;coPick=OWN_COMPANY;$('coOk').disabled=!coPick;$('coM').hidden=false;document.body.style.overflow='hidden';$('coQ').value=coPick||'';coDraw();setTimeout(()=>$('coQ').focus(),30)}
+function coClose(){if($('coM').hidden)return;$('coM').hidden=true;document.body.style.overflow='';try{if(localStorage.getItem(CO_KEY)==null)localStorage.setItem(CO_KEY,JSON.stringify({n:OWN_COMPANY,t:Date.now()}))}catch(e){}
+  if(coPrev&&coPrev.focus)coPrev.focus()}
+$('coQ').addEventListener('input',()=>{if(coPick&&$('coQ').value!==coPick){coPick='';$('coOk').disabled=true}coDraw()});
+$('coQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('coL').querySelector('button');if(b)b.focus()}});
+$('coL').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(!b)return;coPick=b.dataset.n;$('coQ').value=coPick;coDraw();$('coOk').focus()});
+$('coOk').addEventListener('click',()=>{if(coPick)coSet(coPick)});
+$('coL').addEventListener('dblclick',e=>{const b=e.target.closest('button[data-n]');if(b)coSet(b.dataset.n)});
+$('coNone').addEventListener('click',()=>coSet(''));
+$('coX').addEventListener('click',coClose);
+let coDown=null;$('coM').addEventListener('pointerdown',e=>{coDown=e.target});   // 바깥을 눌렀다 바깥에서 뗀 경우에만 닫음 (입력칸에서 드래그해 바깥에서 놓아도 닫히지 않게)
+$('coM').addEventListener('click',e=>{const d=coDown;coDown=null;if(e.target===$('coM')&&d===$('coM'))coClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')coClose()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-co]'))coOpen()});
+coShow();
+function coFirst(){let seen=true;try{seen=localStorage.getItem(CO_KEY)!=null}catch(e){}if(!seen)coOpen()}
+
+/* 뒤로가기: 사이트 안에서 본 화면 순서를 기억해 이전 화면으로 돌아갑니다 */
+const NAV=[];let navTimer=0;
+function track(){const h=location.hash||'#';const n=NAV.length;
+  if(n&&NAV[n-1].h===h)return 0;
+  if(n){NAV[n-1].y=window.scrollY;NAV[n-1].b=[...document.querySelectorAll('#out .rbox')].map(e=>e.scrollTop)}
+  if(n>1&&NAV[n-2].h===h){NAV.pop();NAV[n-2].real=false;return 1}          // 브라우저·휴대폰 뒤로가기
+  NAV.push({h,real:n>0,c:[]});return 0}
+// 탭·염 버튼 선택을 기억했다가 뒤로 돌아오면 그대로 복원
+const TABSEL='#out .kdb,#out .sb,#out .sttab';
+document.addEventListener('click',e=>{const b=e.target.closest(TABSEL);const t=NAV[NAV.length-1];if(!b||!t)return;
+  const i=[...document.querySelectorAll(TABSEL)].indexOf(b);if(i>=0){t.c=(t.c||[]).concat(i).slice(-20)}},true);
+function restore(t){if(!t)return;const c=t.c||[];t.c=[];
+  for(const i of c){const b=document.querySelectorAll(TABSEL)[i];if(b)b.click()}
+  const bs=t.b||[];t.b=null;   // 표(상자) 안에서 내려 본 위치도 그대로
+  const put=()=>{if(t.y)window.scrollTo(0,t.y);document.querySelectorAll('#out .rbox').forEach((e,k)=>{if(bs[k])e.scrollTop=bs[k]})};
+  requestAnimationFrame(()=>{put();setTimeout(put,120)})}
+let pendBack=null;
+function goBack(){
+  const n=NAV.length;
+  if(n<2){NAV.length=0;NAV.push({h:'#',real:false,c:[]});location.replace('#');return}
+  if(NAV[n-1].real){const h0=location.hash;history.back();clearTimeout(navTimer);
+    navTimer=setTimeout(()=>{if(location.hash===h0){NAV.pop();const t=NAV[NAV.length-1];t.real=false;pendBack=t;location.replace(t.h)}},350);return}
+  NAV.pop();const t=NAV[NAV.length-1];pendBack=t;location.replace(t.h)}
+function route(){
+  clearTimeout(navTimer);
+  let back=track();
+  const t=NAV[NAV.length-1];
+  if(pendBack&&pendBack===t)back=1;
+  pendBack=null;
+  route0();
+  if(back)restore(t);
+}
+function route0(){
+  const h=location.hash.slice(1);
+  if(!h){show('home');return}
+  if(!IDX.length){return}
+  if(h.startsWith('q-')){const q=decodeHash(h.slice(2));$('q2').value=q;$('now').textContent='';results(q);return}
+  if(h.startsWith('s-')){const b=decodeHash(h.slice(2));const o=ingIdx().get(b);if(o){show('res');$('q2').value=b;$('now').textContent='';singleSearch(b,o.sl);return}}
+  if(h.startsWith('c-')){const ls=decodeHash(h.slice(2)).split('|').filter(Boolean);const o=ingIdx().get(ls[0]);if(o){show('res');$('q2').value=ls.join(' ');$('now').textContent='';const sel=ls.slice(1);comboSearch(ls.join(' + '),ls.map(norm),o.c.filter(([i,ps])=>sel.every(x=>ps.includes(x))).map(x=>x[0]));return}}
+  if(h.startsWith('i-')){const b=decodeHash(h.slice(2));$('q2').value=b;$('now').textContent='';ingredient(b);return}
+  if(h.startsWith('p-')){const m=h.slice(2).match(/^([0-9a-f]+)(?:[-_](g|-?\d+))?(?:-s(\d+))?$/);if(m){detail(m[1],m[2]==='g'?-1:(+m[2]||0),null,m[3]||'');return}}
+  show('home');
+}
+
+/* ---------- search results ---------- */
+// 완제품명·업체명 목록: 오리지널 → 자사 → 완제품 허가일 최신순
+const EXPO=n=>/\(수출용\)\s*$/.test(String(n||''));   // 수출 전용 품목은 같은 묶음(오리지널/자사/나머지) 안에서 내수용 뒤
+const ORDN=(a,b)=>(IDX[a][7]-IDX[b][7])||((IDX[b][5]==='오리지널')-(IDX[a][5]==='오리지널'))||(isOwn(IDX[b][4])-isOwn(IDX[a][4]))||(EXPO(IDX[a][2])-EXPO(IDX[b][2]))||String(IDX[b][6]).localeCompare(String(IDX[a][6]));
+const ORD=(a,b)=>(IDX[a][7]-IDX[b][7])||((IDX[b][5]==='오리지널')-(IDX[a][5]==='오리지널'))||(isOwn(IDX[b][4])-isOwn(IDX[a][4]))||(EXPO(IDX[a][2])-EXPO(IDX[b][2]))||String(IDX[b][6]).localeCompare(String(IDX[a][6]));
+// ingredient name without salt/hydrate words: used ONLY to group salt forms of one ingredient (the official names are always shown)
+const PRE=['브롬화수소산','말레인산','푸마르산','오로트산','아디프산','베실산','캄실산','메실산','토실산','염산','황산','인산','질산','초산','구연산','주석산','말레산'];
+const SUF=[/(\d+(\.\d+)?|일|이|삼|사|오|육|칠|반|무)?수화물$/,/과립$/,/파우더$/,/(브롬화수소산|염산|황산|베실산|말레산|푸마르산|타르타르산|메실산|시트르산|니코틴산|캄실산|아디프산|오로트산|숙신산|인산|질산|아세트산|토실산|살리실산|나트륨|칼륨)염$/,/(이|디)(나트륨|칼륨)$/,/(나트륨|칼륨|칼슘|마그네슘|스트론튬|아연)$/,/\d+(\.\d+)?%$/,/(장용코팅|장용성|장용|코팅)?(펠렛|펠릿)$/,/장용성?$/,/(나트륨|칼륨|칼슘|마그네슘|스트론튬|아연)염$/];
+const baseOf=x=>{let t=String(x).replace(/\(.*?\)|\[.*?\]/g,'').replace(/\s/g,'').replace(/^S-/i,'에스');
+  for(const p of PRE)if(t.startsWith(p)&&t.length>p.length+1){t=t.slice(p.length);break}
+  for(let k=0;k<6;k++){let ch=false;for(const r of SUF){const u=t.replace(r,'');if(u!==t&&u.length>1){t=u;ch=true}}if(!ch)break}
+  return t};
+// 원료명 표기 합치기 (사용자 확인): 띄어쓰기만 다른 이름, '장용과립'과 '장용성과립'은 같은 원료로 보고 더 많은 제품에 쓰인 표기 하나로 보여 줌.
+// 염·수화물 등 글자가 다른 이름은 합치지 않음. 자료가 바뀌어도 매번 새로 계산하므로 업데이트 때도 그대로 적용됨.
+let CAN=null,CANI=null;
+const canKey=x=>String(x).replace(/\s+/g,'').replace(/장용성과립/g,'장용과립');
+function canon(){if(CAN&&CANI===IDX)return CAN;const cnt=new Map();
+  for(let i=0;i<IDX.length;i++){if(IDX[i][7])continue;for(let x of String(IDX[i][3]).split('+')){x=x.trim();if(x)cnt.set(x,(cnt.get(x)||0)+1)}}
+  const best=new Map();for(const [x,c] of cnt){const k=canKey(x),o=best.get(k);const sp=(x.match(/\s/g)||[]).length;if(!o||c>o.c||(c===o.c&&(sp<o.sp||(sp===o.sp&&x.includes('장용성')&&!o.x.includes('장용성')))))best.set(k,{x,c,sp})}
+  CAN=new Map();for(let i=0;i<IDX.length;i++)for(let x of String(IDX[i][3]).split('+')){x=x.trim();const o=best.get(canKey(x));if(x&&o&&o.x!==x)CAN.set(x,o.x)}
+  CANI=IDX;return CAN}
+const partsOf=i=>{const C=canon();return String(IDX[i][3]).split('+').map(x=>x.trim()).filter(Boolean).map(x=>C.get(x)||x)};
+// 원료는 식약처 공식 원료명 그대로 구분 (염·수화물이 다르면 다른 원료). 띄어쓰기만 무시
+const OFN=x=>String(x||'').replace(/\s+/g,'');
+const rowOf=i=>{const r=IDX[i];return prow({h:pH(r[0],r[1]),name:r[2],type:r[5],cancel:r[7],entp:r[4],st:r[9],ingr:r[3],date:r[6],pay:r[10]})};
+const stOf=i=>String(IDX[i][9]||'').split(' / ').filter(Boolean);
+const cnt=o=>o.s.length+o.c.length;
+let META_ORDER='';const setMetaOrder=()=>{META_ORDER=`정렬: 오리지널 → ${OWN_COMPANY?'자사 → ':''}최신 허가순`};setMetaOrder();
+// one product table with a strength filter; more rows load on scroll; state kept per key
+function mkSub(){const lim={},flt={},ing={};
+  const ingOf=i=>[...new Set(partsOf(i).map(OFN))].sort((a,b)=>a.localeCompare(b,'ko')).join('+');   // 공식 원료명 기준 (염·수화물 다르면 다른 원료)
+  const chip=(key,t,v,on,lab)=>`<button type="button" class="fp${on?' on':''}" data-k="${key}" data-t="${t}" data-v="${esc(v)}">${esc(lab)}</button>`;
+  const sub=(key,title,L0)=>{if(!L0.length)return '';const m=lim[key]||300;
+    // 원료가 여러 가지인 목록: 원료명 칩(가나다순)을 먼저 고르고, 그 원료의 함량 칩을 보여 줌. 원료가 하나면 함량 칩만.
+    const ownS=new Set(L0.filter(i=>isOwn(IDX[i][4])).map(ingOf));   // 자사 품목이 있는 원료명 칩을 맨 앞에
+    const ings=[...new Set(L0.map(ingOf))].filter(Boolean).sort((a,b)=>ownS.has(b)-ownS.has(a)||a.localeCompare(b,'ko'));const multi=ings.length>1;
+    const iv=multi&&ings.includes(ing[key])?ing[key]:'';
+    // 칩 이름: 그 묶음의 공식 원료명이 하나뿐이면 공식 원료명 그대로, 염이 여러 가지면 공통 성분명
+    const offN=new Map();for(const i of L0){const k=ingOf(i);if(!offN.has(k))offN.set(k,new Set());offN.get(k).add(partsOf(i).join('+'))}
+    const labI=v=>{const o=offN.get(v);return o&&o.size===1?[...o][0]:v};
+    const L1=iv?L0.filter(i=>ingOf(i)===iv):L0;
+    const all=(!multi||iv)?[...new Set(L1.flatMap(stOf))].sort(cmpNum):[];const fv=all.includes(flt[key])?flt[key]:'';
+    const L=fv?L1.filter(i=>stOf(i).includes(fv)):L1;
+    const ipills=multi?`<div class="fpl ing" role="group" aria-label="원료명 필터"><span class="fpt">원료</span>${chip(key,'i','',!iv,'전체')}${ings.slice().sort((a,b)=>ownS.has(b)-ownS.has(a)||labI(a).localeCompare(labI(b),'ko')).map(v=>chip(key,'i',v,v===iv,labI(v))).join('')}</div>`:'';
+    const spills=all.length>1&&all.length<=30?`<div class="fpl" role="group" aria-label="함량 필터">${multi?'<span class="fpt">함량</span>':''}${chip(key,'s','',!fv,'전체')}${all.map(v=>chip(key,'s',v,v===fv,v)).join('')}</div>`:'';
+    return `${title?`<h3 class="rsub">${title} <span class="kc">${L.length.toLocaleString()}개</span></h3>`:((fv||iv)?`<p class="kdn">${iv?esc(iv)+' ':''}${fv?'함량 '+esc(fv):''}: ${L.length.toLocaleString()}개</p>`:'')}${ipills}${spills}<div class="rbox"><table class="res">${THEAD}<tbody>${L.slice(0,m).map(rowOf).join('')}</tbody></table>${L.length>m?`<div class="more"><button class="btn rmore" type="button" data-k="${key}">더 보기 (${(L.length-m).toLocaleString()}개 남음)</button></div>`:''}</div>`};
+  // handles a click on a filter chip / 더 보기; returns the key to redraw, or null
+  const click=e=>{const fp=e.target.closest('.fp');if(fp){const k=fp.dataset.k;if(fp.dataset.t==='i'){ing[k]=fp.dataset.v;flt[k]=''}else flt[k]=fp.dataset.v;lim[k]=300;return k}
+    const mm=e.target.closest('.rmore');if(mm){lim[mm.dataset.k]=(lim[mm.dataset.k]||300)+300;return mm.dataset.k}return null};
+  return {sub,click}}
+
+// ingredient → salt form → 단일제 / 복합제 view. pick(parts) returns the component that put the product here.
+function saltView(el,hits,pick){
+  const OTHER='제품명·업체명 일치';const K=mkSub();
+  const B=new Map();
+  for(const i of hits){const parts=partsOf(i);const x=pick(parts);const bk=x?baseOf(x):OTHER,sk=x||OTHER;
+    if(!B.has(bk))B.set(bk,new Map());const S=B.get(bk);if(!S.has(sk))S.set(sk,{s:[],c:[]});S.get(sk)[parts.length>1?'c':'s'].push(i)}
+  // 자사 품목이 있는 원료(염)를 맨 앞에(처음부터 열림), 나머지는 가나다순
+  const hasOwn=o=>o.s.some(i=>isOwn(IDX[i][4]))||o.c.some(i=>isOwn(IDX[i][4]));
+  const tabs=[...B.entries()].map(([k,S])=>{const salts=[...S.entries()].sort((x,y)=>hasOwn(y[1])-hasOwn(x[1])||x[0].localeCompare(y[0],'ko'));salts.forEach(t=>{t[1].s.sort(ORD);t[1].c.sort(ORD)});return {k,salts,n:salts.reduce((a,t)=>a+cnt(t[1]),0),own:salts.some(t=>hasOwn(t[1]))}})
+    .sort((x,y)=>(x.k===OTHER)-(y.k===OTHER)||y.own-x.own||x.k.localeCompare(y.k,'ko'));
+  const sp=(a,m)=>{const o=tabs[a].salts[m][1];return K.sub(a+'_'+m+'_s','단일제',o.s)+K.sub(a+'_'+m+'_c','복합제',o.c)};
+  const panel=(a,sel)=>{const t=tabs[a];sel=sel||0;
+    return (t.salts.length>1?`<div class="st2">${t.salts.map((x,m)=>`<button type="button" class="sb${m===sel?' on':''}" data-a="${a}" data-m="${m}">${esc(x[0])}<span class="kc">${cnt(x[1]).toLocaleString()}</span></button>`).join('')}</div>`:(t.k!==OTHER?`<p class="kdn">원료명(식약처 등록 표기): <b>${esc(t.salts[0][0])}</b></p>`:''))+
+      `<div class="spn" data-a="${a}" data-m="${sel}">${sp(a,sel)}</div>`};
+  el.innerHTML=`<section class="kd rk">${tabs.length>1?`<div class="kdt" role="tablist">${tabs.map((t,k)=>`<button type="button" role="tab" class="kdb${k?'':' on'}" data-n="${k}" aria-selected="${!k}">${esc(t.k)}<span class="kc">${t.n.toLocaleString()}</span></button>`).join('')}</div>`:''}
+   <div class="kdc">${tabs.map((t,k)=>`<div class="kdp${k?'':' on'}" data-n="${k}"${k?' hidden':''}>${k?'':panel(k)}</div>`).join('')}</div></section>`;
+  const sec=el.querySelector('.rk');
+  sec.addEventListener('click',e=>{
+    const b=e.target.closest('.kdb');if(b){const p=sec.querySelector(`.kdp[data-n="${b.dataset.n}"]`);if(p&&!p.innerHTML)p.innerHTML=panel(+b.dataset.n);return}
+    const c=e.target.closest('.sb');if(c){const a=+c.dataset.a,m=+c.dataset.m;const p=sec.querySelector(`.kdp[data-n="${a}"]`);
+      p.querySelectorAll('.sb').forEach(x=>x.classList.toggle('on',x===c));const w=p.querySelector('.spn');w.dataset.m=m;w.innerHTML=sp(a,m);w.classList.remove('fd');void w.offsetWidth;w.classList.add('fd');return}
+    const k=K.click(e);if(k){const [a,m]=k.split('_').map(Number);sec.querySelector(`.kdp[data-n="${a}"] .spn`).innerHTML=sp(a,m)}});
+}
+
+
+/* KDMF: 등록번호 끝 괄호 번호 "(n)"가 붙은 건은 같은 원 등록번호의 허여 등록으로 보고, 원 등록(괄호 없는 번호) 한 줄로 묶어 홀더 옆에 허여 수를 표시.
+   원 등록이 자료에 없으면 있는 그대로 각각 표시합니다. */
+const dmfBase=no=>String(no||'').replace(/(\(\d+\))+(\([A-Z]\))?\s*$/,'');
+function mergeMf(L,get){
+  const all=L.map(get),byNo=new Map();for(const d of all)byNo.set(String(d.no||''),d);
+  const m=new Map();
+  for(const d of all){const no=String(d.no||''),b=dmfBase(no);
+    if(b!==no&&byNo.has(b)){const k='B'+b;if(!m.has(k))m.set(k,{o:byNo.get(b),n:0});m.get(k).n++}
+    else{const k=b===no?'B'+no:'S'+no;if(!m.has(k))m.set(k,{o:d,n:0});else m.get(k).o=d}}
+  const R=[...m.values()].map(({o,n})=>({mf:o.mf,addr:o.addr,cty:o.cty,ingr:o.ingr,gid:o.gid,h:[{entp:o.entp,no:o.no,date:o.date,n}],last:o.date||''}));
+  return R.sort((a,b)=>String(b.last).localeCompare(String(a.last)))}
+const holders=r=>`<ul class="hl2">${r.h.map(h=>`<li><span class="hn"><b>${esc(h.entp)}</b>${h.n?`<span class="hy">허여 ${h.n}곳</span>`:''}</span><span class="no">${tag(h.no,DMFURL(h.no))}</span><span class="dd">${esc(String(h.date).replace(/-/g,'.'))}</span></li>`).join('')}</ul>`;
+const mfCell=r=>`<div class="mfn">${esc(r.mf)}</div>${r.addr?`<div class="mfa">${esc(r.addr)}</div>`:''}`;
+let DMFR=null,DMFK=null,dmfP=null;
+function loadDmf(){if(!dmfP)dmfP=fetch('data/dmf.json?v='+encodeURIComponent(META.built||'')).then(r=>r.json()).then(d=>{DMFR=d;DMFK=d.map(r=>[norm(String(r[2]||'').replace(/\[[^\]]*\]/g,' ')),norm(r[4])])}).catch(()=>{dmfP=null});return dmfP}
+/* ---------- 국내에 없을 때: 해외 공식 자료 · 공식 검색 바로가기 · 언론 보도 ---------- */
+let intlP=null,newsP=null;
+function loadIntl(){if(!intlP)intlP=fetch('data/intl.json?v='+encodeURIComponent(META.built||'')).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{intlP=null;return null});return intlP}
+function loadNews(){if(!newsP)newsP=fetch('data/news.json?v='+encodeURIComponent(META.built||'')).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{newsP=null;return null});return newsP}
+const INTL_SRC={US:{c:'미국',a:'FDA (Drugs@FDA)',src:'https://www.accessdata.fda.gov/scripts/cder/daf/',u:x=>`https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=${encodeURIComponent(x.no)}`,no:x=>`${x.t||''} ${x.no}`.trim()},
+ EU:{c:'유럽연합',a:'EMA (유럽의약품청)',src:'https://www.ema.europa.eu/en/medicines',u:x=>x.u||'https://www.ema.europa.eu/en/medicines',no:x=>x.no}};
+// 공식 전체 목록이 없는 나라: 그 나라 공식 기관 검색 화면 (결과는 해당 사이트에서 확인)
+const INTL_LINKS=[['일본','PMDA 의약품 검색','https://www.pmda.go.jp/PmdaSearch/iyakuSearch/'],['영국','MHRA Products','https://products.mhra.gov.uk/'],
+ ['말레이시아','NPRA QUEST3+ 제품 검색','https://quest3plus.bpfk.gov.my/pmo2/index.php'],['나이지리아','NAFDAC Greenbook','https://greenbook.nafdac.gov.ng/'],
+ ['싱가포르','HSA','https://www.hsa.gov.sg/'],['스위스','Swissmedic','https://www.swissmedic.ch/'],
+ ['미국','Drugs@FDA','https://www.accessdata.fda.gov/scripts/cder/daf/'],['유럽연합','EMA Medicines','https://www.ema.europa.eu/en/medicines']];
+async function intlShow(q,n){
+  const box=()=>document.getElementById('intl');const h0=location.hash;
+  const [D,NW]=await Promise.all([loadIntl(),loadNews()]);
+  if(location.hash!==h0||!box())return;
+  let h='';const hit=x=>n&&(norm(x.n).includes(n)||norm(x.i).includes(n)||norm(x.a||'').includes(n)||norm(x.h).includes(n));
+  const by={};if(D)for(const x of D.items)if(hit(x))(by[x.c]=by[x.c]||[]).push(x);
+  const cs=Object.keys(INTL_SRC).filter(c=>by[c]);
+  h+=`<h2 class="sec">[해외 공식 자료]${cs.length?` <span class="kc">${cs.length}개 지역</span>`:''}</h2>`;
+  if(cs.length){
+    h+='<p class="note">국내 허가와 무관한 해외 기관 자료입니다. 각 나라 기관 원문을 확인하십시오. 취소·판매중단·취하 품목은 제외했습니다.</p>';
+    for(const c of cs){const S=INTL_SRC[c],L=by[c].sort((a,b)=>(a.t==='NDA'?0:1)-(b.t==='NDA'?0:1)||String(b.d).localeCompare(String(a.d)));
+      const st=D.src&&D.src[c.toLowerCase()];
+      h+=`<h3 class="sub"><span class="ctry">${esc(S.c)}</span>${esc(S.a)} <span class="kc">${L.length.toLocaleString()}개</span></h3>`+
+       `<div class="rbox" data-rows="3"><table class="res intl"><tbody>${L.slice(0,300).map(x=>`<tr><td><a class="n" href="${esc(S.u(x))}" rel="noopener noreferrer">${esc(x.n)}</a>${x.gen==='G'?' <span class="tg">[제네릭]</span>':x.gen==='B'?' <span class="tg">[바이오시밀러]</span>':''}
+<div class="iv"><span>성분 · ${esc(x.i)}${x.a?' ('+esc(x.a)+')':''}</span>${x.s&&x.s.length?`<span>함량 · ${x.s.map(esc).join(' / ')}${x.f?' · '+esc(x.f):''}</span>`:''}<span>허가사 · ${esc(x.h)}</span><span>허가일 · ${esc(x.d||'-')} · ${esc(S.no(x))}</span></div></td></tr>`).join('')}</tbody></table></div>`+
+       (L.length>300?`<p class="note">앞의 300개만 표시합니다. 나머지는 ${tag(S.a,S.src)}에서 확인하십시오.</p>`:`<p class="note">출처: ${tag(S.a,S.src)}</p>`)}
+  }else h+=`<p class="note">${D?'미국 FDA·유럽 EMA 공식 목록에서도 찾을 수 없습니다.':'해외 자료를 불러오지 못했습니다. 잠시 후 다시 시도해 주십시오.'}</p>`;
+  h+=`<h3 class="sub">다른 나라 공식 기관에서 직접 찾기</h3><p class="note">전체 목록을 공개하지 않는 나라는 그 나라 공식 검색 화면으로 연결합니다. 결과는 해당 사이트에서 확인하십시오.</p><div class="ilinks">${INTL_LINKS.map(([c,a,u])=>`<a href="${esc(u)}" rel="noopener noreferrer"><span class="ctry">${esc(c)}</span>${esc(a)}</a>`).join('')}</div>`;
+  const nw=(NW&&n?NW.items.filter(a=>norm(a.t).includes(n)):[]).sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,20);
+  h+=`<h2 class="sec">[언론 보도] <span class="kc">${nw.length}건</span></h2><p class="note">국내 업계지와 해외 보건기관(EMA·WHO) 소식의 제목·링크만 표시합니다. 언론 기사는 공식 자료가 아니며 저작권은 각 언론사에 있습니다.</p>`+
+    (nw.length?`<ul class="pl news">${nw.map(a=>`<li><a class="n" href="${esc(a.u)}" rel="noopener noreferrer">${esc(a.t)}</a><span>${esc(a.o)}</span><span>${esc(a.d)}</span></li>`).join('')}</ul>`:'<p class="note">최근 1년 기사 중 제목에 검색어가 들어간 기사가 없습니다.</p>');
+  // 해외 언론: 목록을 가져오지 않고 각 언론사 사이트의 검색 결과로 연결만 합니다
+  const qq=encodeURIComponent(String(q).trim());
+  h+=`<h3 class="sub">해외 언론에서 최신 기사 더 보기</h3><p class="note">각 언론사 사이트의 검색 결과로 연결합니다.</p><div class="ilinks">${[['New York Times',`https://www.nytimes.com/search?query=${qq}`],['Reuters',`https://www.reuters.com/site-search/?query=${qq}`],['BBC',`https://www.bbc.co.uk/search?q=${qq}`],['STAT',`https://www.statnews.com/?s=${qq}`],['BioPharma Dive',`https://www.biopharmadive.com/search/?q=${qq}`]].map(([o,u])=>`<a href="${esc(u)}" rel="noopener noreferrer">${esc(o)}</a>`).join('')}</div>`;
+  box().innerHTML=h}
+function results(q){
+  show('res');
+  const n=norm(q);
+  if(!DMFR){const h0=location.hash;loadDmf().then(()=>{if(DMFR&&location.hash===h0)route()})}
+  const hits=[];for(let i=0;i<IDX.length;i++)if(KEYS[i].includes(n))hits.push(i);
+  // 복합제 검색: 성분을 띄어쓰기·+·쉼표로 나눠 쓰면 그 성분을 모두 포함한 제품 (예: 암로디핀 발사르탄)
+  {const toks=[...new Set(String(q).split(/[\s+,，、&]+/).map(norm).filter(t=>t.length>=2))];
+   if(toks.length>=2){const ingN=i=>norm(IDX[i][3])+'|'+norm(IDX[i][8]);const all=[];for(let i=0;i<IDX.length;i++){const t=ingN(i);if(toks.every(x=>t.includes(x)))all.push(i)}
+    if(all.length&&all.length>hits.length){comboSearch(q,toks,all);return}}}
+  // 영어 검색: 영문 성분명에 검색어가 들어간 국문 성분(예: amlo → 암로디핀, 에스암로디핀)
+  const isEn=/[a-z]/.test(n),KOM=new Set(),KOX=new Set();if(isEn&&n){for(const [b,S] of enb())for(const e of S){if(e.includes(n))KOM.add(b);if(e===n)KOX.add(b)}}
+  const pHit=p=>norm(p).includes(n)||KOM.has(baseOf(p));const kEx=k=>!k.includes('+')&&(norm(baseOf(k))===n||KOX.has(baseOf(k)));
+  // KDMF 원료 제조처 / DMF 홀더 whose name contains the query
+  const dmfM=[],dmfH=[];if(DMFR&&n)for(let i=0;i<DMFR.length;i++){if(DMFK[i][0].includes(n))dmfM.push(i)}
+  const dmfN=dmfM.length?mergeMf(dmfM,i=>({no:DMFR[i][6],date:DMFR[i][5]})).length:0;
+  const groups=new Set(hits.map(i=>IDX[i][0]));
+  if(hits.length&&groups.size===1&&!dmfM.length&&!dmfH.length){
+    const ingrHit=hits.some(i=>norm(IDX[i][3]).includes(n)||norm(IDX[i][8]).includes(n));
+    const gid=IDX[hits[0]][0];
+    const fams=hits.map(i=>IDX[i][1]);
+    const one=new Set(fams).size===1&&!ingrHit;
+    detail(gid,one?fams[0]:-1,q);return;
+  }
+  if(!hits.length&&!dmfM.length&&!dmfH.length){$('out').innerHTML=`<p class="meta">국내 검색 결과 0개 제품</p><p class="empty">"${esc(q)}"에 해당하는 국내 허가 의약품이나 KDMF 원료 제조처가 없습니다.</p><div id="intl"><p class="note">해외 공식 자료를 찾는 중…</p></div>`;intlShow(q,n);return}
+  // what matched: product name / ingredient name / company name (shown separately)
+  // 완제품명 탭: 제품명 또는 식약처 원료명(주성분)에 검색어가 들어간 완제품 모두
+  const byNameOnly=hits.filter(i=>norm(IDX[i][2]).includes(n)||norm(IDX[i][11]).includes(n));
+  const byName=hits.filter(i=>norm(IDX[i][2]).includes(n)||norm(IDX[i][3]).includes(n)||norm(IDX[i][11]).includes(n)||(isEn&&norm(IDX[i][8]).includes(n))).sort(ORDN);
+  // 완제품명: 단일제 / 복합제, 각각 자사 → 함량(가장 작은 함량, 복합제는 첫 성분 다음 둘째 성분) → 이름
+  const minSt=i=>String(IDX[i][9]||'').split(' / ')[0]||'';
+  const ordSt=(a,b)=>((IDX[b][5]==='오리지널')-(IDX[a][5]==='오리지널'))||(isOwn(IDX[b][4])-isOwn(IDX[a][4]))||(EXPO(IDX[a][2])-EXPO(IDX[b][2]))||cmpNum(minSt(a),minSt(b))||String(IDX[a][2]).localeCompare(String(IDX[b][2]),'ko');
+  const isCombo=i=>String(IDX[i][3]).includes('+');
+  const nameS=byName.filter(i=>!isCombo(i)).sort(ordSt),nameC=byName.filter(isCombo).sort(ordSt);
+  // 성분이 다르면(예: 암로디핀 / 에스암로디핀) 한 목록에 섞지 않고 성분별 묶음으로 나눔. 검색어와 성분명이 같은 묶음이 먼저.
+  const keyOf=i=>{const ps=partsOf(i).map(OFN);const hit=ps.filter(b=>norm(b).includes(n)||KOM.has(baseOf(b)));if(hit.length)return hit.sort((a,b)=>kEx(b)-kEx(a)||a.length-b.length)[0];return [...new Set(ps)].sort((a,b)=>a.localeCompare(b,'ko')).join('+')};
+  const kIn=k=>k.split('+').some(b=>norm(b).includes(n)||KOM.has(baseOf(b)));const kOrd=(x,y)=>kEx(y)-kEx(x)||kIn(y)-kIn(x)||ownFirst(x,y)||(x===''?1:0)-(y===''?1:0)||x.localeCompare(y,'ko');
+  const grp=L=>{const m=new Map();for(const i of L){const k=keyOf(i);if(!m.has(k))m.set(k,[]);m.get(k).push(i)}return m};
+  const NB_OPEN=window.__nbOpen=window.__nbOpen&&window.__nbOpen.q===q?window.__nbOpen:{q,s:new Set()};
+  // 성분이 다르면(예: 암로디핀 / 에스암로디핀) 한 목록에 섞지 않고 성분별 묶음으로 나눔. 검색어와 성분명이 같은 묶음이 먼저. 묶음이 많으면 앞의 5개만 펼침
+  const nbBody=(k,j,S,C)=>K.sub('name_s'+j,`단일제 · ${esc(k||'기타')}`,S)+K.sub('name_c'+j,`복합제 · ${esc(k||'기타')} 포함`,C);
+  let NBK=[];
+  const nameBlocks=()=>{const GS=grp(nameS),GC=grp(nameC);const keys=[...new Set([...GS.keys(),...GC.keys()])].sort(kOrd);NBK=keys.map(k=>[k,GS.get(k)||[],GC.get(k)||[]]);
+    if(keys.length<2)return K.sub('name_s','단일제',nameS)+K.sub('name_c','복합제',nameC);
+    const exact=keys.some(kEx);
+    // 검색어가 원료 이름이 아닐 때(업체명 등): 원료별 한 줄 목록, 원료명 가나다순
+    if(!exact){const rows=NBK.slice().sort((x,y)=>(x[0]===''?1:0)-(y[0]===''?1:0)||x[0].localeCompare(y[0],'ko')).map(([k,S,C])=>{const L=[...S,...C].sort(ORDN);return `<tr><td class="ix-p">${L.map(i=>{const r=IDX[i];return `<span class="ix-i"><a href="${pH(r[0],r[1])}">${esc(r[2])}</a>${isOwn(r[4])?OWNB:''}</span>`}).join('<span class="ix-s">·</span>')}</td><td class="ix-k">${esc(k||'기타')}</td><td class="ix-n">${L.length.toLocaleString()}개</td></tr>`}).join('');
+      return `<p class="kdn">원료(성분)별 ${keys.length.toLocaleString()}종을 가나다순으로 보여 드립니다. 제품명을 누르면 상세로 이동합니다.</p><div class="rbox ixb"><table class="ix"><thead><tr><th class="ix-p">완제품명</th><th class="ix-k">원료명</th><th class="ix-n">제품 수</th></tr></thead><tbody>${rows}</tbody></table></div>`}
+    return (keys.length>5?`<p class="kdn">원료(성분)별로 ${keys.length.toLocaleString()}개 묶음입니다. 묶음 이름을 누르면 펼쳐집니다.</p>`:'')+NBK.map(([k,S,C],j)=>{const other=exact&&!kEx(k);const op=j<5||NB_OPEN.s.has(j);
+      return `<details class="nb" data-j="${j}"${op?' open':''}><summary><h2 class="sec">[${esc(k||'기타')}]${other?' <span class="subn">(다른 성분)</span>':''} <span class="kc">${(S.length+C.length).toLocaleString()}개</span></h2></summary><div class="nbb">${op?nbBody(k,j,S,C):''}</div></details>`}).join('')};
+  const byEntp=hits.filter(i=>norm(IDX[i][4]).includes(n)||norm(IDX[i][12]).includes(n)).sort(ORDN);
+  const ING=new Map();   // base ingredient -> {forms:Set, s:Set, c:Set}
+  for(const i of hits){const parts=partsOf(i);let xs=parts.filter(pHit);
+    if(!xs.length&&norm(IDX[i][8]).includes(n))xs=parts.length===1?parts:[];
+    for(const x of xs){const b=baseOf(x);if(!ING.has(b))ING.set(b,{forms:new Set(),s:new Set(),c:new Set()});const o=ING.get(b);o.forms.add(x);o[parts.length>1?'c':'s'].add(i)}}
+  const oI=o=>[...o.s,...o.c].some(i=>isOwn(IDX[i][4]));
+  const ings=[...ING.entries()].sort((x,y)=>oI(y[1])-oI(x[1])||x[0].localeCompare(y[0],'ko'));
+  const head=`<p class="meta">"${esc(q)}" 검색 결과 ${hits.length.toLocaleString()}개 제품${dmfN?` · KDMF 원료 ${dmfN.toLocaleString()}건`:''} · ${esc(META_ORDER)}</p>${PAYNOTE}`;
+  if(!byNameOnly.length&&!byEntp.length&&!dmfM.length&&!dmfH.length){   // only ingredient names matched: ingredient → salt → 단일제/복합제
+    $('out').innerHTML=head+coChips(q,[n],hits.filter(i=>partsOf(i).some(pHit)))+'<div id="sv"></div>';saltView($('sv'),hits,parts=>parts.find(pHit)||(parts.length===1?parts[0]:null));return}
+  // 자사 제품이 검색에 걸리면(원료명·완제품명·업체명 어느 쪽이든) 탭 위에 먼저 보여 줌
+  let ownHits=OWN_COMPANY?hits.filter(i=>isOwn(IDX[i][4])).sort(ORDN):[];if(ownHits.every(i=>norm(IDX[i][4]).includes(n)||norm(IDX[i][12]).includes(n)))ownHits=[];   // 회사명으로 찾은 경우는 업체명 탭과 같으므로 생략
+  const ownBox=(()=>{if(!ownHits.length)return '';const m=grp(ownHits);const ks=[...m.keys()].sort(kOrd);
+    const tbl=L=>`<div class="rbox"><table class="res">${THEAD}<tbody>${L.map(rowOf).join('')}</tbody></table></div>`;
+    return `<h2 class="sec">[자사 제품] <span class="kc">${ownHits.length.toLocaleString()}개</span></h2><p class="kdn">${esc(OWN_COMPANY)} 제품 중 이번 검색에 해당하는 제품입니다.${ks.length>1?' 원료(성분)별로 나눴습니다.':''}</p>`+
+      (ks.length>1?ks.map(k=>`<h3 class="rsub">${esc(k||'기타')} <span class="kc">${m.get(k).length}개</span></h3>`+tbl(m.get(k))).join(''):tbl(ownHits))})();
+  const cats=[];   // order: 원료명 → 완제품명 → 업체명(완제 허가사 / 원료 제조처) (groups with no match are not shown)
+  if(ings.length)cats.push({k:'ing',lab:'원료명',n:ings.length.toLocaleString()+'종'});
+  if(byName.length)cats.push({k:'name',lab:'완제품명',n:byName.length.toLocaleString()+'개'});
+  const nMk=byEntp.length+dmfN;
+  if(nMk)cats.push({k:'mk',lab:'업체명',n:nMk.toLocaleString()+'건'});
+  const K=mkSub();
+  const ingTable=()=>`<p class="kdn">원료명${isEn?'(영문명 포함)':''}에 "${esc(q)}"이(가) 들어간 성분입니다. 누르면 제품 목록으로 이동합니다.</p><div class="rbox"><table class="res ing"><thead><tr><th>원료명 (성분)</th><th>식약처 등록 원료명</th><th>제품 수</th></tr></thead><tbody>${ings.map(([b,o])=>`<tr><td><a href="#i-${encodeHash(b)}">${esc(b)}</a></td><td>${[...o.forms].sort((x,y)=>x.localeCompare(y,'ko')).map(esc).join('<br>')}</td><td class="dd">단일제 ${o.s.size.toLocaleString()} · 복합제 ${o.c.size.toLocaleString()}</td></tr>`).join('')}</tbody></table></div>`;
+  const dmfTable=(L,title,note)=>{if(!L.length)return '';const R=mergeMf(L,i=>{const r=DMFR[i];return {gid:r[0],ingr:r[1],ingrKey:r[1],mf:r[2],cty:r[3],entp:r[4],date:r[5],no:r[6],addr:r[7]}});
+    return `<h3 class="rsub">${title} <span class="kc">원 등록 ${R.length.toLocaleString()}건${L.length>R.length?` (허여 포함 ${L.length.toLocaleString()}건)`:''}</span></h3><p class="kdn">${note}</p><div class="rbox"><table class="res dmfr"><thead><tr><th>제조처 (제조소 주소)</th><th>원료명</th><th>국가</th><th><div class="hlh"><span>DMF 홀더</span><span>DMF 번호</span><span>등록일</span></div></th></tr></thead><tbody>${R.map(r=>`<tr><td>${mfCell(r)}</td><td>${r.gid?`<a href="${pH(esc(r.gid),-1)}">${esc(r.ingr)}</a>`:esc(r.ingr)}</td><td>${esc(r.cty)}</td><td>${holders(r)}</td></tr>`).join('')}</tbody></table></div>`};
+  const mkBody=()=>(byEntp.length?`<h3 class="rsub">완제 허가사 <span class="kc">${byEntp.length.toLocaleString()}개</span></h3><p class="kdn">완제 허가사명${isEn?'(영문명 포함)':''}에 "${esc(q)}"이(가) 들어간 제품입니다.</p>`+K.sub('entp','',byEntp):'')+
+    dmfTable(dmfM,'원료 제조처 <span class="subn">(KDMF 등록 기준)</span>',`식약처 원료의약품등록(KDMF)의 제조처명에 "${esc(q)}"이(가) 들어간 원료입니다. 원료명을 누르면 그 성분 페이지로 이동합니다.`);
+  const body=c=>c==='name'?`<p class="kdn">완제품명 또는 원료명${isEn?'(영문명 포함)':''}에 "${esc(q)}"이(가) 들어간 제품입니다.</p>`+nameBlocks():c==='mk'?mkBody():ingTable();
+  const coB=ings.length?coChips(q,[n],hits.filter(i=>partsOf(i).some(pHit))):'';
+  $('out').innerHTML=head+coB+ownBox+`<section class="kd rk cat"><div class="kdt" role="tablist">${cats.map((c,k)=>`<button type="button" role="tab" class="kdb${k?'':' on'}" data-n="${k}" aria-selected="${!k}">${c.lab}<span class="kc">${c.n}</span></button>`).join('')}</div>
+   <div class="kdc">${cats.map((c,k)=>`<div class="kdp${k?'':' on'}" data-n="${k}" data-c="${c.k}"${k?' hidden':''}>${body(c.k)}</div>`).join('')}</div></section>`;
+  const sec=$('out').querySelector('.cat');
+  sec.addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('nb'))return;const j=+d.dataset.j;if(d.open){NB_OPEN.s.add(j);const b=d.querySelector('.nbb');if(b&&!b.innerHTML&&NBK[j])b.innerHTML=nbBody(NBK[j][0],j,NBK[j][1],NBK[j][2])}else NB_OPEN.s.delete(j)},true);
+  sec.addEventListener('click',e=>{const k=K.click(e);if(k){const c=k==='entp'?'mk':k.split('_')[0];sec.querySelector(`.kdp[data-c="${c}"]`).innerHTML=body(c)}});
+}
+// 복합제 조합 칩: 검색 결과 복합제에 함께 들어 있는 다른 성분. 여러 개를 눌러 고를 수 있고(모두 든 제품만), 다시 누르면 해제
+function coChips(q,toks,L,sel){sel=sel||[];const c=new Map();
+  for(const i of L){const ps=partsOf(i);if(ps.length<2)continue;const seen=new Set();
+    for(const x of ps){const b=baseOf(x);if(!b||seen.has(b)||toks.some(t=>norm(x).includes(t)||norm(b).includes(t)))continue;seen.add(b);c.set(b,(c.get(b)||0)+1)}}
+  if(!c.size&&!sel.length)return '';const oc=new Set();for(const i of L){if(!isOwn(IDX[i][4]))continue;for(const x of partsOf(i)){const b=baseOf(x);if(c.has(b))oc.add(b)}}
+  const ks=[...c.entries()].sort((a,b)=>oc.has(b[0])-oc.has(a[0])||b[1]-a[1]||a[0].localeCompare(b[0],'ko'));
+  const base=String(q).split(/[\s+,，、&]+/).filter(Boolean);const keep=base.filter(t=>!sel.includes(t));
+  return `<p class="kdn cohint">복합제 조합에서 성분을 누르면 그 성분까지 모두 든 완제품만 보입니다. 여러 개를 눌러 삼중·사중 복합제도 찾을 수 있고, 다시 누르면 해제됩니다.</p><div class="fpl co" role="group" aria-label="복합제 조합"><span class="fpt">복합제 조합</span>${sel.map(t=>`<button type="button" class="fp on" data-setq="${esc(base.filter(x=>x!==t).join(' '))}" aria-pressed="true">${esc(t)} ✕</button>`).join('')}${ks.map(([b,n])=>`<button type="button" class="fp" data-setq="${esc(base.concat(b).join(' '))}" aria-pressed="false">${esc(b)} <span class="kc">${n}</span></button>`).join('')}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-setq]');if(b){e.preventDefault();go(b.dataset.setq)}});
+function singleSearch(b,L){   // 원료 목록에서 고른 원료의 단일제만 (염·수화물별 칩은 식약처 공식 원료명 그대로)
+  const K=mkSub();L=L.slice().sort(ORDN);
+  const body=()=>K.sub('single','',L);
+  $('out').innerHTML=`<p class="meta">원료 <b>${esc(b)}</b> 단일제 · ${L.length.toLocaleString()}개 제품 · ${esc(META_ORDER)}</p>${PAYNOTE}<section class="kd rk cat"><div class="kdc"><div class="kdp on" data-c="single">${body()}</div></div></section>`;
+  const sec=$('out').querySelector('.cat');
+  sec.addEventListener('click',e=>{if(K.click(e))sec.querySelector('.kdp').innerHTML=body()});
+}
+function comboSearch(q,toks,L){
+  const K=mkSub();L=L.slice().sort(ORDN);
+  const head=`<p class="meta">성분 <b>${String(q).split(/[\s+,，、&]+/).filter(Boolean).map(esc).join(' + ')}</b> 모두 포함 · ${L.length.toLocaleString()}개 제품 · ${esc(META_ORDER)}</p>${PAYNOTE}`;
+  const body=()=>`<p class="kdn">입력한 성분이 모두 들어간 국내 허가 제품입니다. 원료 칩에서 정확한 성분 조합(식약처 공식 원료명)을 고를 수 있습니다.</p>`+K.sub('combo','',L);
+  $('out').innerHTML=head+coChips(q,toks,L,String(q).split(/[\s+,，、&]+/).filter(Boolean).slice(1))+`<section class="kd rk cat"><div class="kdc"><div class="kdp on" data-c="combo">${body()}</div></div></section>`;
+  const sec=$('out').querySelector('.cat');
+  sec.addEventListener('click',e=>{if(K.click(e))sec.querySelector('.kdp').innerHTML=body()});
+}
+// one ingredient (from the 원료명 list): all its salt forms, 단일제 / 복합제
+function ingredient(b){
+  show('res');
+  const hits=[];for(let i=0;i<IDX.length;i++){if(partsOf(i).some(y=>baseOf(y)===b))hits.push(i)}
+  if(!hits.length){$('out').innerHTML=`<p class="empty">원료 "${esc(b)}"에 해당하는 국내 허가 의약품이 없습니다.</p>`;return}
+  $('out').innerHTML=`<p class="meta">원료 <b>${esc(b)}</b> · ${hits.length.toLocaleString()}개 제품 · 원료(염)별 (${OWN_COMPANY?'자사 원료 먼저, 이후 ':''}가나다순) · 단일제/복합제 구분 · ${esc(META_ORDER)}</p>${PAYNOTE}<div id="sv"></div>`;
+  saltView($('sv'),hits,parts=>parts.find(y=>baseOf(y)===b));
+}
+
+async function shard(gid){
+  const s=parseInt(gid,16)%64;
+  if(!SH[s]){const r=await fetch(`data/g/${s}.json?v=${encodeURIComponent(META.built||'')}`);SH[s]=await r.json();for(const k in SH[s]){if(k==='_kd')continue;const G=SH[s][k];(G.fam||[]).forEach(f=>f.items.sort((a,b)=>cmpNum(String(a.name).replace(f.name,''),String(b.name).replace(f.name,''))));(G.combos||[]).forEach(r=>{if(r[6])r[6]=String(r[6]).split(' / ').sort(cmpNum).join(' / ')})}}
+  return SH[s][gid];
+}
+const famId=(gid,i)=>gid+'_'+i;
+/* 상세 화면 주소: #p-<gid>-<품목번호> (그룹 전체는 -g). 앱 주소창·뒤로가기와 맞도록 영문·숫자·하이픈만 사용 */
+const pH=(gid,fi)=>`#p-${gid}-${(+fi)<0?'g':(+fi)}`;
+const pS=x=>{const [g,i]=String(x).split('_');return pH(g,i===undefined?-1:i)};
+function famLabel(f){return f.type?`[${f.type}]`:''}
+function strengths(f){return f.items.filter(i=>!i.cancel).map(i=>i.name).join(', ')||f.items.map(i=>i.name).join(', ')}
+function strList(f){const L=f.items.filter(i=>!i.cancel||f.cancel).map(i=>{const m=String(i.name).replace(/\(.*?\)/g,'').replace(f.name,'').trim();return m});return [...new Set(L.filter(Boolean))].join(' / ')}
+function firstItem(f){return f.items.find(i=>!i.cancel)||f.items[0]}
+
+// 같은 값을 '/'로 되풀이한 표기(예: 370밀리그램/370밀리그램)는 하나로. 값이 다르면 그대로
+const dupOne=x=>{const p=String(x||'').split('/').map(y=>y.trim());return p.length>1&&p.every(y=>y===p[0])?p[0]:String(x||'')};
+const strOf=(it,f)=>{if(it.st)return dupOne(it.st);const n=String(it.name||''),b=String(f.name||'');let t=(n.startsWith(b)?n.slice(b.length):n).replace(/\(.*?\)/g,'').replace(/밀리그램|밀리그람|㎎/g,'mg').replace(/마이크로그램|㎍/g,'μg').replace(/밀리리터|㎖/g,'mL').trim().replace(/^([\d.]+)(mg|μg|g|mL)\/([\d.]+)\2$/,'$1/$3$2');return t||it.mst||n};
+function itemBody(g,f,it){
+  const pr=it.price;
+  const kp=(it.kp||[]).filter(p=>p.gb==='제품특허'&&(!p.status||p.status==='등록')&&inForce(p.end));
+  return `<div class="pls"><a class="photo" href="${NED+esc(it.seq)}" target="_blank" rel="noopener noreferrer">허가사항 (의약품안전나라)</a></div>
+   <dl>
+    <dt>품목명</dt><dd>${esc(it.name)}</dd>
+    <dt>원료(정확한 형태)</dt><dd>${esc(f.ingr)}${f.ingr_en?` <span class="src">${esc(f.ingr_en)}</span>`:''}</dd>
+    ${it.mst&&!String(f.ingr).includes('+')?`<dt>성분·분량</dt><dd>${esc(dupOne(it.mst))}</dd>`:''}
+    <dt>완제 허가사</dt><dd>${esc(f.entp)}${it.imp?' (수입)':''}</dd>
+    <dt>완제품 허가일</dt><dd>${esc(it.date||f.date)} ${tag('식약처',NED+it.seq)}</dd>
+    <dt>품목기준코드</dt><dd>${esc(it.seq)}${it.edi?` · 보험코드 ${esc(it.edi)}`:''}</dd>
+    ${it.new?'<dt>허가 구분</dt><dd>신약 (식약처 신약구분)</dd>':''}
+    ${it.reexam?`<dt>재심사기간</dt><dd>${esc(it.reexam)}</dd>`:''}
+    ${it.dp&&it.dp[1]?`<dt>자료보호기간</dt><dd>${esc(it.dp[0])} ~ ${esc(it.dp[1])}</dd>`:''}
+    ${it.atc?`<dt>ATC</dt><dd>${esc(it.atc)}</dd>`:''}
+    ${(META.counts&&META.counts.prices)?`<dt>보험 상한가</dt><dd>${pr?`<b>${Number(pr.p).toLocaleString()}원</b>/${esc(pr.unit||'')} (${esc(pr.d)}~) ${tag('심평원',NED+it.seq)}`:'<span class="src">급여 목록에 없음</span>'}</dd>`:''}
+    ${kp.length?`<dt>제품 특허</dt><dd>${kp.map(p=>`${esc(p.no)}${p.type?` [${esc(p.type)}]`:''} · 만료일 ${fdate(p.end)}`).join('<br>')}</dd>`:''}
+   </dl>`}
+function card(g,f,fi,cls){
+  const items=f.items.filter(i=>!i.cancel||f.cancel).slice().sort((a,b)=>cmpNum(strOf(a,f),strOf(b,f))||String(a.date||'9').localeCompare(String(b.date||'9')));
+  const head=`<div class="src">${esc(famLabel(f))}</div><div class="ttl"><h3>${esc(f.name)}${favStar(f.name,f.entp)}${isOwn(f.entp)?OWNB:''}${famPay(f)?PAYB:''}</h3></div>`;
+  cls=[cls||'',f.type==='오리지널'?'org':'',isOwn(f.entp)?'own':''].filter(Boolean).join(' ');
+  if(items.length<2)return `<div class="card ${cls||''}">${head}${itemBody(g,f,items[0]||firstItem(f))}</div>`;
+  return `<div class="card ${cls||''}">${head}
+   <p class="stn">함량별 품목 ${items.length}개 · 함량 작은 순</p>
+   <div class="stt" role="tablist">${items.map((it,n)=>`<button type="button" role="tab" class="sttab${n?'':' on'}" data-n="${n}" data-seq="${esc(it.seq||'')}" aria-selected="${!n}">${esc(strOf(it,f))}</button>`).join('')}</div>
+   ${items.map((it,n)=>`<div class="stp" data-n="${n}"${n?' hidden':''}>${itemBody(g,f,it)}</div>`).join('')}
+  </div>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.sttab');if(!b)return;const c=b.closest('.card');
+  c.querySelectorAll('.sttab').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});
+  c.querySelectorAll('.stp').forEach(p=>{p.hidden=p.dataset.n!==b.dataset.n})});
+/* product table: 완제품명 | 함량 | 원료명 | 완제 허가사 | 완제품 허가일 */
+const THEAD='<thead><tr><th>완제품명</th><th>함량</th><th>원료명</th><th>완제 허가사</th><th>완제품 허가일</th></tr></thead>';
+function prow(o){const own=isOwn(o.entp),org=o.type==='오리지널';return `<tr${own||org?` class="${[org?'org':'',own?'own':''].join(' ').trim()}"`:''}><td><a href="${o.h}">${esc(o.name)}</a>${(own||o.type||o.pay)?`<div class="tags">${o.type?`${o.type==='오리지널'?'<span class="tg">[오리지널]</span>':`<span class="tg">[${esc(o.type)}]</span>`}`:''}${own?OWNB:''}${o.pay?PAYB:''}</div>`:''}</td><td class="st">${String(o.st||'').split(' / ').filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</td><td>${esc(o.ingr)}</td><td>${esc(o.entp)}</td><td class="dd">${esc(String(o.date||'').replace(/-/g,'.'))}</td></tr>`}
+function ptable(L){return `<div class="rbox"><table class="res">${THEAD}<tbody>${L.map(prow).join('')}</tbody></table></div>`}
+/* 동일성분 의약품 표: No. | 완제품명 | 업체명 | 약가 | 허가일자 — 품목(함량)별 한 줄, 약가 높은 순 → 같으면 허가일 빠른 순, 비급여·미등재 약가 "-"는 맨 뒤 */
+function sameTable(g,fams,selI,title,note){
+  const R=[];for(const [f,i] of fams){const its=f.items.filter(x=>!x.cancel);for(const it of its){const pr=it.price&&it.price.pay==='급여'&&it.price.p!=null?+it.price.p:null;
+    R.push({h:pH(g.id,i)+(its.length>1&&/^\d+$/.test(it.seq||'')?'-s'+it.seq:''),name:String(it.name||f.name),entp:f.entp,pr,unit:(it.price&&it.price.unit)||'',date:it.date||f.date||'',own:isOwn(f.entp),org:f.type==='오리지널',sel:selI!=null&&i===selI,st:stKey(stVal(it,f))})}}
+  R.sort((a,b)=>((a.pr==null)-(b.pr==null))||((b.pr||0)-(a.pr||0))||String(a.date||'9').localeCompare(String(b.date||'9'))||a.name.localeCompare(b.name,'ko'));
+  {const ss=[...new Set(R.filter(r=>r.sel).map(r=>r.st))];SELST=ss.length===1&&stL(ss[0]).length===1?ss[0]:''}
+  const head=`<h2 class="sec">${title} <span class="kc">${R.length.toLocaleString()}개</span></h2>${note?`<p class="note">${note}</p>`:''}`;
+  if(!R.length)return head+'<p class="note">같은 성분의 국내 허가 품목이 없습니다.</p>';
+  // 제형별 탭: 전체 / 정제 / 서방정 / 캡슐 / 서방캡슐 / 주사제 / 점안액 / 기타 (식약처 품목명 기준). 있는 제형만 탭, 한 가지뿐이면 탭 없이 표만
+  const FG=[['tab','정제'],['srt','서방정'],['cap','캡슐'],['src','서방캡슐'],['inj','주사제'],['eye','점안액'],['etc','기타']];
+  const byF=new Map(FG.map(([k])=>[k,[]]));for(const r of R)byF.get(formOf(r.name)).push(r);
+  const tabs=FG.filter(([k])=>byF.get(k).length);
+  if(tabs.length<2)return head+smTable(R);
+  // 제형이 둘 이상이면 맨 앞에 '전체' 탭 (조회 제품이 있으면 그 제형 탭이 먼저 열림)
+  byF.set('all',R);tabs.unshift(['all','전체']);
+  const selF=(R.find(r=>r.sel)&&formOf(R.find(r=>r.sel).name))||'all';
+  return head+`<section class="kd ftab"><div class="kdt" role="tablist">${tabs.map(([k,l])=>`<button type="button" role="tab" class="kdb${k===selF?' on':''}" data-n="${k}" aria-selected="${k===selF}">${l}<span class="kc">${byF.get(k).length.toLocaleString()}</span></button>`).join('')}</div><div class="kdc">${tabs.map(([k])=>`<div class="kdp${k===selF?' on':''}" data-n="${k}"${k===selF?'':' hidden'}>${smTable(byF.get(k))}</div>`).join('')}</div></section>`}
+// 품목명(식약처)으로 제형 구분: 괄호 속 원료명은 빼고 봄
+function formOf(n){let b=String(n||'');for(let k=0;k<4;k++)b=b.replace(/\([^()]*\)|\[[^\[\]]*\]/g,'');b=b.trim();
+  if(/점안/.test(b))return 'eye';
+  if(/주사|주키트|주솔로스타|주펜|주(?=[\d\s.]|$)/.test(b))return 'inj';
+  if(/(정|캡슐|캅셀|캡셀)(?=[\d\s./]|$|[가-힣A-Za-z]{1,3}$)/.test(b)){
+    const sr=/서방|지속(정|성|형)|(^|[^아브])이알\s*(서방|세미|정|캡슐|캅셀)|[^\s](씨알|에스알|엑스알)\s*(서방|세미|정|캡슐|캅셀)|(CR|SR|XR|ER)\s*(서방|세미|정|캡슐|캅셀)/.test(b),cap=/캡슐|캅셀|캡셀/.test(b);
+    return (sr?'sr':'')+(cap?(sr?'c':'cap'):(sr?'t':'tab'))}
+  return 'etc'}
+// 함량 칩용 값: 공식 함량(품목명 속 함량·원료약품 분량)만. 품목명에서 떼어 낸 나머지가 숫자+단위가 아니면(제품명 등) 함량으로 쓰지 않음
+const stOk=v=>/\d/.test(v)&&/^[\d.,\/~\-\s]+$/.test(String(v).replace(/\([^()]*\)/g,'').replace(/mg|μg|mcg|mL|ml|g|%|IU|L|단위|유니트/gi,''));
+const stVal=(it,f)=>{const v=strOf(it,f);if(it.st||stOk(v))return v;return it.mst&&/\d/.test(it.mst)?dupOne(it.mst):''};
+let SELST='';
+// 함량 표기: 괄호 속 원료명은 빼고, 같은 함량을 '/'로 되풀이한 표기(예: 100mg/100mg)는 하나로. 숫자·단위가 다른 표기는 합치지 않음
+const stKey=x=>{let t=String(x||'').replace(/\([^()]*\)/g,'').replace(/\s+/g,'').replace(/(\d),(?=\d{3}(?!\d))/g,'$1');   // 4,000mg = 4000mg
+  const p=t.split('/');return p.length>1&&p.every(y=>y===p[0])?p[0]:t};
+// 함량 칩: 함량이 여러 가지면 함량별로 나눠 봄 (처음에는 조회 제품과 같은 함량). 각 함량 안에서는 약가 높은 순 그대로
+// 한 허가에 여러 함량(예: 25mg,50mg,100mg)인 품목은 각 함량 칩에 모두 나오게. 4,000mg 같은 천 단위 쉼표는 나누지 않음
+const stL=x=>String(x||'').replace(/([^\d.,]),/g,'$1\u0001').split('\u0001').filter(Boolean);
+// 공식 자료에 함량이 없는 품목은 제품명을 함량처럼 보이지 않게 '함량 미기재' 한 칩으로 모음 (맨 뒤)
+const NOST='함량 미기재',sl=r=>{const a=stL(r.st);return a.length?a:[NOST]};
+function smTable(R){
+  const sts=[...new Set(R.flatMap(r=>sl(r)))].sort((a,b)=>(a===NOST)-(b===NOST)||cmpNum(a,b));const multi=sts.length>1;const cur=multi&&sts.includes(SELST)?SELST:'';
+  const cn=v=>R.filter(r=>sl(r).includes(v)).length;
+  const chips=multi?`<div class="fpl sst" role="group" aria-label="함량"><span class="fpt">함량</span><button type="button" class="fp${cur?'':' on'}" data-sst="">전체 <span class="kc">${R.length}</span></button>${sts.map(v=>`<button type="button" class="fp${v===cur?' on':''}" data-sst="${esc(v)}">${esc(v)} <span class="kc">${cn(v)}</span></button>`).join('')}</div>`:'';
+  let k=0;
+  return `<div class="smw">${chips}<div class="rbox smb" data-rows="5"><table class="sm"><thead><tr><th class="no">No.</th><th class="nm">완제품명</th><th class="en">업체명</th><th class="pr">약가</th><th class="dd">허가일자</th></tr></thead><tbody>${R.map(r=>{const c=[r.org?'org':'',r.own?'own':'',r.sel?'sel':''].filter(Boolean).join(' ');const hid=cur&&!sl(r).includes(cur);if(!hid)k++;
+    return `<tr data-st="${esc(sl(r).join('|'))}"${hid?' hidden':''}${c?` class="${c}"`:''}><td class="no">${hid?'':k}</td><td class="nm"><a href="${r.h}">${smName(r.name)}</a>${r.org||r.own||r.sel?`<div class="tags">${r.org?'<span class="tg">[오리지널]</span>':''}${r.own?OWNB:''}${r.sel?'<span class="tg">조회 제품</span>':''}</div>`:''}</td><td>${esc(r.entp)}</td><td class="pr">${r.pr!=null?`${r.pr.toLocaleString()}원${r.unit?`<small>/${esc(r.unit)}</small>`:''}`:'-'}</td><td class="dd">${esc(String(r.date).replace(/-/g,'.'))}</td></tr>`}).join('')}</tbody></table></div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sst]');if(!b)return;const w=b.closest('.smw');if(!w)return;const v=b.dataset.sst;
+  w.querySelectorAll('[data-sst]').forEach(x=>x.classList.toggle('on',x===b));let k=0;
+  w.querySelectorAll('tbody tr').forEach(tr=>{const on=!v||tr.dataset.st.split('|').includes(v);tr.hidden=!on;tr.querySelector('td.no').textContent=on?++k:''});
+  const bx=w.querySelector('.rbox');if(bx)bx.scrollTop=0;window.dispatchEvent(new Event('resize'))});
+// 품목명 끝의 (원료명) 괄호는 작게: 같은 성분 표라 이름이 길어지지 않게 (수출용 표시는 그대로)
+const smName=n=>{const m=String(n).match(/^(.*?)(\((?!수출용)[^()]*\))$/);return m&&m[1]?esc(m[1])+`<small class="ig">${esc(m[2])}</small>`:esc(n)};
+const SAMENOTE='약가 높은 순(같으면 허가일 빠른 순)입니다. 약가는 심평원 급여 상한금액이며, 비급여는 "-"입니다.';
+function plist(g,list,emptyText){
+  if(!list.length)return `<p class="note">${esc(emptyText)}</p>`;
+  return ptable(list.map(([f,i])=>({h:pH(g.id,i),name:f.name,type:'',cancel:f.cancel,entp:f.entp,st:STI[g.id+'_'+i]||'',ingr:f.ingr,date:f.date,pay:famPay(f)})));
+}
+function clist(rows,emptyText){
+  if(!rows.length)return `<p class="note">${esc(emptyText)}</p>`;
+  rows=rows.slice().sort((a,b)=>(a[5]-b[5])||(isOwn(b[3])-isOwn(a[3]))||(EXPO(a[1])-EXPO(b[1])));
+  return ptable(rows.map(r=>({h:pS(r[0]),name:r[1],type:'',cancel:r[5],entp:r[3],st:r[6],ingr:r[2],date:r[4],pay:r[7]})));
+}
+// 이 성분을 포함한 복합제: 성분 수(2성분·3성분…) 탭 → 성분 조합 버튼(가나다순) → 그 조합의 제품 표. 서로 다른 조합은 섞지 않음
+const CT={};let ctSeq=0;
+function comboTabs(rows,base){
+  if(!rows.length)return '<p class="note">이 성분을 포함한 국내 복합제가 없습니다.</p>';
+  const m=new Map();for(const r of rows){const ps=[...new Set(String(r[2]).split('+').map(x=>OFN(x)).filter(Boolean))];
+    const mine=ps.filter(x=>baseOf(x)===base),others=ps.filter(x=>baseOf(x)!==base).sort((a,b)=>a.localeCompare(b,'ko'));const k=mine.concat(others).join('+');
+    if(!m.has(k))m.set(k,{o:(mine.length?mine.join(' + ')+' + ':'')+others.join(' + '),n:ps.length,L:[]});m.get(k).L.push(r)}
+  const id='c'+(++ctSeq);CT[id]=[...m.entries()].sort((a,b)=>a[1].n-b[1].n||(b[1].L.some(r=>isOwn(r[3]))-a[1].L.some(r=>isOwn(r[3])))||a[1].o.localeCompare(b[1].o,'ko'));
+  const ns=[...new Set(CT[id].map(x=>x[1].n))];
+  const panel=(n)=>{const L=CT[id].map((x,j)=>[x,j]).filter(([x])=>x[1].n===n);const own=L.findIndex(([x])=>x[1].L.some(r=>isOwn(r[3])));const d=own>=0?own:0;
+    return `<p class="cth">원료 조합을 고르십시오 (공식 원료명 기준).</p><div class="fpl ing ctc">${L.map(([x,j],q)=>`<button type="button" class="cfp${q===d?' on':''}" data-ct="${id}" data-j="${j}">${esc(x[1].o||x[0])}<span class="kc">${x[1].L.length}</span></button>`).join('')}</div><div class="ctl">${clist(L[d][0][1].L,'')}</div>`};
+  if(ns.length<2&&CT[id].length<2)return clist(rows,'');
+  return `<section class="kd ctab"><div class="kdt" role="tablist">${ns.map((n,q)=>`<button type="button" role="tab" class="kdb${q?'':' on'}" data-n="${q}" aria-selected="${!q}">${n}성분 복합제<span class="kc">${CT[id].filter(x=>x[1].n===n).reduce((t,x)=>t+x[1].L.length,0)}</span></button>`).join('')}</div><div class="kdc">${ns.map((n,q)=>`<div class="kdp${q?'':' on'}" data-n="${q}"${q?' hidden':''}>${panel(n)}</div>`).join('')}</div></section>`}
+document.addEventListener('click',e=>{const b=e.target.closest('.cfp');if(!b)return;const T=CT[b.dataset.ct];if(!T)return;const p=b.closest('.kdp');
+  p.querySelectorAll('.cfp').forEach(x=>x.classList.toggle('on',x===b));p.querySelector('.ctl').innerHTML=clist(T[+b.dataset.j][1].L,'')});
+function usList(rows,title){
+  if(!rows.length)return '';
+  // 같은 허가번호(NDA/ANDA)·제품명·성분·회사에서 함량만 다른 줄은 한 줄로 합치고 함량을 나열 (함량별 승인일·판매중단은 그대로 표시)
+  const G=[],gi=new Map();for(const r of rows){const k=[r.appl,r.trade,r.ing,r.firm].join('|');if(!gi.has(k)){gi.set(k,G.length);G.push({r,s:[]})}G[gi.get(k)].s.push(r)}
+  return `<h3 class="sub">${esc(title)}</h3><div class="box"><ul class="pl">${G.map(({r,s})=>{const d1=s.every(x=>x.date===s[0].date);
+    const strs=s.map(x=>`<span class="chip">${esc(x.str)}${d1?'':` <small>승인 ${esc(x.date)}</small>`}${x.mkt==='DISCN'?' <small>판매중단</small>':''}</span>`).join('');
+    return `<li><a class="n" href="${OB(r.appl)}" rel="noopener noreferrer">${esc(r.trade)}</a><span>${esc(r.ing)}</span><span>${esc(r.firm)}</span>${d1?`<span>승인 ${esc(r.date)}</span>`:''}<span>${r.type==='A'?'ANDA':'NDA'} ${esc(r.appl.slice(1))}</span><div class="usst">${s.length>1?`<span class="src">함량 ${s.length}개</span>`:''}${strs}</div></li>`}).join('')}</ul></div><p class="note">출처: ${tag('FDA 오렌지북',OB(rows[0].appl))}</p>`;
+}
+
+async function detail(gid,fi,q,seq){
+  show('det');
+  $('out').innerHTML='<p class="empty">불러오는 중…</p>';
+  let g;try{g=await shard(gid)}catch(e){g=null}
+  if(!g){$('out').innerHTML='<p class="empty">제품 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주십시오.</p>';return}
+  const F=g.fam.map((f,i)=>[f,i]);
+  const orig=F.filter(([f])=>f.type==='오리지널').sort((a,b)=>EXPO(a[0].name)-EXPO(b[0].name));
+  const sel=fi>=0?F[fi]:null;
+  if(q==null&&sel){$('q2').value=sel[0].name}
+  $('now').textContent=sel?sel[0].name:(g.base_ko||'');
+  const byDate=(a,b)=>(a[0].cancel-b[0].cancel)||(isOwn(b[0].entp)-isOwn(a[0].entp))||(EXPO(a[0].name)-EXPO(b[0].name))||String(b[0].date).localeCompare(String(a[0].date));
+  // 염·수화물이 오리지널과 다르면 동일성분이 아님 (괄호 표기·띄어쓰기·복합제 순서만 무시)
+  const ik=x=>String(x||'').replace(/～/g,'~').split('+').map(y=>y.replace(/\(.*?\)|\s/g,'')).sort().join('+');
+  const oK=new Set(orig.map(([f])=>ik(f.ingr)));
+  const gens=F.filter(([f])=>f.type==='제네릭'&&(!oK.size||oK.has(ik(f.ingr)))).sort(byDate);
+  const salts=F.filter(([f])=>f.type==='다른 염'||(f.type==='제네릭'&&oK.size&&!oK.has(ik(f.ingr)))).sort(byDate);
+  const other=F.filter(([f])=>!f.type).sort(byDate);
+  const usN=g.us.filter(r=>r.type==='N'),usA=g.us.filter(r=>r.type==='A');
+  const origIng=new Set(usN.filter(r=>g.us_orig&&r.appl===g.us_orig.appl).map(r=>r.ing));
+  const usGen=usA.filter(r=>!origIng.size||origIng.has(r.ing)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const usSalt=g.us.filter(r=>origIng.size&&!origIng.has(r.ing)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  let h='';
+  // top
+  if(sel&&sel[0].type&&sel[0].type!=='오리지널'&&orig.length){
+    h+=`<h2 class="sec">[조회 제품]</h2>${card(g,sel[0],sel[1],'sel')}<h2 class="sec">[오리지널]</h2>${card(g,orig[0][0],orig[0][1])}`;
+  }else{
+    if(sel&&!sel[0].type)h+=`<h2 class="sec">[조회 제품]</h2>`+card(g,sel[0],sel[1],'sel');
+    h+=`<h2 class="sec">[오리지널]</h2>`;
+    const o=sel&&sel[0].type==='오리지널'?[sel]:orig;
+    if(o.length)h+=o.map(([f,i])=>card(g,f,i)).join('<div style="height:12px"></div>');
+    else h+=g.orig_gone?`<p class="note">이 ${g.combo?'성분 조합':'성분'}의 현재 유효한 국내 오리지널이 없습니다. 제네릭 분류는 식약처·FDA 공식 기준입니다.</p>`:`<p class="note">식약처 자료에서 이 ${g.combo?'성분 조합':'성분'}의 국내 신약(오리지널) 품목이 확인되지 않습니다.</p>`;
+  }
+  if(g.us_orig)h+=`<p class="note" style="margin-top:12px">해외 오리지널: 미국 FDA <b>${esc(g.us_orig.trade)}</b> (${esc(g.us_orig.ing)}) · ${esc(g.us_orig.firm)} · 최초 승인 ${esc(g.us_orig.date)} ${tag('FDA 오렌지북',OB(g.us_orig.appl))}</p>`;
+  if(g.combo){
+   // 복합제: 같은 성분 조합 안에서 오리지널 / 제네릭 / 다른 염
+   const combo=esc(orig.length?orig[0][0].ingr:(g.base_ko||''));
+   const notSel=L=>L.filter(x=>!sel||x[1]!==sel[1]);
+   if(orig.length||g.orig_gone){
+    h+=sameTable(g,orig.concat(gens),sel?sel[1]:null,'[동일성분 의약품]',SAMENOTE)+usList(usGen,'해외 · 미국 (FDA 오렌지북)');
+    if(notSel(salts).length||usSalt.length)h+=`<h2 class="sec">[다른 염 제품]</h2>${orig.length?`<p class="note">오리지널 원료: <b>${esc(orig[0][0].ingr)}</b></p>`:''}${notSel(salts).length?`<h3 class="sub">국내 완제품 (자사 먼저, 이후 완제품 허가일 최신순)</h3>${plist(g,notSel(salts),'')}`:''}${usList(usSalt,'해외 · 미국 (FDA 오렌지북)')}`;
+    if(other.length)h+=`<h2 class="sec">기타 허가 품목</h2>${plist(g,other,'')}`;
+   }else{
+    h+=sameTable(g,F.filter(([f])=>f.type!=='오리지널'),sel?sel[1]:null,'[동일성분 의약품]','오리지널이 확인되지 않아 같은 성분 조합의 국내 품목을 모두 보여 드립니다. '+SAMENOTE);
+   }
+  }else{
+  // generics
+   // 동일성분 의약품: 오리지널과 원료(공식 표기)가 같은 국내 단일제 전체. 오리지널이 확인되지 않으면 조회 제품(없으면 가장 많은 원료 표기)과 원료가 같은 품목
+   let same,oth2=other;
+   if(orig.length||gens.length||g.orig_gone)same=orig.concat(gens);
+   else{const cnt=new Map();other.forEach(([f])=>cnt.set(f.ingr,(cnt.get(f.ingr)||0)+1));const ref=sel?sel[0].ingr:[...cnt.entries()].sort((x,y)=>y[1]-x[1])[0]?.[0];same=other.filter(([f])=>f.ingr===ref);oth2=other.filter(([f])=>f.ingr!==ref)}
+   other.length=0;other.push(...oth2);
+   h+=sameTable(g,same,sel?sel[1]:null,'[동일성분 의약품]',SAMENOTE)+`<h3 class="sub">국내 · 복합제 (이 성분을 포함, 자사 먼저, 이후 완제품 허가일 최신순)</h3>${comboTabs((g.combos||[]).slice().sort((a,b)=>(a[5]-b[5])||String(b[4]).localeCompare(String(a[4]))),g.base_ko||'')}${usList(usGen,'해외 · 미국 (FDA 오렌지북)')}`;
+   const dsalt=d=>!orig.length||!orig.some(([f])=>f.exact===String(d.ingr).replace(/\(.*?\)/g,'').replace(/\s/g,''));
+   const saltD=orig.length?g.dmf.filter(dsalt):[];
+   const saltForms=[...new Set(salts.map(([f])=>f.ingr).concat(saltD.map(d=>d.ingr)))];
+   const sL=salts.filter(x=>!sel||x[1]!==sel[1]);
+   if(sL.length||saltD.length||usSalt.length)h+=`<h2 class="sec">[다른 염 제품]</h2>${orig.length?`<p class="note">오리지널 원료: <b>${esc(orig[0][0].ingr)}</b>${saltForms.length?` · 다른 염·형태 ${saltForms.length}종: ${saltForms.map(esc).join(', ')}`:''}</p>`:''}${sL.length?`<h3 class="sub">국내 완제품 (자사 먼저, 이후 완제품 허가일 최신순)</h3>${plist(g,sL,'')}`:''}${saltD.length?`<h3 class="sub">국내 다른 염 원료 (DMF 등록, 원료 DMF 등록일 최신순)</h3><div class="box"><ul class="pl">${saltD.map(d=>`<li><span class="n2">${esc(d.ingr)}</span><span>제조처 ${esc(d.mf)} (${esc(d.cty)})</span><span>DMF 홀더 ${esc(d.entp)}</span><span>원료 DMF 등록일 ${esc(d.date)}</span><span>${tag(d.no,DMFURL(d.no))}</span></li>`).join('')}</ul></div>`:''}${usList(usSalt,'해외 · 미국 (FDA 오렌지북)')}`;
+   if(other.length)h+=`<h2 class="sec">기타 허가 품목</h2>${plist(g,other,'')}`;
+  }
+
+  // DMF (KDMF only). 복합제는 성분별로 나눠서
+  const kdSec=(base,D,head)=>{
+   const grp=new Map();D.forEach(d=>{const k=d.ingr||'';if(!grp.has(k))grp.set(k,[]);grp.get(k).push(d)});
+   const lab=k=>{const r=base&&k.includes(base)?k.replace(base,'').trim():'';return r||k};
+   const t0=[...grp.entries()].sort((a,b)=>((a[0]===base)?-1:(b[0]===base)?1:b[1].length-a[1].length));
+   // 첫 탭은 그대로, 같은 염의 괄호 표기(예: 베실산염(미분화))는 바로 옆, 나머지는 가나다순
+   const stem=k=>lab(k).replace(/\([^()]*\)/g,'').replace(/\s+/g,'');
+   const fam=new Map();t0.forEach(t=>{const s=stem(t[0]);if(!fam.has(s))fam.set(s,[]);fam.get(s).push(t)});
+   const ko=(x,y)=>x.localeCompare(y,'ko');
+   const fs=[...fam.entries()];const f0=t0.length?stem(t0[0][0]):'';
+   fs.sort((a,b)=>a[0]===f0?-1:b[0]===f0?1:ko(a[0],b[0]));
+   const tabs=fs.flatMap(([s,L])=>L.sort((a,b)=>a===t0[0]?-1:b===t0[0]?1:(lab(a[0]).replace(/\s+/g,'')===s)?-1:(lab(b[0]).replace(/\s+/g,'')===s)?1:ko(lab(a[0]),lab(b[0]))));
+   tabs.forEach(t=>{t[2]=mergeMf(t[1],d=>d)});
+   return `<section class="kd">${head}`+(D.length?
+   `<div class="kdt" role="tablist">${tabs.map((t,n)=>`<button type="button" role="tab" class="kdb${n?'':' on'}" data-n="${n}" title="${esc(t[0])}" aria-selected="${!n}">${esc(lab(t[0]))}<span class="kc">${t[2].length}</span></button>`).join('')}</div>
+    <div class="kdc">${tabs.map((t,n)=>`<div class="kdp${n?'':' on'}" data-n="${n}"${n?' hidden':''}><p class="kdn">원료명(식약처 등록 표기): <b>${esc(t[0])}</b></p><div class="kds"><table class="dt kdm"><thead><tr><th>제조처 (제조소 주소)</th><th>국가</th><th><div class="hlh"><span>DMF 홀더</span><span>DMF 번호</span><span>등록일</span></div></th></tr></thead><tbody>${t[2].map(r=>`<tr><td class="mf">${mfCell(r)}</td><td class="cty">${esc(r.cty)}</td><td>${holders(r)}</td></tr>`).join('')}</tbody></table></div></div>`).join('')}</div>`
+   :'<p class="note">이 성분의 국내 DMF 등록 원료가 없습니다.</p>')+`</section>`};
+  const cnt=D=>{const n=mergeMf(D,d=>d).length;return `원 등록 ${n}건${D.length>n?` (허여 포함 전체 ${D.length}건)`:''}`};
+  if(g.combo&&Array.isArray(g.dmfc)&&g.dmfc.length&&g.dmfc.some(c=>!c.dmf)){   // 성분별 KDMF: 같은 조각 파일의 _kd에서, 없으면 dmf.json에서
+    const KD=(SH[parseInt(gid,16)%64]||{})._kd;
+    if(KD){for(const c of g.dmfc)if(!c.dmf)c.dmf=(KD[c.base]||[]).map(r=>({ingr:r[0],mf:r[1],cty:r[2],entp:r[3],date:r[4],no:r[5],addr:r[6]}))}
+    else{await loadDmf();if(DMFR)for(const c of g.dmfc)if(!c.dmf)c.dmf=DMFR.filter(r=>r[8]===c.base).map(r=>({no:r[6],ingr:r[1],entp:r[4],mf:r[2],addr:r[7],cty:r[3],date:r[5]}))}}
+  if(g.combo&&Array.isArray(g.dmfc)&&g.dmfc.length&&g.dmfc.every(c=>c.dmf)){
+   const has=g.dmfc.filter(c=>c.dmf.length),none=g.dmfc.filter(c=>!c.dmf.length);
+   h+=`<h2 class="sec">KDMF 등록 원료 제조처 <span class="subn">(성분별)</span> <span class="src">식약처 원료의약품등록(DMF)</span></h2>`;
+   // 성분이 여럿이면 성분을 옆으로 나란한 칩 탭으로: 누른 성분의 제조처만 보임 (성분 안의 염별 탭은 그대로)
+   const sec1=c=>kdSec(c.base,c.dmf,`<h3 class="kdh"><a href="#i-${encodeHash(c.base)}">${esc(c.base)}</a> <span class="kc">${cnt(c.dmf)}</span>${c.name!==c.base?` <span class="subn">주성분 표기: ${esc(c.name)}</span>`:''}</h3>`);
+   h+=has.length>1?`<div class="kigw"><div class="kig" role="tablist" aria-label="성분">${has.map((c,n)=>`<button type="button" role="tab" class="kigb${n?'':' on'}" data-n="${n}" aria-selected="${!n}">${esc(c.base)}<span class="kc">${mergeMf(c.dmf,d=>d).length}</span></button>`).join('')}</div>${has.map((c,n)=>`<div class="kigp" data-n="${n}"${n?' hidden':''}>${sec1(c)}</div>`).join('')}</div>`:has.map(sec1).join('');
+   if(none.length)h+=`<p class="note">KDMF 등록 원료가 없는 성분: ${none.map(c=>esc(c.base)).join(', ')}</p>`;
+  }else{const base=g.base_ko||'';
+   h+=kdSec(base,g.dmf,`<h2 class="sec"><span class="hl">${esc(base||g.base_en||'')}</span> KDMF 등록 원료 제조처 <span class="src">${g.dmf.length?cnt(g.dmf)+' · ':''}식약처 원료의약품등록(DMF)</span></h2>`)}
+  // patents
+  const krp=[];F.forEach(([f])=>f.items.forEach(i=>i.pt.forEach(p=>krp.push([f,i,p]))));
+  const seen=new Set();const krpU=krp.filter(([f,i,p])=>!seen.has(p.no)&&seen.add(p.no));
+  const kp=[];F.forEach(([f])=>f.items.forEach(i=>(i.kp||[]).forEach(p=>{if((!p.status||p.status==='등록')&&inForce(p.end))kp.push([f,i,p])})));
+  const km=new Map();kp.forEach(([f,i,p])=>{const k=p.no+'|'+p.type;if(!km.has(k))km.set(k,[f,i,p,[]]);const L=km.get(k)[3];if(!L.some(x=>x[1].seq===i.seq))L.push([f,i])});
+  const kpU=[...km.values()].sort((a,b)=>String(a[2].end||'9999').localeCompare(String(b[2].end||'9999')));
+  const td=(d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)(new Date());
+  const alive=x=>inForce(x);   // 존속기간이 끝난 미국 특허·독점권은 표시하지 않음
+  const usP=[];const sp=new Set();g.us.forEach(r=>r.pt.forEach(p=>{if(alive(p.exp)&&!sp.has(p.no)){sp.add(p.no);usP.push([r,p])}}));
+  const usE=[];const se=new Set();g.us.forEach(r=>r.ex.forEach(e=>{const k=e.code+e.exp;if(alive(e.exp)&&!se.has(k)){se.add(k);usE.push([r,e])}}));
+  usP.sort((a,b)=>String(a[1].exp).localeCompare(String(b[1].exp)));
+  h+=`<details class="sec"><summary>특허·독점 · 국내 ${kpU.length||krpU.length}건 · 미국 ${usP.length}건</summary>
+   <p class="note">현재 유효한 특허만 표시합니다(식약처 「의약품 특허정보」 공식 항목 그대로).</p><h3 class="sub">국내 (식약처 의약품 특허정보)</h3>`+(kpU.length?`<div class="box" style="padding:0"><div class="scroll"><table class="dt"><thead><tr><th>특허번호</th><th>유형</th><th>발명의 명칭</th><th>만료일</th><th>적용 품목·함량</th><th>특허권자</th></tr></thead><tbody>${kpU.map(([f,i,p,L])=>`<tr><td>${esc(p.no)}${p.status&&p.status!=='등록'?` <span class="cx">${esc(p.status)}</span>`:''}</td><td>${esc(p.type||'–')}</td><td class="w">${esc(p.title)}</td><td>${fdate(p.end)}</td><td class="w">${L.map(([ff,ii])=>tag(ii.name.replace(/\(.*?\)/g,''),NED+ii.seq)).join('<br>')}</td><td>${esc(p.holder)}</td></tr>`).join('')}</tbody></table></div></div>`:krpU.length?`<div class="scroll"><table class="dt"><thead><tr><th>특허번호</th><th>특허권자</th><th>등록일</th><th>등재 품목</th></tr></thead><tbody>${krpU.map(([f,i,p])=>`<tr><td>${esc(p.no)}</td><td>${esc(p.holder)}</td><td>${esc(p.reg)}</td><td>${tag(f.name,NED+i.seq)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">식약처 특허정보에 등록된 특허가 없습니다.</p>')+
+   `<h3 class="sub">미국 (FDA 오렌지북)</h3>`+(usP.length?`<div class="scroll"><table class="dt"><thead><tr><th>특허번호</th><th>공식 구분</th><th>만료일</th><th>제품</th></tr></thead><tbody>${usP.map(([r,p])=>`<tr><td>${esc(p.no)}</td><td>${[p.ds?'원료물질(DS)':'',p.dp?'제품(DP)':'',p.use?'용도 '+p.use:''].filter(Boolean).join(' · ')||'–'}</td><td>${esc(p.exp)}</td><td>${tag(r.trade+' '+r.str,OBP(r.appl,r.prod))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">오렌지북 등재 특허가 없습니다.</p>')+
+   (usE.length?`<h3 class="sub">미국 독점권</h3><div class="scroll"><table class="dt"><thead><tr><th>코드</th><th>독점 만료일</th><th>제품</th></tr></thead><tbody>${usE.map(([r,e])=>`<tr><td>${esc(e.code)}</td><td>${esc(e.exp)}</td><td>${tag(r.trade+' '+r.str,OBP(r.appl,r.prod))}</td></tr>`).join('')}</tbody></table></div>`:'')+`</details>`;
+  const nw=(g.news||[]).filter(a=>/^https:\/\//.test(a.u));
+  h+=`<details class="sec"${nw.length?' open':''}><summary>관련 기사 · ${nw.length}건</summary>`+(nw.length?`<ul class="pl news">${nw.map(a=>`<li><a class="n" href="${esc(a.u)}" rel="noopener noreferrer">${esc(a.t)}</a><span>${esc(a.o)}</span><span>${esc(a.d)}</span></li>`).join('')}</ul>`:'<p class="note">최근 1년 관련 기사가 없습니다.</p>')+`</details>`;
+  h+=PAYNOTE;
+  $('out').innerHTML=h;
+  if(seq){const b=document.querySelector(`#out .card.sel .sttab[data-seq="${seq}"]`)||document.querySelector(`#out .card .sttab[data-seq="${seq}"]`);if(b)b.click()}   // 동일성분 표에서 고른 함량 탭을 바로 열어 둠
+}
+
+function statusWarn(){
+  const s=META.status||{};const bad=Object.entries(s).filter(([k,v])=>v&&v.ok===false);
+  return bad.map(([k,v])=>v.last_ok?`<p class="warn">⚠ ${esc(v.label||k)} 갱신 실패 · 마지막 성공 ${esc(v.last_ok)} 기준 자료입니다.</p>`:`<p class="warn">⚠ ${esc(v.label||k)} 자료를 아직 받지 못해 관련 항목은 표시하지 않습니다.</p>`).join('');
+}
+
+function foot(){
+  $('foot').innerHTML=`<nav class="xlinks ftx" aria-label="다른 페이지"><a href="https://suhye-park.github.io/usd-rate/home/" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg>첫 화면</a><a href="https://suhye-park.github.io/usd-rate/fx/" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15"/><path d="M15 4l4 4-4 4"/><path d="M20 16H5"/><path d="M9 12l-4 4 4 4"/></svg>환율 보기</a></nav><p class="srcline">식약처 · 심평원 · FDA 등 정부기관 공식 자료 기반</p><div class="fc"><span id="upd2"></span><span>Created by 박수혜 | Dec 13, 2026</span></div><details><summary>출처 · 이용허락 · 분류 기준</summary>
+  <p>국내 (공공데이터포털 OpenAPI): 식품의약품안전처 <a href="https://www.data.go.kr/data/15095677/openapi.do" rel="noopener noreferrer">의약품 제품 허가정보</a> · <a href="https://www.data.go.kr/data/15057075/openapi.do" rel="noopener noreferrer">원료의약품등록(DMF)현황</a> · <a href="https://www.data.go.kr/data/15117409/openapi.do" rel="noopener noreferrer">의약품 국내 특허현황</a> (이용허락범위 제한 없음), 건강보험심사평가원 <a href="https://www.data.go.kr/data/15054445/openapi.do" rel="noopener noreferrer">약가기준정보조회서비스</a> (공공누리 제1유형: 출처표시). 미국: FDA <a href="https://www.fda.gov/drugs/drug-approvals-and-databases/orange-book-data-files" rel="noopener noreferrer">Orange Book data files</a> (미국 연방정부 공개자료), <a href="https://www.fda.gov/drugs/drug-approvals-and-databases/drugsfda-data-files" rel="noopener noreferrer">Drugs@FDA</a>·<a href="https://open.fda.gov/" rel="noopener noreferrer">openFDA</a> (공개자료). 유럽: <a href="https://www.ema.europa.eu/en/medicines" rel="noopener noreferrer">EMA Medicines</a> (출처 표시 조건 재사용). 해외 기관 소식: EMA·WHO 공식 뉴스 제목·링크. 관련 기사: 데일리팜·약업신문·약사공론·메디파나뉴스 기사 목록의 제목·링크만 표시(본문 미저장, 저작권은 각 언론사), 공식 자료 아님. 각 값 옆 출처 태그는 해당 품목·등록번호의 원문 화면으로 연결됩니다. 매일 10:00·15:00(KST)에 전체를 다시 받아 교체하며, 현재 유효한 허가·등록·특허만 표시합니다.</p>
+  <p>[오리지널] 식약처 신약 또는 FDA 최초 승인 상품과 같은 국내 품목 · [제네릭] 오리지널과 주성분명이 같은 품목 · [다른 염] 염 표기만 다른 품목</p>
+  <p>모든 값은 위 기관의 공식 데이터를 그대로 옮긴 것이며, 업무 판단 전에는 출처 링크의 원문을 확인하십시오.</p></details>`;
+}
+
+/* 정기 갱신(매일 10:00·15:00 KST)이 시작됐는데 아직 반영 전이면 안내: 지금 보이는 자료는 직전 정상 자료 */
+function updNote(){try{const el=$('updn');if(!el)return;const m=/^(\d{4})\.(\d{2})\.(\d{2}) (\d{2}):(\d{2})/.exec(META.built||'');if(!m){el.hidden=true;return}
+  const H=36e5,b=Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])-9*H,k=new Date(Date.now()+9*H),d0=Date.UTC(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate())-9*H,now=Date.now();
+  const slots=[[d0-9*H,'어제 15:00'],[d0+10*H,'오늘 10:00'],[d0+15*H,'오늘 15:00']].filter(x=>x[0]<=now),s=slots[slots.length-1];
+  if(b<s[0]){el.textContent=`${s[1]} 갱신분은 반영 준비 중이며, 그동안 위 자료로 정상 이용하실 수 있습니다.`;el.hidden=false}else el.hidden=true}catch(e){}}
+/* ---------- load ---------- */
+async function load(){
+  const L=$('load');
+  try{
+    META=await fetch('data/meta.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());
+    const u=`최종 업데이트 ${META.built} (KST)`;$('upd1').textContent=u;if($('upd2'))$('upd2').textContent=u;updNote();
+    fetch('data/newp.json?v='+encodeURIComponent(META.built||'')).then(r=>r.ok?r.json():null).then(x=>{NWP=x;drawNwp();drawNwd()}).catch(()=>{});
+    fetch('data/expiring.json?v='+encodeURIComponent(META.built||'')).then(r=>r.ok?r.json():[]).then(x=>{EXP=Array.isArray(x)?x:[];drawExp()}).catch(()=>{});   // 첫 화면 특허 목록은 검색 데이터와 동시에 받음
+    const r=await fetch('data/index.json?v='+encodeURIComponent(META.built||''));
+    if(!r.ok)throw new Error('index '+r.status);
+    if(!r.body||!r.body.getReader||typeof TextDecoder==='undefined'){IDX=await r.json()}else{
+    const total=+r.headers.get('content-length')||0;const rd=r.body.getReader();const chunks=[];let got=0;
+    for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;L.textContent=`검색 데이터 받는 중 ${(got/1048576).toFixed(1)}MB`}
+    const buf=new Uint8Array(got);let o=0;for(const c of chunks){buf.set(c,o);o+=c.length}
+    IDX=JSON.parse(new TextDecoder().decode(buf));}
+    if(IDX&&!Array.isArray(IDX)&&IDX.rows){const {c,d,rows}=IDX;for(const row of rows)for(let k=0;k<c.length;k++)row[c[k]]=d[k][row[c[k]]];IDX=rows}   // 사전으로 묶은 형식 복원
+    KEYS=IDX.map(r=>norm(r[2]+'|'+r[3]+'|'+r[4]+'|'+r[8]+'|'+(r[11]||'')+'|'+(r[12]||'')));ENB=null;favDraw();IDX.forEach(r=>{STI[r[0]+'_'+r[1]]=r[9]||''});
+    L.textContent=`국내 허가 의약품 ${IDX.length.toLocaleString()}개 제품 검색 가능`;
+    $('updw').innerHTML=statusWarn();coFirst();
+  }catch(e){console.error(e);L.textContent='데이터를 불러오지 못했습니다. 새로고침해 주십시오.'}
+  route();
+}
+$('tohome').addEventListener('click',()=>{location.hash=''});
+$('back').addEventListener('click',goBack);
+window.addEventListener('hashchange',route);
+foot();load();
+}
+
+/* ---------- always-visible scroll bars ---------- */
+(function(){
+  const SEL='.box,.rbox,.kds,.scroll,.exp .all,.nw .all,.colist,.fpl';const all=new Set();
+  function mk(el,ax){const t=document.createElement('div');t.className='sbt '+ax;t.hidden=true;const h=document.createElement('div');h.className='sbh';t.appendChild(h);
+    let st=null;
+    h.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();h.setPointerCapture(e.pointerId);h.classList.add('drag');st={p:ax==='y'?e.clientY:e.clientX,s:ax==='y'?el.scrollTop:el.scrollLeft}});
+    h.addEventListener('pointermove',e=>{if(!st)return;const tr=ax==='y'?t.clientHeight-h.offsetHeight:t.clientWidth-h.offsetWidth;const max=ax==='y'?el.scrollHeight-el.clientHeight:el.scrollWidth-el.clientWidth;
+      const d=((ax==='y'?e.clientY:e.clientX)-st.p)*(tr>0?max/tr:0);if(ax==='y')el.scrollTop=st.s+d;else el.scrollLeft=st.s+d});
+    const end=()=>{st=null;h.classList.remove('drag')};h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
+    t.addEventListener('pointerdown',e=>{if(e.target!==t)return;const r=t.getBoundingClientRect();
+      if(ax==='y')el.scrollTop=(e.clientY-r.top)/r.height*el.scrollHeight-el.clientHeight/2;else el.scrollLeft=(e.clientX-r.left)/r.width*el.scrollWidth-el.clientWidth/2});
+    return t}
+  function upd(el){const w=el.parentNode;if(!w||!w.classList||!w.classList.contains('sw'))return;
+    for(const ax of ['y','x']){const t=w.querySelector(':scope>.sbt.'+ax);if(!t)continue;const h=t.firstChild;
+      const vis=ax==='y'?el.clientHeight:el.clientWidth,tot=ax==='y'?el.scrollHeight:el.scrollWidth,pos=ax==='y'?el.scrollTop:el.scrollLeft;
+      const on=tot>vis+2&&vis>0;t.hidden=!on;if(!on)continue;
+      const L=ax==='y'?t.clientHeight:t.clientWidth;const sz=Math.max(28,L*vis/tot);const off=(L-sz)*(pos/Math.max(1,tot-vis));
+      if(ax==='y'){h.style.height=sz+'px';h.style.top=off+'px';t.style.bottom=(w.querySelector(':scope>.sbt.x:not([hidden])')?'12px':'6px')}
+      else{h.style.width=sz+'px';h.style.left=off+'px'}}}
+  function attach(el){if(el.dataset.sb)return;el.dataset.sb='1';
+    const w=document.createElement('div');w.className='sw';el.parentNode.insertBefore(w,el);w.appendChild(el);el.classList.add('sbx');
+    w.appendChild(mk(el,'y'));w.appendChild(mk(el,'x'));
+    el.addEventListener('scroll',()=>{upd(el);autoMore(el)},{passive:true});
+    if(window.ResizeObserver)new ResizeObserver(()=>upd(el)).observe(el);
+    all.add(el);upd(el)}
+  // about 3 rows visible (plus a peek of the 4th), the rest behind the scrollbar
+  function fit3(el){if(el.classList.contains('colist')||!el.offsetParent)return;const R=[...el.querySelectorAll('tbody>tr')].filter(r=>r.offsetHeight>0);
+    if(el.matches('.exp .all,.nw .all')){el.style.maxHeight=(window.innerWidth>640?380:440)+'px';return}   // 첫 화면 세 탭: 같은 높이로 대여섯 줄만 보이고 나머지는 상자 안 스크롤
+    const N=+el.dataset.rows||3;if(R.length<=N){el.style.maxHeight='';return}
+    const top=el.getBoundingClientRect().top-el.scrollTop,b3=R[N-1].getBoundingClientRect().bottom-top,pk=Math.min(R[N].offsetHeight*0.45,28);
+    let mh=Math.ceil(Math.min(b3+pk+2,Math.max(220,window.innerHeight*0.78)));
+    // 검색 결과 목록(원료·완제품·업체 목록)의 첫 표는 화면 아래까지 채움: 넓고 긴 화면에서 표가 짧게 잘리고 아래가 비지 않게
+    // PC·태블릿(넓이 641px 이상)에서는 약 6줄까지 보이되 화면 아래를 넘지 않게. 휴대폰은 기존처럼 3개
+    if(window.innerWidth>640&&/^#[qsci]-/.test(location.hash)&&el.closest('#out')&&[...document.querySelectorAll('#out .rbox')].find(x=>x.offsetParent)===el&&R.length>6){
+      const docTop=el.getBoundingClientRect().top+window.scrollY,fill=Math.floor(window.innerHeight-docTop-24);
+      const b6=R[5].getBoundingClientRect().bottom-top+Math.min(R[6].offsetHeight*0.45,28)+2;
+      const want=Math.ceil(Math.min(b6,Math.max(fill,b3+pk+2)));if(want>mh)mh=want}
+    el.style.maxHeight=mh+'px'}   // 화면의 78%를 넘지 않게: 상자 밖을 밀어 페이지도 움직일 수 있도록
+  // long lists load more rows by themselves when scrolled near the bottom (no button)
+  function autoMore(el){if(el._ld)return;const mm=el.querySelector('.rmore');if(!mm)return;if(el.scrollTop+el.clientHeight<el.scrollHeight-150)return;
+    el._ld=1;const ix=[...document.querySelectorAll('.rbox')].indexOf(el),st=el.scrollTop;mm.click();
+    const n=document.querySelectorAll('.rbox')[ix];if(n){n._st=st;n.scrollTop=st;kick()}}
+  let q=false;function scan(){q=false;document.querySelectorAll(SEL).forEach(attach);all.forEach(el=>{if(!el.isConnected)all.delete(el);else{fit3(el);if(el._st!=null){el.scrollTop=el._st;el._st=null}upd(el)}})}
+  const kick=()=>{if(!q){q=true;requestAnimationFrame(scan)}};
+  new MutationObserver(ms=>{if(ms.some(m=>m.type==='childList'||!(m.target.classList&&m.target.classList.contains('sbt'))))kick()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+  window.addEventListener('resize',kick);window.addEventListener('load',kick);kick();
+})();
+</script>
+<script src="../deco/deco.js?v=__DECOVER__"></script>
+<script>(function(){function go(){try{PMHDeco.apply(document.querySelector('h1'),null,{after:document.querySelector('#home .eng')});var l=document.getElementById('logo');if(l)PMHDeco.apply(l,null,{noGreeting:true})}catch(e){}}go();setInterval(go,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)go()});})();</script>
+</body>
+</html>
